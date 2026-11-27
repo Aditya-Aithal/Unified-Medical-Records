@@ -1,0 +1,371 @@
+# API_CONTRACT.md
+
+All interfaces in the system. **Frozen.** Changes require both team members to agree, then
+one small commit that also updates `schemas.py`, `data/fixtures/` and `tests/test_contract.py`.
+
+There are two contracts:
+
+1. **Pipeline contract**: the Python function B calls and A implements.
+2. **HTTP API contract**: what the backend exposes and the dashboard consumes.
+
+---
+
+## Part 1. Pipeline contract (A implements, B calls)
+
+### 1.1 Function
+
+```python
+# pipeline/extract.py
+from schemas import ExtractionResult
+
+def extract(file_path: str) -> ExtractionResult:
+    """Read a PDF/PNG/JPG at file_path and return structured data.
+
+    Raises schemas.ExtractionError if the file is unreadable or unsupported.
+    Must not return partial garbage: either a valid ExtractionResult or an exception.
+    """
+```
+
+Rules:
+- `file_path` points to a **plaintext** temporary file. B decrypts before calling and deletes after.
+- Supported types: `.pdf`, `.png`, `.jpg`, `.jpeg`.
+- Fields not present in the document are `None`. Never guessed.
+- `source_page` is 1-indexed. `bbox` is normalised `[x0, y0, x1, y1]` in 0 to 1,
+  origin top-left, or `None` if unknown.
+- `confidence` is 0 to 1. Digital-text extraction may use 1.0 when the text layer is exact.
+- Stub until A delivers: returns a fixture from `data/fixtures/` based on the file name or a default.
+
+### 1.2 Shared models (`schemas.py`)
+
+```python
+from datetime import date
+from typing import Literal
+from pydantic import BaseModel, Field
+
+DocType = Literal["lab_report", "prescription", "discharge_summary", "other"]
+
+
+class ExtractionError(Exception):
+    """Raised by extract() when a document cannot be processed."""
+
+
+class LabResult(BaseModel):
+    test_name: str                      # as printed, e.g. "HGB"
+    loinc_code: str | None = None       # from reference CSV, else None
+    value: float
+    unit: str                           # standardised where known, else as printed
+    ref_low: float | None = None
+    ref_high: float | None = None
+    collected_on: date | None = None
+    confidence: float = Field(ge=0, le=1)
+    source_page: int = Field(ge=1)
+    bbox: list[float] | None = None     # [x0, y0, x1, y1], normalised 0..1
+
+
+class Medication(BaseModel):
+    name: str
+    dose: str | None = None             # e.g. "500 mg"
+    frequency: str | None = None        # e.g. "twice daily"
+    duration: str | None = None         # e.g. "5 days"
+    prescribed_on: date | None = None
+    confidence: float = Field(ge=0, le=1)
+    source_page: int = Field(ge=1)
+    bbox: list[float] | None = None
+
+
+class Diagnosis(BaseModel):
+    text: str
+    icd10_code: str | None = None
+    recorded_on: date | None = None
+    confidence: float = Field(ge=0, le=1)
+    source_page: int = Field(ge=1)
+    bbox: list[float] | None = None
+
+
+class ExtractionResult(BaseModel):
+    doc_type: DocType
+    labs: list[LabResult] = []
+    medications: list[Medication] = []
+    diagnoses: list[Diagnosis] = []
+    raw_text: str
+```
+
+### 1.3 Contract test
+
+`tests/test_contract.py` must:
+- Validate every JSON in `data/fixtures/` against `ExtractionResult`.
+- Check `bbox` values (when present) are 4 floats within 0..1 with `x0 < x1`, `y0 < y1`.
+- Check the stub `extract()` returns a valid `ExtractionResult`.
+- Be re-run against real `extract()` output on the synthetic set at M1.
+
+### 1.4 Required fixtures
+
+`data/fixtures/lab_report.json`, `prescription.json`, `discharge_summary.json`. Each includes at least one
+low-confidence item (below 0.8) with a non-null bbox, and the lab fixture includes one value outside its
+reference range.
+
+---
+
+## Part 2. HTTP API contract (B implements, dashboard consumes)
+
+Base URL: `http://localhost:8000`
+
+### 2.1 Conventions
+
+| Topic | Rule |
+|---|---|
+| Format | JSON, UTF-8, `snake_case` keys |
+| IDs | UUID4 strings |
+| Dates | `YYYY-MM-DD` |
+| Timestamps | ISO 8601 UTC, e.g. `2026-11-27T10:15:00Z` |
+| Auth | `Authorization: Bearer <token>` on everything except `/health` and `/auth/login` |
+| Pagination | `limit` (default 50, max 200) and `offset` (default 0) where noted |
+| Unknown fields | Rejected with 422 on request bodies |
+
+**Error body (all non-2xx):**
+
+```json
+{ "error": { "code": "forbidden", "message": "Role 'patient' cannot access this resource." } }
+```
+
+| Status | `code` | When |
+|---|---|---|
+| 400 | `bad_request` | malformed request |
+| 401 | `unauthorized` | missing/invalid/expired token or bad credentials |
+| 403 | `forbidden` | role or ownership check failed |
+| 404 | `not_found` | resource missing (also used when a patient asks for another patient's data) |
+| 409 | `conflict` | duplicate (e.g. same file already uploaded for this patient) |
+| 413 | `file_too_large` | upload over 20 MB |
+| 415 | `unsupported_media_type` | not pdf/png/jpg/jpeg |
+| 422 | `validation_error` | body or query fails validation |
+| 500 | `internal_error` | unexpected failure (no PHI in message) |
+
+### 2.2 Roles and access
+
+| Role | Can do |
+|---|---|
+| `admin` | everything, including `/users` and `/audit-log` |
+| `doctor` | all patient-scoped endpoints for any patient; review; summary generation. No `/users`, no `/audit-log` |
+| `patient` | **read-only** on their own patient record only (`patient_id` on their user): `GET` patient, documents, timeline, lab trend, alerts, latest summary. No upload, no review, no summary generation, no other patients |
+
+Every successful or denied read of patient-scoped data writes an `audit_log` row.
+
+### 2.3 Endpoints
+
+#### System
+
+`GET /health` (no auth)
+```json
+{ "status": "ok" }
+```
+
+#### Auth and users
+
+`POST /auth/login` (no auth)
+```json
+// request
+{ "username": "dr_rao", "password": "..." }
+// 200
+{ "access_token": "<jwt>", "token_type": "bearer", "expires_in": 3600,
+  "role": "doctor", "user_id": "uuid", "patient_id": null }
+```
+Failure: 401, and an audit row with action `login_failed`.
+
+`GET /auth/me`
+```json
+{ "user_id": "uuid", "username": "dr_rao", "role": "doctor", "patient_id": null }
+```
+
+`POST /users` (admin)
+```json
+// request
+{ "username": "new_doc", "password": "...", "role": "doctor", "patient_id": null }
+// 201
+{ "user_id": "uuid", "username": "new_doc", "role": "doctor", "patient_id": null }
+```
+`patient_id` is required when `role` is `patient`, and must be null otherwise. 409 if username exists.
+
+#### Patients
+
+`GET /patients` (admin, doctor): query `limit`, `offset`, `q` (name substring)
+```json
+{ "items": [ { "patient_id": "uuid", "full_name": "Test Patient 01",
+               "date_of_birth": "1985-03-12", "sex": "female", "external_id": null } ],
+  "total": 1 }
+```
+
+`POST /patients` (admin, doctor)
+```json
+// request
+{ "full_name": "Test Patient 01", "date_of_birth": "1985-03-12", "sex": "female", "external_id": null }
+// 201: same shape as a patient item
+```
+`sex` is one of `female`, `male`, `other`, `unknown`.
+
+`GET /patients/{patient_id}`: same shape as a patient item.
+
+#### Documents
+
+`POST /patients/{patient_id}/documents` (admin, doctor): `multipart/form-data`, field `file`
+```json
+// 202
+{ "document_id": "uuid", "status": "processing" }
+```
+- Accepts `.pdf`, `.png`, `.jpg`, `.jpeg`, up to 20 MB (413 / 415 otherwise).
+- 409 with `{"error": {...}, "existing_document_id": "uuid"}` if the same SHA-256 already exists for this patient.
+- Stores the file encrypted, then runs `extract()` in the background.
+
+`GET /documents/{document_id}`
+```json
+{ "document_id": "uuid", "patient_id": "uuid", "filename": "cbc_2026-01-10.pdf",
+  "status": "done", "doc_type": "lab_report", "page_count": 2,
+  "error": null, "uploaded_at": "2026-11-27T10:15:00Z" }
+```
+`status` is `processing`, `done` or `failed`. On `failed`, `error` holds a short non-PHI message.
+
+`GET /patients/{patient_id}/documents`: query `limit`, `offset`
+```json
+{ "items": [ /* document objects as above */ ], "total": 3 }
+```
+
+`GET /documents/{document_id}/pages/{page}/image` (admin, doctor)
+Returns `image/png`. `page` is 1-indexed. 404 if out of range. Used by the review queue.
+
+#### Timeline and items
+
+Item shape used everywhere:
+
+```json
+{
+  "item_id": "uuid",
+  "item_type": "lab",
+  "patient_id": "uuid",
+  "document_id": "uuid",
+  "date": "2026-01-10",
+  "confidence": 0.93,
+  "review_status": "unreviewed",
+  "data": {
+    "test_name": "Hemoglobin", "loinc_code": "718-7", "value": 11.2, "unit": "g/dL",
+    "ref_low": 12.0, "ref_high": 15.5, "collected_on": "2026-01-10",
+    "source_page": 1, "bbox": [0.12, 0.31, 0.58, 0.34]
+  }
+}
+```
+- `item_type` is `lab`, `medication` or `diagnosis`.
+- `data` holds the item's fields exactly as in `schemas.py` (minus `confidence`, which is top-level).
+- `date` is `collected_on` / `prescribed_on` / `recorded_on`, or `null`.
+- `review_status` is `unreviewed`, `confirmed`, `edited` or `rejected`.
+
+`GET /patients/{patient_id}/timeline`: query `item_type` (optional), `from`, `to` (dates, optional), `limit`, `offset`
+```json
+{ "items": [ /* item objects, newest first, null dates last */ ], "total": 12 }
+```
+Rejected items are excluded.
+
+#### Lab trends
+
+`GET /patients/{patient_id}/labs/tests`
+```json
+{ "items": [ { "key": "718-7", "test_name": "Hemoglobin", "loinc_code": "718-7", "count": 4 } ] }
+```
+`key` is `loinc_code` if present, else the lowercased `test_name`.
+
+`GET /patients/{patient_id}/labs/trend?key=718-7`
+```json
+{ "key": "718-7", "test_name": "Hemoglobin", "unit": "g/dL",
+  "points": [ { "item_id": "uuid", "date": "2026-01-10", "value": 11.2,
+                "ref_low": 12.0, "ref_high": 15.5 } ] }
+```
+Points sorted by date ascending. Undated labs are omitted. 404 if no such key.
+
+#### Alerts
+
+`GET /patients/{patient_id}/alerts`
+```json
+{ "items": [ { "item_id": "uuid", "test_name": "Hemoglobin", "value": 11.2, "unit": "g/dL",
+               "ref_low": 12.0, "ref_high": 15.5, "direction": "low",
+               "collected_on": "2026-01-10" } ] }
+```
+`direction` is `low` if `value < ref_low`, `high` if `value > ref_high`. Labs without a reference bound on the relevant side are not alerted. No other thresholds exist.
+
+#### Summary
+
+`POST /patients/{patient_id}/summary` (admin, doctor): no body
+```json
+// 200
+{ "summary_id": "uuid", "patient_id": "uuid", "generated_at": "2026-11-27T10:20:00Z",
+  "model": "<LLM_MODEL>",
+  "disclaimer": "AI-generated from stored records. Verify before clinical use.",
+  "sentences": [ { "text": "Hemoglobin was below range on 2026-01-10.", "cites": ["uuid-of-lab-item"] } ] }
+```
+- Only sentences whose `cites` are non-empty and all belong to this patient are returned.
+- 422 if the patient has no non-rejected items to summarise.
+
+`GET /patients/{patient_id}/summary`: latest summary, same shape. 404 if none.
+
+#### Review
+
+`GET /review-queue` (admin, doctor): query `threshold` (default `0.8`), `patient_id` (optional), `limit`, `offset`
+```json
+{ "items": [ /* item objects with confidence < threshold and review_status "unreviewed" */ ], "total": 5 }
+```
+
+`PATCH /items/{item_id}/review` (admin, doctor)
+```json
+// request
+{ "action": "edit", "data": { "value": 11.8 } }
+// action is "confirm", "edit" or "reject"; "data" is required for edit, forbidden otherwise
+// 200: the updated item object
+```
+- `edit` accepts a partial `data` using only that item type's fields from `schemas.py`; the result must still validate.
+- `confirm` sets `review_status` to `confirmed`, `edit` to `edited`, `reject` to `rejected`.
+- Writes an audit row with action `update`.
+
+#### Audit
+
+`GET /audit-log` (admin): query `user_id`, `resource_type`, `limit`, `offset`
+```json
+{ "items": [ { "id": "uuid", "timestamp": "2026-11-27T10:15:01Z", "user_id": "uuid",
+               "action": "read", "resource_type": "patient", "resource_id": "uuid",
+               "detail": null } ], "total": 40 }
+```
+`action` is one of `login`, `login_failed`, `read`, `create`, `update`, `denied`.
+No update or delete endpoints exist for the audit log.
+
+### 2.4 Endpoint summary
+
+| Method | Path | Roles |
+|---|---|---|
+| GET | `/health` | none |
+| POST | `/auth/login` | none |
+| GET | `/auth/me` | any |
+| POST | `/users` | admin |
+| GET | `/patients` | admin, doctor |
+| POST | `/patients` | admin, doctor |
+| GET | `/patients/{patient_id}` | admin, doctor, patient (own) |
+| POST | `/patients/{patient_id}/documents` | admin, doctor |
+| GET | `/patients/{patient_id}/documents` | admin, doctor, patient (own) |
+| GET | `/documents/{document_id}` | admin, doctor, patient (own) |
+| GET | `/documents/{document_id}/pages/{page}/image` | admin, doctor |
+| GET | `/patients/{patient_id}/timeline` | admin, doctor, patient (own) |
+| GET | `/patients/{patient_id}/labs/tests` | admin, doctor, patient (own) |
+| GET | `/patients/{patient_id}/labs/trend` | admin, doctor, patient (own) |
+| GET | `/patients/{patient_id}/alerts` | admin, doctor, patient (own) |
+| POST | `/patients/{patient_id}/summary` | admin, doctor |
+| GET | `/patients/{patient_id}/summary` | admin, doctor, patient (own) |
+| GET | `/review-queue` | admin, doctor |
+| PATCH | `/items/{item_id}/review` | admin, doctor |
+| GET | `/audit-log` | admin |
+
+### 2.5 Seed users (demo only)
+
+`python -m backend.seed` creates one `admin`, one `doctor`, one `patient` (linked to a synthetic
+patient) and a few synthetic patients. Credentials are printed once to the console and are for local demos only.
+
+---
+
+## Part 3. Change log
+
+| Date | Change | Agreed by |
+|---|---|---|
+| (initial) | First version | A + B |
