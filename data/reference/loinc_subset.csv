@@ -1,0 +1,13 @@
+loinc_code,canonical_name,aliases
+718-7,Hemoglobin,HGB|Hb|Hemoglobin|Haemoglobin
+6690-2,Leukocytes,WBC|White Blood Cell Count|Leukocytes|White Blood Cells
+777-3,Platelets,Platelets|Platelet Count|PLT
+2345-7,Glucose,Glucose|Fasting Glucose|Blood Sugar|GLU
+2160-0,Creatinine,Creatinine|Serum Creatinine|CREAT
+2093-3,Cholesterol,Cholesterol|Total Cholesterol|CHOL
+1742-6,Alanine aminotransferase,ALT|SGPT|Alanine Aminotransferase
+1920-8,Aspartate aminotransferase,AST|SGOT|Aspartate Aminotransferase
+3016-3,Thyrotropin,TSH|Thyrotropin|Thyroid Stimulating Hormone
+2823-3,Potassium,Potassium|K|Potassium (Serum)
+2951-2,Sodium,Sodium|Na|Sodium (Serum)
+17861-6,Calcium,Calcium|Total Calcium|Ca
