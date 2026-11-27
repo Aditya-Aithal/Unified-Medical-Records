@@ -1,0 +1,35 @@
+# API & Web
+fastapi
+uvicorn
+python-multipart
+
+# Validation & Data
+pydantic>=2.0
+sqlalchemy>=2.0
+
+# Dashboard & Visualization
+streamlit
+requests
+plotly
+
+# Auth & Encryption
+PyJWT
+passlib[bcrypt]
+bcrypt
+cryptography
+
+# Document Processing & OCR
+pdfplumber
+PyMuPDF
+opencv-python-headless
+pytesseract
+rapidfuzz
+
+# Evaluation & Testing
+pytest
+jiwer
+scikit-learn
+reportlab
+
+# Utilities
+python-dotenv

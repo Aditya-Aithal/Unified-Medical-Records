@@ -1,0 +1,50 @@
+{
+  "doc_type": "discharge_summary",
+  "labs": [
+    {
+      "test_name": "Creatinine",
+      "loinc_code": "2160-0",
+      "value": 0.9,
+      "unit": "mg/dL",
+      "ref_low": 0.6,
+      "ref_high": 1.2,
+      "collected_on": "2026-01-15",
+      "confidence": 0.94,
+      "source_page": 1,
+      "bbox": [0.1, 0.6, 0.85, 0.63]
+    }
+  ],
+  "medications": [
+    {
+      "name": "Lisinopril",
+      "dose": "10 mg",
+      "frequency": "once daily",
+      "duration": "30 days",
+      "prescribed_on": "2026-01-15",
+      "confidence": 0.95,
+      "source_page": 1,
+      "bbox": [0.1, 0.5, 0.8, 0.53]
+    },
+    {
+      "name": "Atorvastatin",
+      "dose": "20 mg",
+      "frequency": "once nightly",
+      "duration": "30 days",
+      "prescribed_on": "2026-01-15",
+      "confidence": 0.75,
+      "source_page": 1,
+      "bbox": [0.1, 0.54, 0.8, 0.57]
+    }
+  ],
+  "diagnoses": [
+    {
+      "text": "Essential (primary) hypertension",
+      "icd10_code": "I10",
+      "recorded_on": "2026-01-15",
+      "confidence": 0.95,
+      "source_page": 1,
+      "bbox": [0.1, 0.35, 0.8, 0.38]
+    }
+  ],
+  "raw_text": "METROPOLIS HOSPITAL CENTER\nDISCHARGE SUMMARY\nAdmission Date: 2026-01-13\nDischarge Date: 2026-01-15\n\nDischarge Diagnosis:\n- Essential (primary) hypertension (I10)\n\nDischarge Medications:\n1. Lisinopril 10 mg once daily, 30 days\n2. Atorvastatin 20 mg once nightly, 30 days\n\nDischarge Labs:\nCreatinine: 0.9 mg/dL (Ref: 0.6 - 1.2)\n"
+}

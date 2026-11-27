@@ -1,0 +1,37 @@
+{
+  "doc_type": "prescription",
+  "labs": [],
+  "medications": [
+    {
+      "name": "Amoxicillin",
+      "dose": "500 mg",
+      "frequency": "three times daily",
+      "duration": "7 days",
+      "prescribed_on": "2026-01-12",
+      "confidence": 0.96,
+      "source_page": 1,
+      "bbox": [0.15, 0.3, 0.8, 0.35]
+    },
+    {
+      "name": "Ibuprofen",
+      "dose": "400 mg",
+      "frequency": "as needed for pain",
+      "duration": "5 days",
+      "prescribed_on": "2026-01-12",
+      "confidence": 0.68,
+      "source_page": 1,
+      "bbox": [0.15, 0.4, 0.8, 0.45]
+    }
+  ],
+  "diagnoses": [
+    {
+      "text": "Acute bronchitis",
+      "icd10_code": "J20.9",
+      "recorded_on": "2026-01-12",
+      "confidence": 0.92,
+      "source_page": 1,
+      "bbox": [0.15, 0.2, 0.6, 0.23]
+    }
+  ],
+  "raw_text": "CITY HEALTH CLINIC\nRx Prescription\nDoctor: Dr. Rao\nDate: 2026-01-12\nDiagnosis: Acute bronchitis (J20.9)\n\n1. Amoxicillin 500 mg, three times daily for 7 days.\n2. Ibuprofen 400 mg, as needed for pain for 5 days.\n"
+}
