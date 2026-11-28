@@ -1,10 +1,10 @@
-# 🏥 AI-Powered Unified Medical Record Management & Analysis System
+#  AI-Powered Unified Medical Record Management & Analysis System
 
 Unified medical record management and clinical analysis system designed as a local prototype to assist healthcare professionals by ingesting, extracting, standardizing, and visualizing clinical records from PDFs, scans, and photos.
 
 ---
 
-## 🌟 Key Capabilities
+## Key Capabilities
 
 - **Multimodal Document Ingestion:** Processes digital PDFs with text layers, scanned PDFs via PyMuPDF at 300 DPI, and noisy/rotated raster images (PNG/JPG) using OpenCV preprocessing (grayscale, deskew, denoise, adaptive thresholding) and Tesseract OCR.
 - **Medical Concept Normalisation:** Fuzzy matches raw test names to canonical LOINC codes with Rapidfuzz (threshold $\ge 90$) and standardizes measurement units via reference mapping without altering numeric values.
@@ -20,7 +20,7 @@ Unified medical record management and clinical analysis system designed as a loc
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Component | Technologies |
 |---|---|
@@ -32,7 +32,7 @@ Unified medical record management and clinical analysis system designed as a loc
 
 ---
 
-## 🚀 Quickstart
+## Quickstart
 
 ### Prerequisites
 - **Python 3.11+**
@@ -80,7 +80,7 @@ Unified medical record management and clinical analysis system designed as a loc
 
 ---
 
-## 🖥️ Running the Application
+## Running the Application
 
 1. **Start the Backend API:**
    ```bash
@@ -96,7 +96,7 @@ Unified medical record management and clinical analysis system designed as a loc
 
 ---
 
-## 🧪 Testing & Evaluation
+## Testing & Evaluation
 
 - **Run complete test suite (39 tests):**
   ```bash
