@@ -1,4 +1,5 @@
 import asyncio
+import json
 from pathlib import Path
 from cryptography.fernet import Fernet
 import httpx
@@ -12,7 +13,7 @@ from backend.config import settings
 from backend.db import Base, get_db
 from backend.main import app
 from backend.models import LabResultRecord, User
-from schemas import ExtractionError
+from schemas import ExtractionError, ExtractionResult
 
 
 class SyncASGIClient:
@@ -134,8 +135,19 @@ def test_patients_crud_and_validation(client):
     assert missing_resp.json()["error"]["code"] == "not_found"
 
 
-def test_document_upload_encrypt_extract_and_duplicate(client):
+def test_document_upload_encrypt_extract_and_duplicate(client, monkeypatch: pytest.MonkeyPatch):
     test_client, session_factory, upload_dir = client
+
+    fixture_path = (
+        Path(__file__).resolve().parent.parent.parent
+        / "data"
+        / "fixtures"
+        / "lab_report.json"
+    )
+    with open(fixture_path, "r", encoding="utf-8") as f:
+        fixture_data = json.load(f)
+    mock_result = ExtractionResult.model_validate(fixture_data)
+    monkeypatch.setattr("backend.main.extract", lambda _: mock_result)
 
     p_resp = test_client.post(
         "/patients",
