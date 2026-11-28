@@ -157,7 +157,7 @@ def run_evaluation() -> str:
 
         try:
             ext_obj = extract(str(f_path))
-        except (ExtractionError, ValueError) as err:
+        except (ExtractionError, ValueError, RuntimeError) as err:
             # Handle cases where LLM key is unconfigured without aborting evaluation
             ext_obj = ExtractionResult(
                 doc_type="other",

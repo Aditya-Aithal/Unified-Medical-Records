@@ -1,6 +1,6 @@
 # Evaluation Results
 
-**Run Date:** 2026-11-27 15:11:20 UTC  
+**Run Date:** 2026-11-28 07:33:43 UTC  
 **Dataset:** Synthetic Documents in `data/synthetic/` (40 total files evaluated)  
 
 ---
