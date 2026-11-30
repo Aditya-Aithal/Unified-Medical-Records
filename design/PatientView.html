@@ -1,0 +1,411 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Record — ClarityChart</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26093714d536a086===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'high': '#BA1A1A',
+        'on-high': '#FFFFFF',
+        'high-container': '#FFDAD6',
+        'on-high-container': '#93000A',
+        'low': '#8A4B00',
+        'on-low': '#FFFFFF',
+        'low-container': '#FFECD1',
+        'on-low-container': '#5C3000',
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1F2E1',
+        'on-success-container': '#0B462B',
+        'light-primary': '#00515E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D5F7FF',
+        'light-on-primary-container': '#00363F',
+        'light-secondary': '#486369',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E9F2F5',
+        'light-on-secondary-container': '#19343A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFB',
+        'light-on-background': '#181C1D',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F5',
+        'light-surface-container': '#ECEEEF',
+        'light-surface-container-high': '#E6E8E9',
+        'light-on-surface': '#181C1D',
+        'light-on-surface-variant': '#3F484B',
+        'light-outline': '#6F797B',
+        'light-outline-variant': '#BEC8CB',
+        'dark-primary': '#87D2E3',
+        'dark-on-primary': '#00363F',
+        'dark-primary-container': '#0F6B7A',
+        'dark-on-primary-container': '#D5F7FF',
+        'dark-secondary': '#AFCBD2',
+        'dark-on-secondary': '#19343A',
+        'dark-secondary-container': '#304B51',
+        'dark-on-secondary-container': '#CBE7EF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E4',
+        'dark-surface': '#181C1D',
+        'dark-surface-container-low': '#1C2021',
+        'dark-surface-container': '#272B2C',
+        'dark-surface-container-high': '#323536',
+        'dark-on-surface': '#E0E3E4',
+        'dark-on-surface-variant': '#BEC8CB',
+        'dark-outline': '#899295',
+        'dark-outline-variant': '#3F484B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Libre Franklin"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Patient Role Left Sidebar (Read-Only: no Patients list, no Review queue, no Users, no Audit log) -->
+    <aside class="w-64 shrink-0 bg-light-surface border-r border-light-outline-variant flex flex-col justify-between min-h-screen">
+      <div class="flex flex-col gap-gutter-lg py-gutter-lg">
+        <div class="px-gutter-lg flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">clinical_notes</span>
+          <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">ClarityChart</span>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs px-gutter-md">
+          <a href="PatientView.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">assignment_ind</span>
+            <span>My record</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Signed-in User, Role & Sign-out -->
+      <div class="p-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span class="font-label text-label-md text-light-on-surface">margaret.vance</span>
+          <span class="font-mono text-mono-sm text-light-primary uppercase">patient</span>
+        </div>
+        <a href="../login/Login.html" class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">Sign out</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-6xl px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <span class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md">Read-only patient view</span>
+        <div class="flex items-center gap-gutter-xs" role="group" aria-label="Page state preview">
+          <button type="button" data-pv-state="default" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-primary text-light-on-primary">Normal</button>
+          <button type="button" data-pv-state="empty" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Empty</button>
+          <button type="button" data-pv-state="loading" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Loading</button>
+          <button type="button" data-pv-state="error" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Error</button>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <section id="pv-error-state" class="hidden rounded border border-light-error bg-light-error-container p-gutter-lg flex items-center justify-between gap-gutter-md" role="alert">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-on-error-container mt-0.5" aria-hidden="true">error</span>
+          <div>
+            <h2 class="font-headline text-title-md text-light-on-error-container">Unable to load your record</h2>
+            <p class="font-body text-body-md text-light-on-error-container">Please try again in a moment.</p>
+          </div>
+        </div>
+        <button type="button" id="pv-retry-btn" class="px-gutter-md py-gutter-sm rounded bg-light-surface text-light-error border border-light-error font-label text-label-lg">Retry</button>
+      </section>
+
+      <!-- Loading State -->
+      <section id="pv-loading-state" class="hidden flex flex-col gap-gutter-lg" aria-busy="true" aria-label="Loading patient record">
+        <div class="bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+          <div class="h-7 w-64 rounded bg-light-surface-container animate-pulse"></div>
+          <div class="h-4 w-96 rounded bg-light-surface-container-low animate-pulse"></div>
+        </div>
+        <div class="h-52 rounded bg-light-surface border border-light-outline-variant p-gutter-lg">
+          <div class="h-5 w-40 rounded bg-light-surface-container animate-pulse mb-4"></div>
+          <div class="h-4 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="pv-empty-state" class="hidden bg-light-surface border border-light-outline-variant rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[36px] text-light-on-surface-variant" aria-hidden="true">folder_open</span>
+        <div class="flex flex-col gap-gutter-xs max-w-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">No records available yet</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Your care team has not uploaded any medical documents to your record yet.</p>
+        </div>
+      </section>
+
+      <!-- Active Read-Only Content -->
+      <div id="pv-active-content" class="flex flex-col gap-gutter-xl">
+        <!-- Patient Header -->
+        <section class="bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Margaret Anne Vance</h1>
+            <dl class="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-xs font-body text-body-md text-light-on-surface-variant">
+              <div class="flex items-center gap-gutter-xs">
+                <dt class="font-label text-label-md text-light-on-surface-variant">DOB:</dt>
+                <dd class="font-mono text-mono-md text-light-on-surface tabular-nums">1958-04-12</dd>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <dt class="font-label text-label-md text-light-on-surface-variant">Sex:</dt>
+                <dd class="text-light-on-surface">female</dd>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <dt class="font-label text-label-md text-light-on-surface-variant">External ID:</dt>
+                <dd class="font-mono text-mono-md text-light-on-surface tabular-nums">EXT-409281</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <!-- Alerts + AI Summary (No Generate summary button) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <section class="lg:col-span-6 bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-light-on-surface">Out-of-range lab alerts</h2>
+              <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">3 flagged</span>
+            </header>
+            <div class="flex flex-col divide-y divide-light-outline-variant">
+              <div class="py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-headline text-title-md text-light-on-surface">Hemoglobin A1c</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Ref: 4.0 – 5.6 % · Collected 2026-11-18</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="font-mono text-mono-md text-light-on-surface tabular-nums">7.4 %</span>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-high-container text-on-high-container font-label text-label-md">HIGH</span>
+                </div>
+              </div>
+              <div class="py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-headline text-title-md text-light-on-surface">LDL Cholesterol</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Ref: 0 – 99 mg/dL · Collected 2026-11-18</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="font-mono text-mono-md text-light-on-surface tabular-nums">142 mg/dL</span>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-high-container text-on-high-container font-label text-label-md">HIGH</span>
+                </div>
+              </div>
+              <div class="py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-0.5">
+                  <span class="font-headline text-title-md text-light-on-surface">Potassium</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Ref: 3.5 – 5.1 mmol/L · Collected 2026-11-18</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="font-mono text-mono-md text-light-on-surface tabular-nums">3.2 mmol/L</span>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-low-container text-on-low-container font-label text-label-md">LOW</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="lg:col-span-6 bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <div class="flex flex-col gap-gutter-md">
+              <header>
+                <h2 class="font-headline text-headline-md text-light-on-surface">AI Summary</h2>
+              </header>
+              <div class="rounded bg-low-container text-on-low-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm" role="note">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">info</span>
+                <p class="font-label text-label-md">AI-generated from stored records. Verify before clinical use.</p>
+              </div>
+              <ul class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface">
+                <li class="leading-relaxed">Latest metabolic panel (2026-11-18) shows Hemoglobin A1c at 7.4 % and LDL Cholesterol at 142 mg/dL. <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm">Lab · HbA1c</span></li>
+                <li class="leading-relaxed">Potassium measured slightly below reference at 3.2 mmol/L alongside active hydrochlorothiazide therapy. <span class="inline-flex items-center px-1.5 py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm">Lab · K+</span></li>
+              </ul>
+            </div>
+            <footer class="pt-gutter-sm border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm font-body text-body-sm text-light-on-surface-variant tabular-nums">
+              <span>Generated at: <strong class="font-medium text-light-on-surface">2026-11-30 08:42 UTC</strong></span>
+              <span>Model: <span class="font-mono text-mono-sm text-light-on-surface">MedExtract-v2.4</span></span>
+            </footer>
+          </section>
+        </div>
+
+        <!-- Tabs: Timeline | Lab trends | Documents (read-only, no upload area) -->
+        <section class="flex flex-col gap-gutter-lg">
+          <div role="tablist" aria-label="Patient record sections" class="flex items-center gap-gutter-xl border-b border-light-outline-variant">
+            <button role="tab" id="pv-tab-timeline" aria-selected="true" aria-controls="pv-panel-timeline" tabindex="0" class="pb-gutter-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg">Timeline</button>
+            <button role="tab" id="pv-tab-documents" aria-selected="false" aria-controls="pv-panel-documents" tabindex="-1" class="pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg">Documents</button>
+          </div>
+
+          <div role="tabpanel" id="pv-panel-timeline" aria-labelledby="pv-tab-timeline" class="flex flex-col gap-gutter-md">
+            <article class="bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">lab</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2026-11-18</span>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">confirmed</span>
+              </div>
+              <div class="flex items-baseline justify-between gap-gutter-md pt-gutter-xs">
+                <h3 class="font-headline text-title-md text-light-on-surface">Hemoglobin A1c</h3>
+                <div class="flex items-center gap-gutter-md">
+                  <span class="font-mono text-mono-md text-high tabular-nums">7.4 %</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Ref: 4.0 – 5.6 %</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-label text-label-md">medication</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2026-10-04</span>
+                </div>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container text-light-on-surface font-label text-label-md">edited</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-gutter-md pt-gutter-xs">
+                <div>
+                  <span class="font-label text-label-md text-light-on-surface-variant block">Name</span>
+                  <span class="font-headline text-title-md text-light-on-surface">Hydrochlorothiazide</span>
+                </div>
+                <div>
+                  <span class="font-label text-label-md text-light-on-surface-variant block">Dose</span>
+                  <span class="font-mono text-mono-md text-light-on-surface">25 mg</span>
+                </div>
+                <div>
+                  <span class="font-label text-label-md text-light-on-surface-variant block">Frequency</span>
+                  <span class="font-body text-body-md text-light-on-surface">Once daily</span>
+                </div>
+                <div>
+                  <span class="font-label text-label-md text-light-on-surface-variant block">Duration</span>
+                  <span class="font-body text-body-md text-light-on-surface">90 days</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div role="tabpanel" id="pv-panel-documents" aria-labelledby="pv-tab-documents" hidden class="w-full bg-light-surface border border-light-outline-variant rounded overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Filename</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Doc type</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Pages</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Upload time</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">metabolic_panel_nov2026.pdf</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">lab_report</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface tabular-nums">3</td>
+                  <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2026-11-18 14:22</td>
+                  <td class="px-gutter-md py-gutter-sm"><span class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">done</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const active = document.getElementById('pv-active-content');
+      const empty = document.getElementById('pv-empty-state');
+      const loading = document.getElementById('pv-loading-state');
+      const error = document.getElementById('pv-error-state');
+
+      function setState(s) {
+        document.querySelectorAll('[data-pv-state]').forEach((b) => {
+          const on = b.getAttribute('data-pv-state') === s;
+          b.className = on
+            ? 'px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-primary text-light-on-primary'
+            : 'px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container';
+        });
+        active.classList.toggle('hidden', s !== 'default');
+        empty.classList.toggle('hidden', s !== 'empty');
+        loading.classList.toggle('hidden', s !== 'loading');
+        error.classList.toggle('hidden', s !== 'error');
+      }
+      document.querySelectorAll('[data-pv-state]').forEach((b) => b.addEventListener('click', () => setState(b.getAttribute('data-pv-state'))));
+      document.getElementById('pv-retry-btn').addEventListener('click', () => setState('default'));
+
+      const tabs = document.querySelectorAll('[role="tab"]');
+      const panels = document.querySelectorAll('[role="tabpanel"]');
+      tabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          tabs.forEach((x) => {
+            const sel = x === t;
+            x.setAttribute('aria-selected', String(sel));
+            x.className = sel
+              ? 'pb-gutter-sm border-b-2 border-light-primary text-light-primary font-label text-label-lg'
+              : 'pb-gutter-sm border-b-2 border-transparent text-light-on-surface-variant font-label text-label-lg';
+          });
+          panels.forEach((p) => { p.hidden = p.getAttribute('aria-labelledby') !== t.id; });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

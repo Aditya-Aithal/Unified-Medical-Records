@@ -1,0 +1,491 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Queue — ClarityChart</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26093714d536a086===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'high': '#BA1A1A',
+        'on-high': '#FFFFFF',
+        'high-container': '#FFDAD6',
+        'on-high-container': '#93000A',
+        'low': '#8A4B00',
+        'on-low': '#FFFFFF',
+        'low-container': '#FFECD1',
+        'on-low-container': '#5C3000',
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1F2E1',
+        'on-success-container': '#0B462B',
+        'light-primary': '#00515E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D5F7FF',
+        'light-on-primary-container': '#00363F',
+        'light-secondary': '#486369',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E9F2F5',
+        'light-on-secondary-container': '#19343A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFB',
+        'light-on-background': '#181C1D',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F5',
+        'light-surface-container': '#ECEEEF',
+        'light-surface-container-high': '#E6E8E9',
+        'light-on-surface': '#181C1D',
+        'light-on-surface-variant': '#3F484B',
+        'light-outline': '#6F797B',
+        'light-outline-variant': '#BEC8CB',
+        'dark-primary': '#87D2E3',
+        'dark-on-primary': '#00363F',
+        'dark-primary-container': '#0F6B7A',
+        'dark-on-primary-container': '#D5F7FF',
+        'dark-secondary': '#AFCBD2',
+        'dark-on-secondary': '#19343A',
+        'dark-secondary-container': '#304B51',
+        'dark-on-secondary-container': '#CBE7EF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E4',
+        'dark-surface': '#181C1D',
+        'dark-surface-container-low': '#1C2021',
+        'dark-surface-container': '#272B2C',
+        'dark-surface-container-high': '#323536',
+        'dark-on-surface': '#E0E3E4',
+        'dark-on-surface-variant': '#BEC8CB',
+        'dark-outline': '#899295',
+        'dark-outline-variant': '#3F484B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Libre Franklin"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Consistent Left Sidebar Shell -->
+    <aside class="w-64 shrink-0 bg-light-surface border-r border-light-outline-variant flex flex-col justify-between min-h-screen">
+      <div class="flex flex-col gap-gutter-lg py-gutter-lg">
+        <div class="px-gutter-lg flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">clinical_notes</span>
+          <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">ClarityChart</span>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs px-gutter-md">
+          <a href="../patient-list/PatientList.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span>Patients</span>
+          </a>
+          <a href="ReviewQueue.html" aria-current="page" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+              <span>Review queue</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-low-container text-on-low-container font-mono text-mono-sm tabular-nums">3</span>
+          </a>
+          <a id="nav-users" href="../users/Users.html" class="hidden flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_accounts</span>
+            <span>Users</span>
+          </a>
+          <a id="nav-audit-log" href="../audit-log/AuditLog.html" class="hidden flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span>Audit log</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Signed-in User, Role & Sign-out -->
+      <div class="p-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+        <label class="flex items-center justify-between gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant">Preview role</span>
+          <select id="sidebar-role-select" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-1 font-label text-label-md text-light-on-surface">
+            <option value="doctor" selected>doctor</option>
+            <option value="admin">admin</option>
+          </select>
+        </label>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col">
+            <span id="sidebar-username" class="font-label text-label-md text-light-on-surface">dr.elena.rostova</span>
+            <span id="sidebar-role-badge" class="font-mono text-mono-sm text-light-primary uppercase">doctor</span>
+          </div>
+          <a href="../login/Login.html" class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">Sign out</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-6xl px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+      <!-- Page Title & Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Review queue</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Unreviewed extracted items below the confidence threshold.</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs" role="group" aria-label="Queue state preview">
+          <button type="button" data-queue-state="default" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-primary text-light-on-primary">Normal</button>
+          <button type="button" data-queue-state="empty" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Empty</button>
+          <button type="button" data-queue-state="loading" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Loading</button>
+          <button type="button" data-queue-state="error" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Error</button>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <section id="queue-error-state" class="hidden rounded border border-light-error bg-light-error-container p-gutter-lg flex items-center justify-between gap-gutter-md" role="alert">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-on-error-container mt-0.5" aria-hidden="true">error</span>
+          <div>
+            <h2 class="font-headline text-title-md text-light-on-error-container">Could not load source page image</h2>
+            <p class="font-body text-body-md text-light-on-error-container">The document page renderer timed out. Retry or select another item in the queue.</p>
+          </div>
+        </div>
+        <button type="button" id="queue-retry-btn" class="px-gutter-md py-gutter-sm rounded bg-light-surface text-light-error border border-light-error font-label text-label-lg">Retry</button>
+      </section>
+
+      <!-- Loading State -->
+      <section id="queue-loading-state" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg" aria-busy="true" aria-label="Loading review item">
+        <div class="lg:col-span-7 h-96 rounded bg-light-surface border border-light-outline-variant p-gutter-lg">
+          <div class="h-full w-full rounded bg-light-surface-container animate-pulse"></div>
+        </div>
+        <div class="lg:col-span-5 h-96 rounded bg-light-surface border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="h-6 w-40 rounded bg-light-surface-container animate-pulse"></div>
+          <div class="h-10 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+          <div class="h-10 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+          <div class="h-10 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+        </div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="queue-empty-state" class="hidden bg-light-surface border border-light-outline-variant rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[36px] text-success" aria-hidden="true">task_alt</span>
+        <div class="flex flex-col gap-gutter-xs max-w-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">All low-confidence items reviewed</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">There are no unreviewed extractions below the threshold remaining.</p>
+        </div>
+        <a href="../patient-list/PatientList.html" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg">Return to Patients</a>
+      </section>
+
+      <!-- Active Queue Content -->
+      <div id="queue-active-content" class="flex flex-col gap-gutter-lg">
+        <!-- Threshold & Patient Filter Bar -->
+        <div class="bg-light-surface border border-light-outline-variant rounded p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <label class="flex items-center gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface">Patient:</span>
+            <select id="queue-patient-filter" class="rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-1 font-body text-body-md text-light-on-surface">
+              <option value="all">All patients (3)</option>
+              <option value="vance">Margaret Anne Vance (2)</option>
+              <option value="morales">David K. Morales (1)</option>
+            </select>
+          </label>
+
+          <label class="flex items-center gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface">Confidence threshold:</span>
+            <input id="threshold-slider" type="range" min="0.50" max="0.95" step="0.05" value="0.80" class="w-36 accent-light-primary">
+            <span id="threshold-val" class="font-mono text-mono-md text-light-on-surface tabular-nums">0.80</span>
+          </label>
+        </div>
+
+        <!-- List of unreviewed items below threshold -->
+        <section aria-label="Unreviewed low-confidence items" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <button type="button" data-queue-item="0" data-patient="vance" data-conf="0.72" class="text-left bg-light-surface border-2 border-light-primary rounded p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-title-md text-light-on-surface">Potassium</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-low-container text-on-low-container font-mono text-mono-sm tabular-nums">0.72</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Vance, Margaret · lab · Page 1</p>
+          </button>
+
+          <button type="button" data-queue-item="1" data-patient="vance" data-conf="0.64" class="text-left bg-light-surface border border-light-outline-variant hover:border-light-primary rounded p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-title-md text-light-on-surface">Fasting Glucose</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-low-container text-on-low-container font-mono text-mono-sm tabular-nums">0.64</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Vance, Margaret · lab · Page 2</p>
+          </button>
+
+          <button type="button" data-queue-item="2" data-patient="morales" data-conf="0.58" class="text-left bg-light-surface border border-light-outline-variant hover:border-light-primary rounded p-gutter-md flex flex-col justify-between gap-gutter-xs h-full">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-title-md text-light-on-surface">Metformin HCl (no box)</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-low-container text-on-low-container font-mono text-mono-sm tabular-nums">0.58</span>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Morales, David · medication · Page 1</p>
+          </button>
+        </section>
+
+        <!-- Split Screen -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left: Source Page Image with Optional Coloured Rectangle & Page Navigation -->
+          <div class="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded overflow-hidden flex flex-col">
+            <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between gap-gutter-md">
+              <span id="doc-source-label" class="font-mono text-mono-sm text-light-on-surface">metabolic_panel_nov2026.pdf</span>
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" id="prev-page-btn" aria-label="Previous page" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+                </button>
+                <span id="page-indicator" class="font-mono text-mono-sm text-light-on-surface tabular-nums">Page 1 of 3</span>
+                <button type="button" id="next-page-btn" aria-label="Next page" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-gutter-lg bg-light-surface-container flex items-center justify-center">
+              <div class="relative w-full max-w-lg border border-light-outline-variant rounded overflow-hidden bg-light-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDHUwSU6XRwF0ghnL2P7AAgX0F6QFUyAaOx_3jFD9CBXgRik8fhJR5xNeVKPMTDxWUpnujA_9eWw9QWa3AJsyJIg4AXq1fGKIbUqzQ4KNdqk2BEKBNoWQ3ofRtbAw1vgaCebCxewj_sjeNkX60bYxOfEO9Dp4L3_aP72p3KULSaB45OlBoo0L_m7bWiJ_MaefvcpvpkCgcqKzFDxxo5cV4Ah_H1s2U1ME0igeNLDwt9swUvyF0xBtkW1eNDj5SB5oHMgW7n" alt="Scanned laboratory report source page" class="w-full h-auto block" data-stitch-original-src="17eb2dd94ca17240===../../images/lab_report_page1.jpg">
+                <!-- Coloured Bounding Box Overlay (hidden when item has no bounding box) -->
+                <div id="highlight-box" class="absolute border-2 border-low bg-low-container/30 rounded-sm pointer-events-none" style="top: 52%; left: 10%; width: 80%; height: 7%;">
+                  <span class="absolute -top-6 left-0 px-1.5 py-0.5 rounded-sm bg-low text-on-low font-mono text-mono-sm">Extracted item</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Confidence & Editable Fields + Confirm / Edit and save / Reject -->
+          <div class="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-label text-label-md text-light-on-surface-variant">Item review</span>
+                <h2 id="editor-title" class="font-headline text-headline-md text-light-on-surface">Potassium</h2>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface-variant">Confidence:</span>
+                <span id="editor-confidence" class="px-gutter-sm py-0.5 rounded-full bg-low-container text-on-low-container font-mono text-mono-md tabular-nums">0.72</span>
+              </div>
+            </header>
+
+            <div id="review-feedback" class="hidden rounded bg-success-container text-on-success-container px-gutter-md py-gutter-sm font-label text-label-md" role="status"></div>
+
+            <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+              <label class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-light-on-surface">Test name</span>
+                <input id="field-name" type="text" value="Potassium" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface">Value</span>
+                  <input id="field-value" type="text" value="3.2" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface">Unit</span>
+                  <input id="field-unit" type="text" value="mmol/L" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface">Reference low</span>
+                  <input id="field-ref-low" type="text" value="3.5" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-md text-light-on-surface">Reference high</span>
+                  <input id="field-ref-high" type="text" value="5.1" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+              </div>
+
+              <div class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">
+                <button id="btn-confirm" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Confirm</span>
+                </button>
+                <button id="btn-edit-save" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="flex-1 inline-flex items-center justify-center px-gutter-sm py-gutter-sm rounded bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Edit and save</span>
+                </button>
+                <button id="btn-reject" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface text-light-error border border-light-error font-label text-label-lg hover:bg-light-error-container hover:text-light-on-error-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Reject</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const roleSelect = document.getElementById('sidebar-role-select');
+      const navUsers = document.getElementById('nav-users');
+      const navAuditLog = document.getElementById('nav-audit-log');
+      const sidebarUser = document.getElementById('sidebar-username');
+      const sidebarBadge = document.getElementById('sidebar-role-badge');
+
+      roleSelect.addEventListener('change', () => {
+        const isAdmin = roleSelect.value === 'admin';
+        navUsers.classList.toggle('hidden', !isAdmin);
+        navAuditLog.classList.toggle('hidden', !isAdmin);
+        sidebarUser.textContent = isAdmin ? 'admin.marcus.chen' : 'dr.elena.rostova';
+        sidebarBadge.textContent = roleSelect.value;
+      });
+
+      const items = [
+        { name: 'Potassium', conf: '0.72', doc: 'metabolic_panel_nov2026.pdf', page: 1, totalPages: 3, val: '3.2', unit: 'mmol/L', low: '3.5', high: '5.1', top: '52%', hasBox: true },
+        { name: 'Fasting Glucose', conf: '0.64', doc: 'metabolic_panel_nov2026.pdf', page: 2, totalPages: 3, val: '118', unit: 'mg/dL', low: '70', high: '99', top: '38%', hasBox: true },
+        { name: 'Metformin HCl', conf: '0.58', doc: 'rx_scan_aug2026.jpg', page: 1, totalPages: 1, val: '500', unit: 'mg', low: '—', high: '—', top: '64%', hasBox: false }
+      ];
+
+      let currentPage = 1;
+      let totalPages = 3;
+
+      const activeContent = document.getElementById('queue-active-content');
+      const emptyState = document.getElementById('queue-empty-state');
+      const loadingState = document.getElementById('queue-loading-state');
+      const errorState = document.getElementById('queue-error-state');
+      const feedback = document.getElementById('review-feedback');
+      const highlightBox = document.getElementById('highlight-box');
+
+      function setQueueState(state) {
+        document.querySelectorAll('[data-queue-state]').forEach((btn) => {
+          const active = btn.getAttribute('data-queue-state') === state;
+          btn.className = active
+            ? 'px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-primary text-light-on-primary'
+            : 'px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container';
+        });
+        activeContent.classList.toggle('hidden', state !== 'default');
+        emptyState.classList.toggle('hidden', state !== 'empty');
+        loadingState.classList.toggle('hidden', state !== 'loading');
+        errorState.classList.toggle('hidden', state !== 'error');
+      }
+
+      document.querySelectorAll('[data-queue-state]').forEach((btn) => {
+        btn.addEventListener('click', () => setQueueState(btn.getAttribute('data-queue-state')));
+      });
+      document.getElementById('queue-retry-btn').addEventListener('click', () => setQueueState('default'));
+
+      // Threshold & patient filtering
+      const slider = document.getElementById('threshold-slider');
+      const thresholdVal = document.getElementById('threshold-val');
+      const patientFilter = document.getElementById('queue-patient-filter');
+
+      function applyQueueFilters() {
+        const thresh = parseFloat(slider.value);
+        thresholdVal.textContent = thresh.toFixed(2);
+        const pat = patientFilter.value;
+        document.querySelectorAll('[data-queue-item]').forEach((btn) => {
+          const itemConf = parseFloat(btn.getAttribute('data-conf'));
+          const itemPat = btn.getAttribute('data-patient');
+          const visible = itemConf < thresh && (pat === 'all' || itemPat === pat);
+          btn.classList.toggle('hidden', !visible);
+        });
+      }
+      slider.addEventListener('input', applyQueueFilters);
+      patientFilter.addEventListener('change', applyQueueFilters);
+
+      document.querySelectorAll('[data-queue-item]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-queue-item'), 10);
+          document.querySelectorAll('[data-queue-item]').forEach((b, i) => {
+            b.className = i === idx
+              ? 'text-left bg-light-surface border-2 border-light-primary rounded p-gutter-md flex flex-col justify-between gap-gutter-xs h-full'
+              : 'text-left bg-light-surface border border-light-outline-variant hover:border-light-primary rounded p-gutter-md flex flex-col justify-between gap-gutter-xs h-full';
+          });
+          const item = items[idx];
+          document.getElementById('editor-title').textContent = item.name;
+          document.getElementById('editor-confidence').textContent = item.conf;
+          document.getElementById('doc-source-label').textContent = item.doc;
+          currentPage = item.page;
+          totalPages = item.totalPages;
+          document.getElementById('page-indicator').textContent = `Page ${currentPage} of ${totalPages}`;
+          document.getElementById('field-name').value = item.name;
+          document.getElementById('field-value').value = item.val;
+          document.getElementById('field-unit').value = item.unit;
+          document.getElementById('field-ref-low').value = item.low;
+          document.getElementById('field-ref-high').value = item.high;
+          highlightBox.style.top = item.top;
+          highlightBox.classList.toggle('hidden', !item.hasBox);
+          feedback.classList.add('hidden');
+        });
+      });
+
+      document.getElementById('prev-page-btn').addEventListener('click', () => {
+        if (currentPage > 1) {
+          currentPage--;
+          document.getElementById('page-indicator').textContent = `Page ${currentPage} of ${totalPages}`;
+        }
+      });
+      document.getElementById('next-page-btn').addEventListener('click', () => {
+        if (currentPage < totalPages) {
+          currentPage++;
+          document.getElementById('page-indicator').textContent = `Page ${currentPage} of ${totalPages}`;
+        }
+      });
+
+      function showDecision(msg) {
+        feedback.textContent = msg;
+        feedback.classList.remove('hidden');
+      }
+      document.getElementById('btn-confirm').addEventListener('click', () => showDecision('Item marked as confirmed.'));
+      document.getElementById('btn-edit-save').addEventListener('click', () => showDecision('Edited values saved and marked as edited.'));
+      document.getElementById('btn-reject').addEventListener('click', () => showDecision('Item marked as rejected.'));
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,433 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Patients — ClarityChart</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26093714d536a086===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'high': '#BA1A1A',
+        'on-high': '#FFFFFF',
+        'high-container': '#FFDAD6',
+        'on-high-container': '#93000A',
+        'low': '#8A4B00',
+        'on-low': '#FFFFFF',
+        'low-container': '#FFECD1',
+        'on-low-container': '#5C3000',
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1F2E1',
+        'on-success-container': '#0B462B',
+        'light-primary': '#00515E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D5F7FF',
+        'light-on-primary-container': '#00363F',
+        'light-secondary': '#486369',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E9F2F5',
+        'light-on-secondary-container': '#19343A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFB',
+        'light-on-background': '#181C1D',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F5',
+        'light-surface-container': '#ECEEEF',
+        'light-surface-container-high': '#E6E8E9',
+        'light-on-surface': '#181C1D',
+        'light-on-surface-variant': '#3F484B',
+        'light-outline': '#6F797B',
+        'light-outline-variant': '#BEC8CB',
+        'dark-primary': '#87D2E3',
+        'dark-on-primary': '#00363F',
+        'dark-primary-container': '#0F6B7A',
+        'dark-on-primary-container': '#D5F7FF',
+        'dark-secondary': '#AFCBD2',
+        'dark-on-secondary': '#19343A',
+        'dark-secondary-container': '#304B51',
+        'dark-on-secondary-container': '#CBE7EF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E4',
+        'dark-surface': '#181C1D',
+        'dark-surface-container-low': '#1C2021',
+        'dark-surface-container': '#272B2C',
+        'dark-surface-container-high': '#323536',
+        'dark-on-surface': '#E0E3E4',
+        'dark-on-surface-variant': '#BEC8CB',
+        'dark-outline': '#899295',
+        'dark-outline-variant': '#3F484B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Libre Franklin"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Consistent Left Sidebar Shell -->
+    <aside class="w-64 shrink-0 bg-light-surface border-r border-light-outline-variant flex flex-col justify-between min-h-screen">
+      <div class="flex flex-col gap-gutter-lg py-gutter-lg">
+        <div class="px-gutter-lg flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">clinical_notes</span>
+          <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">ClarityChart</span>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs px-gutter-md">
+          <a id="nav-patients" href="PatientList.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span>Patients</span>
+          </a>
+          <a id="nav-review-queue" href="../review-queue/ReviewQueue.html" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+              <span>Review queue</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-low-container text-on-low-container font-mono text-mono-sm tabular-nums">3</span>
+          </a>
+          <a id="nav-users" href="../users/Users.html" class="hidden flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_accounts</span>
+            <span>Users</span>
+          </a>
+          <a id="nav-audit-log" href="../audit-log/AuditLog.html" class="hidden flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span>Audit log</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Signed-in User, Role & Sign-out -->
+      <div class="p-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+        <label class="flex items-center justify-between gap-gutter-xs">
+          <span class="font-label text-label-md text-light-on-surface-variant">Preview role</span>
+          <select id="sidebar-role-select" class="rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-1 font-label text-label-md text-light-on-surface">
+            <option value="doctor" selected>doctor</option>
+            <option value="admin">admin</option>
+          </select>
+        </label>
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col">
+            <span id="sidebar-username" class="font-label text-label-md text-light-on-surface">dr.elena.rostova</span>
+            <span id="sidebar-role-badge" class="font-mono text-mono-sm text-light-primary uppercase">doctor</span>
+          </div>
+          <a href="../login/Login.html" class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">Sign out</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-xl flex flex-col gap-gutter-lg max-w-6xl">
+      <!-- Page Header & State Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Patients</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Select a patient to view extracted timelines, lab trends, and documents.</p>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-xs" role="group" aria-label="Page state preview">
+            <button type="button" data-list-state="default" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-primary text-light-on-primary">Normal</button>
+            <button type="button" data-list-state="empty" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Empty</button>
+            <button type="button" data-list-state="loading" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Loading</button>
+            <button type="button" data-list-state="error" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Error</button>
+          </div>
+          <button id="open-new-patient-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span>New patient</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- New Patient Form Drawer / Inline Card (toggled by "New patient" button) -->
+      <section id="new-patient-panel" class="hidden bg-light-surface border border-light-primary rounded p-gutter-lg flex flex-col gap-gutter-md" aria-label="New patient form">
+        <header class="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
+          <h2 class="font-headline text-headline-md text-light-on-surface">New patient</h2>
+          <button type="button" id="close-new-patient-btn" class="font-label text-label-md text-light-on-surface-variant hover:text-light-on-surface">Cancel</button>
+        </header>
+        <form id="new-patient-form" class="grid grid-cols-1 md:grid-cols-4 gap-gutter-md items-end">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Full name</span>
+            <input id="np-name" type="text" required placeholder="e.g. Arthur Pendelton" class="rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Date of birth</span>
+            <input id="np-dob" type="date" required class="rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">Sex</span>
+            <select id="np-sex" class="rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+              <option value="female">female</option>
+              <option value="male">male</option>
+              <option value="other">other</option>
+              <option value="unknown">unknown</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface">External ID (optional)</span>
+            <input id="np-ext" type="text" placeholder="EXT-000000" class="rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">
+          </label>
+          <div class="md:col-span-4 flex justify-end gap-gutter-sm pt-gutter-xs">
+            <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container">Create patient</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Error State -->
+      <section id="list-error-state" class="hidden rounded border border-light-error bg-light-error-container p-gutter-lg flex items-center justify-between gap-gutter-md" role="alert">
+        <div class="flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-light-on-error-container mt-0.5" aria-hidden="true">error</span>
+          <div>
+            <h2 class="font-headline text-title-md text-light-on-error-container">Could not load patients</h2>
+            <p class="font-body text-body-md text-light-on-error-container">The patient directory failed to respond. Please try again.</p>
+          </div>
+        </div>
+        <button type="button" id="list-retry-btn" class="px-gutter-md py-gutter-sm rounded bg-light-surface text-light-error border border-light-error font-label text-label-lg">Retry</button>
+      </section>
+
+      <!-- Loading State -->
+      <section id="list-loading-state" class="hidden bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md" aria-busy="true" aria-label="Loading patients">
+        <div class="h-10 w-80 rounded bg-light-surface-container animate-pulse"></div>
+        <div class="h-12 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+        <div class="h-12 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+        <div class="h-12 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="list-empty-state" class="hidden bg-light-surface border border-light-outline-variant rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[36px] text-light-on-surface-variant" aria-hidden="true">group_off</span>
+        <div class="flex flex-col gap-gutter-xs max-w-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">No patients found</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">No patient records match your search, or none have been created yet.</p>
+        </div>
+      </section>
+
+      <!-- Active Patient List Content -->
+      <div id="list-active-content" class="flex flex-col gap-gutter-md">
+        <!-- Search Box -->
+        <div class="flex items-center justify-between gap-gutter-md">
+          <label class="relative flex items-center w-full max-w-sm">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input id="patient-search" type="search" placeholder="Search by patient name..." class="w-full rounded border border-light-outline-variant bg-light-surface pl-9 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+          <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums">50 per page</span>
+        </div>
+
+        <!-- Patient Table -->
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full bg-light-surface border border-light-outline-variant rounded overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Full name</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Date of birth</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Sex</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">External ID</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="patient-table-body" class="divide-y divide-light-outline-variant">
+              <tr class="hover:bg-light-surface-container-low" data-patient-name="margaret anne vance">
+                <td class="px-gutter-md py-gutter-sm font-headline text-title-md text-light-on-surface">Margaret Anne Vance</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1958-04-12</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">female</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">EXT-409281</td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <a href="../patient-page/PatientPage.html" class="inline-flex items-center px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface text-light-primary hover:bg-light-primary-container font-label text-label-md">Open</a>
+                </td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low" data-patient-name="david k. morales">
+                <td class="px-gutter-md py-gutter-sm font-headline text-title-md text-light-on-surface">David K. Morales</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1971-09-23</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">male</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">EXT-512094</td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <a href="../patient-page/PatientPage.html" class="inline-flex items-center px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface text-light-primary hover:bg-light-primary-container font-label text-label-md">Open</a>
+                </td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low" data-patient-name="priya subramanian">
+                <td class="px-gutter-md py-gutter-sm font-headline text-title-md text-light-on-surface">Priya Subramanian</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1984-01-30</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">female</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">EXT-603418</td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <a href="../patient-page/PatientPage.html" class="inline-flex items-center px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface text-light-primary hover:bg-light-primary-container font-label text-label-md">Open</a>
+                </td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low" data-patient-name="thomas e. lindqvist">
+                <td class="px-gutter-md py-gutter-sm font-headline text-title-md text-light-on-surface">Thomas E. Lindqvist</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1963-11-08</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">male</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">EXT-774120</td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <a href="../patient-page/PatientPage.html" class="inline-flex items-center px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface text-light-primary hover:bg-light-primary-container font-label text-label-md">Open</a>
+                </td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low" data-patient-name="samira al-mansoor">
+                <td class="px-gutter-md py-gutter-sm font-headline text-title-md text-light-on-surface">Samira Al-Mansoor</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">1992-06-17</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">female</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">—</td>
+                <td class="px-gutter-md py-gutter-sm text-right">
+                  <a href="../patient-page/PatientPage.html" class="inline-flex items-center px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface text-light-primary hover:bg-light-primary-container font-label text-label-md">Open</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+          <span>Showing 1–5 of 5 patients (50 per page)</span>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" disabled class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant cursor-not-allowed">Previous</button>
+            <span class="px-gutter-sm py-1 font-mono text-mono-sm text-light-on-surface">Page 1 of 1</span>
+            <button type="button" disabled class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant cursor-not-allowed">Next</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Sidebar role switcher (doctor / admin)
+      const roleSelect = document.getElementById('sidebar-role-select');
+      const navUsers = document.getElementById('nav-users');
+      const navAuditLog = document.getElementById('nav-audit-log');
+      const sidebarUser = document.getElementById('sidebar-username');
+      const sidebarBadge = document.getElementById('sidebar-role-badge');
+
+      roleSelect.addEventListener('change', () => {
+        const isAdmin = roleSelect.value === 'admin';
+        navUsers.classList.toggle('hidden', !isAdmin);
+        navAuditLog.classList.toggle('hidden', !isAdmin);
+        sidebarUser.textContent = isAdmin ? 'admin.marcus.chen' : 'dr.elena.rostova';
+        sidebarBadge.textContent = roleSelect.value;
+      });
+
+      // State switcher
+      const activeContent = document.getElementById('list-active-content');
+      const emptyState = document.getElementById('list-empty-state');
+      const loadingState = document.getElementById('list-loading-state');
+      const errorState = document.getElementById('list-error-state');
+
+      function setState(state) {
+        document.querySelectorAll('[data-list-state]').forEach((btn) => {
+          const active = btn.getAttribute('data-list-state') === state;
+          btn.className = active
+            ? 'px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-primary text-light-on-primary'
+            : 'px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container';
+        });
+        activeContent.classList.toggle('hidden', state !== 'default');
+        emptyState.classList.toggle('hidden', state !== 'empty');
+        loadingState.classList.toggle('hidden', state !== 'loading');
+        errorState.classList.toggle('hidden', state !== 'error');
+      }
+
+      document.querySelectorAll('[data-list-state]').forEach((btn) => {
+        btn.addEventListener('click', () => setState(btn.getAttribute('data-list-state')));
+      });
+      document.getElementById('list-retry-btn').addEventListener('click', () => setState('default'));
+
+      // New patient form toggle + add row
+      const npPanel = document.getElementById('new-patient-panel');
+      document.getElementById('open-new-patient-btn').addEventListener('click', () => npPanel.classList.toggle('hidden'));
+      document.getElementById('close-new-patient-btn').addEventListener('click', () => npPanel.classList.add('hidden'));
+
+      document.getElementById('new-patient-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('np-name').value.trim();
+        const dob = document.getElementById('np-dob').value;
+        const sex = document.getElementById('np-sex').value;
+        const ext = document.getElementById('np-ext').value.trim() || '—';
+        if (!name || !dob) return;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-light-surface-container-low';
+        tr.setAttribute('data-patient-name', name.toLowerCase());
+        tr.innerHTML = `<td class="px-gutter-md py-gutter-sm font-headline text-title-md text-light-on-surface">${name}</td>
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${dob}</td>
+          <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">${sex}</td>
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant tabular-nums">${ext}</td>
+          <td class="px-gutter-md py-gutter-sm text-right"><a href="../patient-page/PatientPage.html" class="inline-flex items-center px-gutter-md py-1 rounded border border-light-outline-variant bg-light-surface text-light-primary hover:bg-light-primary-container font-label text-label-md">Open</a></td>`;
+        document.getElementById('patient-table-body').prepend(tr);
+        npPanel.classList.add('hidden');
+        e.target.reset();
+      });
+
+      // Substring search
+      document.getElementById('patient-search').addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('#patient-table-body tr').forEach((row) => {
+          const name = row.getAttribute('data-patient-name') || '';
+          row.classList.toggle('hidden', q && !name.includes(q));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

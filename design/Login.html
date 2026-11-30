@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in — ClarityChart</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26093714d536a086===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'high': '#BA1A1A',
+        'on-high': '#FFFFFF',
+        'high-container': '#FFDAD6',
+        'on-high-container': '#93000A',
+        'low': '#8A4B00',
+        'on-low': '#FFFFFF',
+        'low-container': '#FFECD1',
+        'on-low-container': '#5C3000',
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1F2E1',
+        'on-success-container': '#0B462B',
+        'light-primary': '#00515E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D5F7FF',
+        'light-on-primary-container': '#00363F',
+        'light-secondary': '#486369',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E9F2F5',
+        'light-on-secondary-container': '#19343A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFB',
+        'light-on-background': '#181C1D',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F5',
+        'light-surface-container': '#ECEEEF',
+        'light-surface-container-high': '#E6E8E9',
+        'light-on-surface': '#181C1D',
+        'light-on-surface-variant': '#3F484B',
+        'light-outline': '#6F797B',
+        'light-outline-variant': '#BEC8CB',
+        'dark-primary': '#87D2E3',
+        'dark-on-primary': '#00363F',
+        'dark-primary-container': '#0F6B7A',
+        'dark-on-primary-container': '#D5F7FF',
+        'dark-secondary': '#AFCBD2',
+        'dark-on-secondary': '#19343A',
+        'dark-secondary-container': '#304B51',
+        'dark-on-secondary-container': '#CBE7EF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E4',
+        'dark-surface': '#181C1D',
+        'dark-surface-container-low': '#1C2021',
+        'dark-surface-container': '#272B2C',
+        'dark-surface-container-high': '#323536',
+        'dark-on-surface': '#E0E3E4',
+        'dark-on-surface-variant': '#BEC8CB',
+        'dark-outline': '#899295',
+        'dark-outline-variant': '#3F484B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Libre Franklin"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between">
+    <!-- Top prototype state bar -->
+    <div class="w-full border-b border-light-outline-variant bg-light-surface px-page-margin py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">clinical_notes</span>
+        <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">ClarityChart</span>
+      </div>
+      <div class="flex items-center gap-gutter-xs" role="group" aria-label="Prototype state preview">
+        <span class="font-label text-label-md text-light-on-surface-variant mr-gutter-xs">State:</span>
+        <button type="button" data-state-btn="default" class="px-gutter-sm py-gutter-xs rounded-sm font-label text-label-md bg-light-primary text-light-on-primary transition-colors duration-state-change">Default</button>
+        <button type="button" data-state-btn="signed-in" class="px-gutter-sm py-gutter-xs rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">After login</button>
+        <button type="button" data-state-btn="empty" class="px-gutter-sm py-gutter-xs rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">Empty</button>
+        <button type="button" data-state-btn="loading" class="px-gutter-sm py-gutter-xs rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">Loading</button>
+        <button type="button" data-state-btn="error" class="px-gutter-sm py-gutter-xs rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">Error</button>
+      </div>
+    </div>
+
+    <!-- Centered Auth Container -->
+    <main class="flex-1 flex items-center justify-center px-page-margin py-section">
+      <div class="w-full max-w-md flex flex-col gap-gutter-lg">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <header class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Sign in to ClarityChart</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Access extracted patient timelines, lab trends, and source documents.
+            </p>
+          </header>
+
+          <!-- Error Message State Banner -->
+          <div id="auth-error-banner" class="hidden rounded border border-light-error bg-light-error-container px-gutter-md py-gutter-sm flex items-start gap-gutter-sm" role="alert">
+            <span class="material-symbols-outlined text-[18px] text-light-on-error-container mt-0.5" aria-hidden="true">error</span>
+            <p class="font-label text-label-md text-light-on-error-container" data-design-text-token="label-md">Invalid username or password</p>
+          </div>
+
+          <!-- Loading State Skeleton -->
+          <div id="auth-loading-state" class="hidden flex flex-col gap-gutter-md py-gutter-sm" aria-busy="true" aria-label="Signing in">
+            <div class="h-10 w-full rounded bg-light-surface-container animate-pulse"></div>
+            <div class="h-10 w-full rounded bg-light-surface-container animate-pulse"></div>
+            <div class="h-10 w-full rounded bg-light-surface-container-high animate-pulse"></div>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-center" data-design-text-token="body-sm">Verifying credentials and loading role permissions...</p>
+          </div>
+
+          <!-- Empty State -->
+          <div id="auth-empty-state" class="hidden rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-lg flex flex-col items-center text-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">person_off</span>
+            <p class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">No active session</p>
+            <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Enter your username and password below to begin a session.</p>
+          </div>
+
+          <!-- Sign-in Form -->
+          <form id="auth-form" class="flex flex-col gap-gutter-md" novalidate>
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Username</span>
+              <input id="username-input" type="text" value="dr.elena.rostova" placeholder="Enter username" autocomplete="username" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </label>
+
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-xs w-full">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Password</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+                <input id="password-input" type="password" value="••••••••••••" placeholder="Enter password" autocomplete="current-password" class="w-full rounded border border-light-outline-variant bg-light-surface pl-9 pr-10 py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                <button type="button" id="toggle-password" aria-label="Toggle password visibility" class="absolute right-2.5 text-light-on-surface-variant hover:text-light-on-surface">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                </button>
+              </div>
+            </label>
+
+            <button id="sign-in-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-gutter-xs w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Sign in</span>
+            </button>
+          </form>
+
+          <!-- Post-Login Role Confirmation State -->
+          <div id="auth-signed-in" class="hidden flex flex-col gap-gutter-md">
+            <div class="rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Signed in as</span>
+                <span id="signed-in-user" class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">dr.elena.rostova</span>
+              </div>
+              <span id="signed-in-role-badge" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md uppercase" data-design-text-token="label-md">doctor</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Preview role after login</span>
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <button type="button" data-role-pick="doctor" class="px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-primary-container text-light-on-primary-container font-label text-label-md">doctor</button>
+                <button type="button" data-role-pick="admin" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low">admin</button>
+                <button type="button" data-role-pick="patient" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low">patient</button>
+              </div>
+            </div>
+
+            <p id="role-access-note" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+              Doctor access: Patients, Review queue, document upload, and AI summary generation.
+            </p>
+
+            <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+              <a id="continue-link" href="../patient-list/PatientList.html" class="flex-1 inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Continue</span>
+              </a>
+              <button type="button" id="sign-out-btn" class="px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Sign out</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="px-page-margin py-gutter-md text-center">
+      <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Clinical record review support tool. Does not provide medical diagnoses.</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('auth-form');
+      const errorBanner = document.getElementById('auth-error-banner');
+      const loadingState = document.getElementById('auth-loading-state');
+      const emptyState = document.getElementById('auth-empty-state');
+      const signedInPanel = document.getElementById('auth-signed-in');
+      const usernameInput = document.getElementById('username-input');
+      const passwordInput = document.getElementById('password-input');
+      const togglePasswordBtn = document.getElementById('toggle-password');
+      const signedInUser = document.getElementById('signed-in-user');
+      const signedInRoleBadge = document.getElementById('signed-in-role-badge');
+      const roleAccessNote = document.getElementById('role-access-note');
+      const continueLink = document.getElementById('continue-link');
+      const signOutBtn = document.getElementById('sign-out-btn');
+
+      const roleMeta = {
+        doctor: {
+          user: 'dr.elena.rostova',
+          note: 'Doctor access: Patients, Review queue, document upload, and AI summary generation.',
+          href: '../patient-list/PatientList.html'
+        },
+        admin: {
+          user: 'admin.marcus.chen',
+          note: 'Admin access: Patients, Review queue, Users, and Audit log.',
+          href: '../patient-list/PatientList.html'
+        },
+        patient: {
+          user: 'margaret.vance',
+          note: 'Patient access: Read-only view of your own record. No upload, summary generation, or review queue.',
+          href: '../patient-view/PatientView.html'
+        }
+      };
+
+      function setState(state) {
+        document.querySelectorAll('[data-state-btn]').forEach((btn) => {
+          const active = btn.getAttribute('data-state-btn') === state;
+          btn.className = active
+            ? 'px-gutter-sm py-gutter-xs rounded-sm font-label text-label-md bg-light-primary text-light-on-primary transition-colors duration-state-change'
+            : 'px-gutter-sm py-gutter-xs rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change';
+        });
+
+        errorBanner.classList.add('hidden');
+        loadingState.classList.add('hidden');
+        emptyState.classList.add('hidden');
+        signedInPanel.classList.add('hidden');
+        form.classList.remove('hidden');
+
+        if (state === 'error') {
+          errorBanner.classList.remove('hidden');
+        } else if (state === 'loading') {
+          loadingState.classList.remove('hidden');
+          form.classList.add('hidden');
+        } else if (state === 'empty') {
+          emptyState.classList.remove('hidden');
+          usernameInput.value = '';
+          passwordInput.value = '';
+        } else if (state === 'signed-in') {
+          form.classList.add('hidden');
+          signedInPanel.classList.remove('hidden');
+        } else {
+          if (!usernameInput.value) usernameInput.value = 'dr.elena.rostova';
+          if (!passwordInput.value) passwordInput.value = '••••••••••••';
+        }
+      }
+
+      document.querySelectorAll('[data-state-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => setState(btn.getAttribute('data-state-btn')));
+      });
+
+      document.querySelectorAll('[data-role-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const role = btn.getAttribute('data-role-pick');
+          document.querySelectorAll('[data-role-pick]').forEach((b) => {
+            const isSelected = b.getAttribute('data-role-pick') === role;
+            b.className = isSelected
+              ? 'px-gutter-sm py-gutter-xs rounded border border-light-primary bg-light-primary-container text-light-on-primary-container font-label text-label-md'
+              : 'px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low';
+          });
+          signedInUser.textContent = roleMeta[role].user;
+          signedInRoleBadge.textContent = role;
+          roleAccessNote.textContent = roleMeta[role].note;
+          continueLink.setAttribute('href', roleMeta[role].href);
+        });
+      });
+
+      togglePasswordBtn.addEventListener('click', () => {
+        passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!usernameInput.value.trim() || !passwordInput.value.trim()) {
+          setState('error');
+          return;
+        }
+        setState('signed-in');
+      });
+
+      signOutBtn.addEventListener('click', () => setState('default'));
+    })();
+  </script>
+
+
+</body></html>

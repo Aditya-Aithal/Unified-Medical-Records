@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users — ClarityChart</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="26093714d536a086===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'high': '#BA1A1A',
+        'on-high': '#FFFFFF',
+        'high-container': '#FFDAD6',
+        'on-high-container': '#93000A',
+        'low': '#8A4B00',
+        'on-low': '#FFFFFF',
+        'low-container': '#FFECD1',
+        'on-low-container': '#5C3000',
+        'success': '#146C43',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1F2E1',
+        'on-success-container': '#0B462B',
+        'light-primary': '#00515E',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D5F7FF',
+        'light-on-primary-container': '#00363F',
+        'light-secondary': '#486369',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E9F2F5',
+        'light-on-secondary-container': '#19343A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAFB',
+        'light-on-background': '#181C1D',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F5',
+        'light-surface-container': '#ECEEEF',
+        'light-surface-container-high': '#E6E8E9',
+        'light-on-surface': '#181C1D',
+        'light-on-surface-variant': '#3F484B',
+        'light-outline': '#6F797B',
+        'light-outline-variant': '#BEC8CB',
+        'dark-primary': '#87D2E3',
+        'dark-on-primary': '#00363F',
+        'dark-primary-container': '#0F6B7A',
+        'dark-on-primary-container': '#D5F7FF',
+        'dark-secondary': '#AFCBD2',
+        'dark-on-secondary': '#19343A',
+        'dark-secondary-container': '#304B51',
+        'dark-on-secondary-container': '#CBE7EF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101415',
+        'dark-on-background': '#E0E3E4',
+        'dark-surface': '#181C1D',
+        'dark-surface-container-low': '#1C2021',
+        'dark-surface-container': '#272B2C',
+        'dark-surface-container-high': '#323536',
+        'dark-on-surface': '#E0E3E4',
+        'dark-on-surface-variant': '#BEC8CB',
+        'dark-outline': '#899295',
+        'dark-outline-variant': '#3F484B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Libre Franklin"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&amp;family=Source+Sans+3:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Admin Role Left Sidebar -->
+    <aside class="w-64 shrink-0 bg-light-surface border-r border-light-outline-variant flex flex-col justify-between min-h-screen">
+      <div class="flex flex-col gap-gutter-lg py-gutter-lg">
+        <div class="px-gutter-lg flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px] text-light-primary" aria-hidden="true">clinical_notes</span>
+          <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">ClarityChart</span>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs px-gutter-md">
+          <a href="../patient-list/PatientList.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span>Patients</span>
+          </a>
+          <a href="../review-queue/ReviewQueue.html" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+              <span>Review queue</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-low-container text-on-low-container font-mono text-mono-sm tabular-nums">3</span>
+          </a>
+          <a href="Users.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">manage_accounts</span>
+            <span>Users</span>
+          </a>
+          <a href="../audit-log/AuditLog.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            <span>Audit log</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col">
+          <span class="font-label text-label-md text-light-on-surface">admin.marcus.chen</span>
+          <span class="font-mono text-mono-sm text-light-primary uppercase">admin</span>
+        </div>
+        <a href="../login/Login.html" class="px-gutter-sm py-1 rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">Sign out</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-5xl px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Users</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Create admin, doctor, or patient accounts.</p>
+        </div>
+        <div class="flex items-center gap-gutter-xs" role="group" aria-label="Users state preview">
+          <button type="button" data-users-state="default" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-primary text-light-on-primary">Normal</button>
+          <button type="button" data-users-state="empty" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Empty</button>
+          <button type="button" data-users-state="loading" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Loading</button>
+          <button type="button" data-users-state="error" class="px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container">Error</button>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <section id="users-error-state" class="hidden rounded border border-light-error bg-light-error-container p-gutter-lg flex items-center gap-gutter-sm" role="alert">
+        <span class="material-symbols-outlined text-[20px] text-light-on-error-container" aria-hidden="true">error</span>
+        <p class="font-label text-label-md text-light-on-error-container">username already exists</p>
+      </section>
+
+      <!-- Loading State -->
+      <section id="users-loading-state" class="hidden bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md" aria-busy="true" aria-label="Loading users">
+        <div class="h-10 w-72 rounded bg-light-surface-container animate-pulse"></div>
+        <div class="h-10 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+        <div class="h-10 w-full rounded bg-light-surface-container-low animate-pulse"></div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="users-empty-state" class="hidden bg-light-surface border border-light-outline-variant rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[36px] text-light-on-surface-variant" aria-hidden="true">person_off</span>
+        <div class="flex flex-col gap-gutter-xs max-w-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">No users created yet</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Use the form above to create the first user account.</p>
+        </div>
+      </section>
+
+      <!-- Active Content -->
+      <div id="users-active-content" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Create User Form -->
+        <section class="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface">Create user</h2>
+
+          <div id="user-form-error" class="hidden rounded border border-light-error bg-light-error-container px-gutter-md py-gutter-sm font-label text-label-md text-light-on-error-container" role="alert">
+            username already exists
+          </div>
+          <div id="user-form-success" class="hidden rounded bg-success-container text-on-success-container px-gutter-md py-gutter-sm font-label text-label-md" role="status">
+            User created.
+          </div>
+
+          <form id="create-user-form" class="flex flex-col gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Username</span>
+              <input id="cu-username" type="text" required placeholder="e.g. dr.alex.kim" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Password</span>
+              <input id="cu-password" type="password" required placeholder="Enter password" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Role</span>
+              <select id="cu-role" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+                <option value="doctor">doctor</option>
+                <option value="admin">admin</option>
+                <option value="patient">patient</option>
+              </select>
+            </label>
+
+            <!-- Shown only when role is patient -->
+            <label id="cu-patient-wrap" class="hidden flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface">Patient (required for patient role)</span>
+              <select id="cu-patient" class="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">
+                <option value>Select patient...</option>
+                <option value="EXT-409281">Margaret Anne Vance (EXT-409281)</option>
+                <option value="EXT-512094">David K. Morales (EXT-512094)</option>
+                <option value="EXT-603418">Priya Subramanian (EXT-603418)</option>
+              </select>
+            </label>
+
+            <button type="submit" class="mt-gutter-xs w-full px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container transition-colors duration-state-change">Create user</button>
+          </form>
+        </section>
+
+        <!-- Existing Users Table -->
+        <section class="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Username</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Role</th>
+                <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">Linked patient</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body" class="divide-y divide-light-outline-variant">
+              <tr>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">admin.marcus.chen</td>
+                <td class="px-gutter-md py-gutter-sm font-label text-label-md text-light-primary">admin</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant">—</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">dr.elena.rostova</td>
+                <td class="px-gutter-md py-gutter-sm font-label text-label-md text-light-primary">doctor</td>
+                <td class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant">—</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">margaret.vance</td>
+                <td class="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">patient</td>
+                <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">EXT-409281</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const existingUsers = new Set(['admin.marcus.chen', 'dr.elena.rostova', 'margaret.vance']);
+      const roleSelect = document.getElementById('cu-role');
+      const patientWrap = document.getElementById('cu-patient-wrap');
+      const patientSelect = document.getElementById('cu-patient');
+      const formErr = document.getElementById('user-form-error');
+      const formOk = document.getElementById('user-form-success');
+
+      roleSelect.addEventListener('change', () => {
+        const isPatient = roleSelect.value === 'patient';
+        patientWrap.classList.toggle('hidden', !isPatient);
+        patientSelect.required = isPatient;
+      });
+
+      document.getElementById('create-user-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        formErr.classList.add('hidden');
+        formOk.classList.add('hidden');
+        const u = document.getElementById('cu-username').value.trim();
+        const role = roleSelect.value;
+        const pat = patientSelect.value;
+        if (!u) return;
+        if (existingUsers.has(u)) {
+          formErr.classList.remove('hidden');
+          return;
+        }
+        if (role === 'patient' && !pat) return;
+        existingUsers.add(u);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface">${u}</td>
+          <td class="px-gutter-md py-gutter-sm font-label text-label-md text-light-primary">${role}</td>
+          <td class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">${role === 'patient' ? pat : '—'}</td>`;
+        document.getElementById('users-table-body').appendChild(tr);
+        formOk.classList.remove('hidden');
+        e.target.reset();
+        patientWrap.classList.add('hidden');
+      });
+
+      const active = document.getElementById('users-active-content');
+      const empty = document.getElementById('users-empty-state');
+      const loading = document.getElementById('users-loading-state');
+      const error = document.getElementById('users-error-state');
+
+      function setState(s) {
+        document.querySelectorAll('[data-users-state]').forEach((b) => {
+          const on = b.getAttribute('data-users-state') === s;
+          b.className = on
+            ? 'px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-primary text-light-on-primary'
+            : 'px-gutter-sm py-1 rounded-sm font-label text-label-md bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container';
+        });
+        active.classList.toggle('hidden', s !== 'default');
+        empty.classList.toggle('hidden', s !== 'empty');
+        loading.classList.toggle('hidden', s !== 'loading');
+        error.classList.toggle('hidden', s !== 'error');
+      }
+      document.querySelectorAll('[data-users-state]').forEach((b) => b.addEventListener('click', () => setState(b.getAttribute('data-users-state'))));
+    })();
+  </script>
+
+
+</body></html>

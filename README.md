@@ -36,6 +36,7 @@ Unified medical record management and clinical analysis system designed as a loc
 
 ### Prerequisites
 - **Python 3.11+**
+- **Node.js 18+ & npm** (for the React frontend)
 - **Tesseract OCR** installed on system PATH:
   - **Windows:** Download from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki).
   - **Linux:** `sudo apt-get install tesseract-ocr`
@@ -88,11 +89,19 @@ Unified medical record management and clinical analysis system designed as a loc
    ```
    Interactive API docs: `http://localhost:8000/docs`.
 
-2. **Start the Streamlit Dashboard (separate terminal):**
+2. **Start the React Frontend (Vite):**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Clinical interface: `http://localhost:5173`.
+
+3. **Start the Streamlit Dashboard (legacy alternative):**
    ```bash
    streamlit run dashboard/app.py
    ```
-   Clinical dashboard interface: `http://localhost:8501`.
+   Dashboard interface: `http://localhost:8501`.
 
 ---
 

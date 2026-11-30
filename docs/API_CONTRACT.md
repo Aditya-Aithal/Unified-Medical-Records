@@ -369,3 +369,4 @@ patient) and a few synthetic patients. Credentials are printed once to the conso
 | Date | Change | Agreed by |
 |---|---|---|
 | (initial) | First version | A + B |
+| 2026-11-30 | Dashboard replaced by React frontend; CORS enabled on backend | A + B |

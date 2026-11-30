@@ -47,7 +47,7 @@ The system **supports doctors. It does not diagnose.**
 | Area | Owner | Folder(s) |
 |---|---|---|
 | Pipeline: preprocessing, OCR, extraction, normalisation, evaluation | **A** | `pipeline/`, `eval/`, `data/synthetic/` |
-| Platform: API, DB, auth, RBAC, audit, encryption, dashboard, alerts, summary | **B** | `backend/`, `dashboard/` |
+| Platform: API, DB, auth, RBAC, audit, encryption, frontend, alerts, summary | **B** | `backend/`, `frontend/` |
 | Shared contract (frozen) | Both, by agreement only | `schemas.py`, `API_CONTRACT.md`, `SPEC.md`, `data/fixtures/`, `tests/test_contract.py` |
 
 The only runtime link between A and B is the Python function
@@ -65,7 +65,7 @@ Do not substitute, add or upgrade major libraries without asking the human.
 | API | FastAPI + Uvicorn |
 | Validation / models | Pydantic v2 |
 | Database | SQLite via SQLAlchemy 2.x (sync is fine) |
-| Dashboard | Streamlit, talking to the backend only over HTTP (`requests`) |
+| Dashboard | React + Vite + Plotly, with Node as a requirement |
 | Charts | Plotly (via Streamlit) |
 | Auth | JWT (`python-jose` or `PyJWT`), passwords hashed with `passlib[bcrypt]` |
 | File encryption | `cryptography` (Fernet), key from env |
@@ -135,8 +135,7 @@ Secrets live in `.env` (gitignored). Provide `.env.example` with placeholder val
 │   ├── llm_client.py           # separate from pipeline's, duplication is intentional
 │   ├── routes/
 │   └── seed.py
-├── dashboard/                  # PERSON B
-│   └── app.py
+├── frontend/                   # PERSON B
 └── tests/
     ├── test_contract.py        # FROZEN
     ├── pipeline/               # A
