@@ -101,21 +101,55 @@ def standardize_unit(raw_unit: str) -> str:
     return raw_unit
 
 
-def normalize_lab_result(lab: LabResult) -> LabResult:
+# Explicit conservative table of observed OCR single-character unit confusions.
+# Repaired units always trigger the <= 0.7 confidence cap on the OCR path.
+_OCR_UNIT_REPAIRS: dict[str, str] = {
+    "ulU/mL": "uIU/mL",
+    "ulU/ml": "uIU/mL",
+    "1043/uL": "10*3/uL",
+    "103/uL": "10*3/uL",
+    "10°3/uL": "10*3/uL",
+    "u/|": "U/L",
+}
+
+
+def is_known_unit(unit: str) -> bool:
+    """Return True if unit matches an entry in data/reference/unit_map.csv."""
+    _load_reference_data()
+    trimmed = unit.strip()
+    return trimmed in _UNIT_MAP or trimmed.lower() in _UNIT_MAP
+
+
+def normalize_lab_result(lab: LabResult, ocr_path: bool = False) -> LabResult:
     """Normalize a single LabResult's loinc_code and unit."""
     matched_loinc = match_loinc_code(lab.test_name)
-    std_unit = standardize_unit(lab.unit)
+    raw_unit = lab.unit.strip()
+    unit_repaired = False
+
+    if ocr_path and raw_unit in _OCR_UNIT_REPAIRS:
+        std_unit = standardize_unit(_OCR_UNIT_REPAIRS[raw_unit])
+        unit_repaired = True
+    else:
+        std_unit = standardize_unit(lab.unit)
+
+    conf = lab.confidence
+
+    # Confidence honesty rule: OCR-path labs whose unit was OCR-repaired or
+    # is not in unit_map.csv after normalisation are capped at 0.7.
+    if ocr_path and (unit_repaired or not is_known_unit(std_unit)):
+        conf = min(conf, 0.7)
 
     return lab.model_copy(update={
         "loinc_code": matched_loinc,
         "unit": std_unit,
+        "confidence": conf,
     })
 
 
-def normalize_extraction_result(result: ExtractionResult) -> ExtractionResult:
+def normalize_extraction_result(result: ExtractionResult, ocr_path: bool = False) -> ExtractionResult:
     """Normalize all lab results inside an ExtractionResult."""
     if not result.labs:
         return result
 
-    normalized_labs = [normalize_lab_result(lab) for lab in result.labs]
+    normalized_labs = [normalize_lab_result(lab, ocr_path=ocr_path) for lab in result.labs]
     return result.model_copy(update={"labs": normalized_labs})

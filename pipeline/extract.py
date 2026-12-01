@@ -154,7 +154,7 @@ def extract(file_path: str) -> ExtractionResult:
                     diagnoses=[],
                     raw_text=raw_text,
                 )
-                return normalize_extraction_result(result)
+                return normalize_extraction_result(result, ocr_path=True)
 
             # Scanned non-lab document
             doc_type, meds, diags = parse_text_document(raw_text, page_words=all_words, source_page=1)
@@ -199,7 +199,7 @@ def extract(file_path: str) -> ExtractionResult:
                 diagnoses=[],
                 raw_text=raw_text,
             )
-            return normalize_extraction_result(result)
+            return normalize_extraction_result(result, ocr_path=True)
 
         doc_type, meds, diags = parse_text_document(raw_text, page_words=words, source_page=1)
         return ExtractionResult(

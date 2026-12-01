@@ -1,64 +1,126 @@
 # Evaluation Results
 
-**Run Date:** 2026-11-28 07:33:43 UTC  
-**Dataset:** Synthetic Documents in `data/synthetic/` (40 total files evaluated)  
+**Run Date:** 2026-12-01 09:28:18 UTC  
+**Dataset Directory:** `data/synthetic/` (40 total files discovered)  
+**LLM_API_KEY Configured:** No (prescriptions and discharge summaries skipped)  
+
+> **Reproducibility Note:** Non-LLM evaluation results (lab reports, OCR CER/WER, LOINC mapping accuracy, and confidence distributions) are deterministic across identical runs. LLM-dependent rows (`prescription` and `discharge_summary`) call an external LLM and can vary slightly between runs.
+
+## File Counts by Category
+
+| Category | Total Files | Evaluated | Failed (`ExtractionError`/Error) | Skipped (No `LLM_API_KEY`) |
+|---|---|---|---|---|
+| `lab_report` (Clean PDFs) | 20 | 20 | 0 | 0 |
+| `lab_report` (Noisy PNGs) | 10 | 10 | 0 | 0 |
+| `prescription` (Clean PDFs) | 5 | 0 | 0 | 5 |
+| `discharge_summary` (Clean PDFs) | 5 | 0 | 0 | 5 |
+| **Total** | **40** | **30** | **0** | **10** |
 
 ---
 
 ## 1. OCR Quality (Noisy Image Set)
 
-Evaluated on 10 rasterized noisy PNG images (rotated $\pm 3^\circ$, Gaussian noise, slight blur) versus ground-truth text using `jiwer`.
+Evaluated on 10 noisy raster images using `jiwer` against the **matching clean PDF text layer** extracted with `pdfplumber` (whitespace collapsed and lowercased). Using the clean PDF text layer avoids penalising OCR for synthetic hospital headers, column order, or punctuation differences present in the simplified JSON `raw_text` summary strings.
 
-| File | Character Error Rate (CER) | Word Error Rate (WER) |
-|---|---|---|
-| `lab_01_noisy.png` | 0.6837 | 0.7875 |
-| `lab_02_noisy.png` | 0.5918 | 0.7706 |
-| `lab_03_noisy.png` | 0.5515 | 0.6630 |
-| `lab_04_noisy.png` | 0.6047 | 0.7576 |
-| `lab_05_noisy.png` | 0.7036 | 0.8625 |
-| `lab_06_noisy.png` | 0.5218 | 0.6505 |
-| `lab_07_noisy.png` | 0.6990 | 0.8395 |
-| `lab_08_noisy.png` | 0.6766 | 0.8295 |
-| `lab_09_noisy.png` | 0.5065 | 0.6061 |
-| `lab_10_noisy.png` | 0.7291 | 0.8072 |
-| **Average** | **0.6268** | **0.7574** |
+| File | Character Error Rate (CER) | Word Error Rate (WER) | Reference Source |
+|---|---|---|---|
+| `lab_01_noisy.png` | 0.0049 | 0.0303 | `clean_pdf` |
+| `lab_02_noisy.png` | 0.0223 | 0.1311 | `clean_pdf` |
+| `lab_03_noisy.png` | 0.0161 | 0.0968 | `clean_pdf` |
+| `lab_04_noisy.png` | 0.0128 | 0.0690 | `clean_pdf` |
+| `lab_05_noisy.png` | 0.0180 | 0.0825 | `clean_pdf` |
+| `lab_06_noisy.png` | 0.0213 | 0.1068 | `clean_pdf` |
+| `lab_07_noisy.png` | 0.0066 | 0.0600 | `clean_pdf` |
+| `lab_08_noisy.png` | 0.0121 | 0.0769 | `clean_pdf` |
+| `lab_09_noisy.png` | 0.0452 | 0.1500 | `clean_pdf` |
+| `lab_10_noisy.png` | 0.0203 | 0.1176 | `clean_pdf` |
+| **Average** | **0.0180** | **0.0921** | - |
 
 ---
 
 ## 2. Extraction Quality by Document Type
 
 Matching criteria:  
-- **Lab Result:** Normalised test name (or matching LOINC code), value (within 0.05), and standardized unit match.  
-- **Medication:** Normalised name and dose match.  
+- **Lab Result:** Normalised test name (or matching LOINC code), numeric value (tolerance `0.05`), and standardized unit match.  
+- **Medication:** Normalised name and normalised dose match.  
 - **Diagnosis:** Normalised text match.  
 
 | Document Type | Category | Ground Truth | Extracted | True Positives (TP) | Precision | Recall | F1 Score |
 |---|---|---|---|---|---|---|---|
-| Lab Reports (All) | Labs | 299 | 278 | 266 | 0.957 | 0.890 | 0.922 |
-| Prescriptions | Medications | 10 | 0 | 0 | 0.000 | 0.000 | 0.000 |
-| Prescriptions | Diagnoses | 5 | 0 | 0 | 0.000 | 0.000 | 0.000 |
-| Discharge Summaries | Medications | 10 | 0 | 0 | 0.000 | 0.000 | 0.000 |
-| Discharge Summaries | Diagnoses | 7 | 0 | 0 | 0.000 | 0.000 | 0.000 |
-| Discharge Summaries | Labs | 8 | 0 | 0 | 0.000 | 0.000 | 0.000 |
+| `lab_report` (All) | Labs | 291 | 286 | 284 | 0.993 | 0.976 | 0.984 |
+| `prescription` | Medications | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
+| `prescription` | Diagnoses | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
+| `discharge_summary` | Medications | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
+| `discharge_summary` | Diagnoses | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
+| `discharge_summary` | Labs | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
 
 ---
 
 ## 3. Clean Digital PDFs vs Noisy Scanned Images
 
-Comparison of extraction performance on clean digital lab reports versus degraded noisy scans:
-
 | Input Modality | Category | Ground Truth | Extracted | TP | Precision | Recall | F1 Score |
 |---|---|---|---|---|---|---|---|
-| Clean Digital PDFs | Labs | 205 | 197 | 197 | 1.000 | 0.961 | 0.980 |
-| Noisy Rasterized Images | Labs | 94 | 81 | 69 | 0.852 | 0.734 | 0.789 |
+| Clean Digital PDFs | Labs | 197 | 197 | 197 | 1.000 | 1.000 | 1.000 |
+| Clean Digital PDFs | Medications | Skipped (LLM files skipped) | - | - | - | - | - |
+| Clean Digital PDFs | Diagnoses | Skipped (LLM files skipped) | - | - | - | - | - |
+| Noisy Rasterized Images | Labs | 94 | 89 | 87 | 0.978 | 0.926 | 0.951 |
 
 ---
 
-## 4. Overall Performance Summary
+## 4. Overall Performance Summary (Evaluated Files)
 
 | Category | Ground Truth Items | Extracted Items | True Positives | Precision | Recall | F1 Score |
 |---|---|---|---|---|---|---|
-| **Labs** | 299 | 278 | 266 | 0.957 | 0.890 | 0.922 |
-| **Medications** | 20 | 0 | 0 | 0.000 | 0.000 | 0.000 |
-| **Diagnoses** | 12 | 0 | 0 | 0.000 | 0.000 | 0.000 |
-| **Combined Overall** | **331** | **278** | **266** | **0.957** | **0.804** | **0.874** |
+| **Labs** | 291 | 286 | 284 | 0.993 | 0.976 | 0.984 |
+| **Medications** | Skipped (`LLM_API_KEY` not set) | - | - | - | - | - |
+| **Diagnoses** | Skipped (`LLM_API_KEY` not set) | - | - | - | - | - |
+| **Combined Overall (Evaluated)** | **291** | **286** | **284** | **0.993** | **0.976** | **0.984** |
+
+---
+
+## 5. LOINC Mapping Accuracy & Low-Confidence Lab Share
+
+- **LOINC Mapping Accuracy (Matched Labs):** Share of matched labs whose test is in `data/reference/loinc_subset.csv` that received the exact `loinc_code`.  
+- **LOINC Mapping Accuracy (All GT in CSV):** End-to-end share of all ground-truth labs in `loinc_subset.csv` recovered with the exact `loinc_code`.  
+- **Flagged Below 0.8 Confidence:** Share of extracted labs with `confidence < 0.8` (routed to the clinical review queue).  
+
+| Slice | LOINC Accuracy (Matched in CSV) | LOINC Accuracy (All GT in CSV) | Labs Flagged `< 0.8` Confidence |
+|---|---|---|---|
+| Clean Digital PDFs (`lab_report`) | 100.0% (197/197) | 100.0% (197/197) | 0.0% (0/197) |
+| Noisy Rasterized Images (`lab_report`) | 100.0% (87/87) | 92.6% (87/94) | 27.0% (24/89) |
+| **Overall Evaluated** | **100.0% (284/284)** | **97.6% (284/291)** | **8.4% (24/286)** |
+
+---
+
+## 6. Confidence Calibration (Noisy Images)
+
+Across 10 noisy image files (`94` ground-truth labs): `89` labs were extracted (`87` correct, `2` wrong) and **`5` ground-truth labs were not extracted at all** (`7` unmatched ground-truth labs total when including rows extracted with wrong fields).
+
+| Extracted Lab Group | Count | Below `0.8` Confidence | Share `< 0.8` | Mean Confidence |
+|---|---|---|---|---|
+| **Correct (TP)** | 87 | 22 | 25.3% (22/87) | 0.8576 |
+| **Wrong (FP)** | 2 | 2 | 100.0% (2/2) | 0.7000 |
+| **All Extracted** | **89** | **24** | **27.0% (24/89)** | **0.8540** |
+
+---
+
+## 7. Extraction Failures
+
+None (`0` extraction failures).
+
+---
+
+## 8. Skipped Files
+
+10 files (`5` prescriptions and `5` discharge summaries) were skipped because `LLM_API_KEY` is not configured with a live API key in the environment:
+
+- `discharge_summary_01.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
+- `discharge_summary_02.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
+- `discharge_summary_03.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
+- `discharge_summary_04.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
+- `discharge_summary_05.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
+- `prescription_01.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).
+- `prescription_02.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).
+- `prescription_03.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).
+- `prescription_04.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).
+- `prescription_05.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).

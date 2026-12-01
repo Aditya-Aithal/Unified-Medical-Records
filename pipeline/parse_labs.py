@@ -9,11 +9,83 @@ from schemas import DocType, ExtractionError, ExtractionResult, LabResult
 LAB_ROW_PATTERN = re.compile(
     r"^(?P<test_name>.+?)\s+"
     r"(?P<value>-?\d+(?:[\.:]\d+)?)\s+"
-    r"(?P<unit>[a-zA-Z0-9\*\^\/]+)\s+"
+    r"(?P<unit>[a-zA-Z0-9\*\^\/\|°%]+)\s+"
     r"(?P<ref_range>(?:<|>|-?\d+(?:\.\d+)?\s*-\s*-?\d+(?:\.\d+)?|<=\s*-?\d+(?:\.\d+)?|>=\s*-?\d+(?:\.\d+)?))"
     r"(?:\s*\(?[LH]\)?)?$",
     re.IGNORECASE,
 )
+
+# Fallback OCR row pattern when reference range is missing or unparseable
+TOLERANT_LAB_ROW_PATTERN = re.compile(
+    r"^(?P<test_name>.+?)\s+"
+    r"(?P<value>-?\d+(?:[\.:]\d+)?)\s+"
+    r"(?P<unit>[a-zA-Z0-9\*\^\/\|°%]+)"
+    r"(?:\s+(?P<tail>.+))?$",
+    re.IGNORECASE,
+)
+
+_SHORT_UNITS = {
+    "u", "iu", "l", "ml", "dl", "ul", "fl", "pg", "ng", "mg", "g", "kg",
+    "mmol", "meq", "umol", "nmol", "pmol", "sec", "s", "min", "hr", "bpm", "mmhg",
+}
+_HEADER_MARKERS = (
+    "|", "patient", "dob", "birth date", "accession", "lab ref",
+    "hospital", "department", "laboratory", "ordering physician",
+    "report status", "collection date", "specimen date", "date collected",
+)
+
+
+def _looks_like_unit(unit_str: str) -> bool:
+    """Return True if token resembles a lab unit rather than ordinary prose."""
+    if any(ch in unit_str for ch in ("/", "*", "^", "|", "°", "%")):
+        return True
+    return unit_str.lower() in _SHORT_UNITS
+
+
+def _parse_ocr_lab_line(line_text: str) -> tuple[str, str, float, str, float | None, float | None] | None:
+    """Parse an OCR line into (test_name, raw_val_str, val_float, unit_str, ref_low, ref_high)."""
+    match = LAB_ROW_PATTERN.match(line_text)
+    if match:
+        raw_val_str = match.group("value")
+        try:
+            val_float = float(raw_val_str.replace(":", "."))
+        except ValueError:
+            return None
+        ref_low, ref_high = parse_reference_range(match.group("ref_range"))
+        return (
+            match.group("test_name").strip(),
+            raw_val_str,
+            val_float,
+            match.group("unit").strip(),
+            ref_low,
+            ref_high,
+        )
+
+    fallback = TOLERANT_LAB_ROW_PATTERN.match(line_text)
+    if not fallback:
+        return None
+
+    test_name = fallback.group("test_name").strip()
+    test_lower = test_name.lower()
+    if any(marker in test_lower for marker in _HEADER_MARKERS):
+        return None
+
+    unit_str = fallback.group("unit").strip()
+    if not _looks_like_unit(unit_str):
+        return None
+
+    tail = (fallback.group("tail") or "").strip()
+    if tail and not re.match(r"^(?:[\d<>\(\-]|ref\b)", tail, re.IGNORECASE):
+        return None
+
+    raw_val_str = fallback.group("value")
+    try:
+        val_float = float(raw_val_str.replace(":", "."))
+    except ValueError:
+        return None
+
+    ref_low, ref_high = parse_reference_range(tail) if tail else (None, None)
+    return test_name, raw_val_str, val_float, unit_str, ref_low, ref_high
 
 DATE_PATTERN = re.compile(
     r"(?:Collection Date|SPECIMEN DATE|Date Collected|Collection|Specimen|Collected)[:\s]*"
@@ -152,21 +224,13 @@ def parse_lab_lines_from_ocr_words(
         line_text = " ".join(w["text"] for w in line_words).strip()
         page_line_texts.append(line_text)
 
-        match = LAB_ROW_PATTERN.match(line_text)
-        if not match:
+        parsed = _parse_ocr_lab_line(line_text)
+        if not parsed:
             continue
 
-        test_name = match.group("test_name").strip()
-        val_str = match.group("value").replace(":", ".")
-        unit_str = match.group("unit").strip()
-        ref_str = match.group("ref_range")
-
-        try:
-            val_float = float(val_str)
-        except ValueError:
-            continue
-
-        ref_low, ref_high = parse_reference_range(ref_str)
+        test_name, raw_val_str, val_float, unit_str, ref_low, ref_high = parsed
+        val_str = raw_val_str.replace(":", ".")
+        value_repaired = val_str != raw_val_str
 
         # Union bounding box of the row words
         union_x0 = max(0.0, min(1.0, min(w["bbox"][0] for w in line_words)))
@@ -175,8 +239,10 @@ def parse_lab_lines_from_ocr_words(
         union_y1 = max(0.0, min(1.0, max(w["bbox"][3] for w in line_words)))
         bbox = [union_x0, union_y0, union_x1, union_y1] if (union_x0 < union_x1 and union_y0 < union_y1) else None
 
-        # Mean OCR confidence of row words
+        # Mean OCR confidence of row words; cap at 0.7 if value characters were repaired
         mean_conf = round(sum(w["confidence"] for w in line_words) / len(line_words), 4)
+        if value_repaired:
+            mean_conf = min(mean_conf, 0.7)
 
         labs.append(
             LabResult(
