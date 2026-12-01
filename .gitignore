@@ -17,3 +17,7 @@ data/synthetic/
 
 # Docs / prompt notes
 PROMPTS.md
+
+# Demo Playwright artifacts
+demo/node_modules/
+demo/output/
