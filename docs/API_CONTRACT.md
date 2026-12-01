@@ -319,7 +319,12 @@ Points sorted by date ascending. Undated labs are omitted. 404 if no such key.
 ```
 - `edit` accepts a partial `data` using only that item type's fields from `schemas.py`; the result must still validate.
 - `confirm` sets `review_status` to `confirmed`, `edit` to `edited`, `reject` to `rejected`.
-- Writes an audit row with action `update`.
+- Writes an audit row with action `update` and `detail` set to a JSON string recording `{ "<field>": { "old": ..., "new": ... } }` per changed field (e.g. `{"review_status": {"old": "unreviewed", "new": "confirmed"}}` for confirm/reject, and each changed data field plus `review_status` for edit).
+
+`GET /items/{item_id}/history` (admin, doctor): query `limit`, `offset`
+```json
+{ "items": [ /* audit rows with action "update" for this item, newest first, same item shape as GET /audit-log */ ], "total": 2 }
+```
 
 #### Audit
 
@@ -330,6 +335,7 @@ Points sorted by date ascending. Undated labs are omitted. 404 if no such key.
                "detail": null } ], "total": 40 }
 ```
 `action` is one of `login`, `login_failed`, `read`, `create`, `update`, `denied`.
+For action `update`, `detail` holds a JSON string mapping each changed field name to `{"old": ..., "new": ...}`.
 No update or delete endpoints exist for the audit log.
 
 ### 2.4 Endpoint summary
@@ -355,6 +361,7 @@ No update or delete endpoints exist for the audit log.
 | GET | `/patients/{patient_id}/summary` | admin, doctor, patient (own) |
 | GET | `/review-queue` | admin, doctor |
 | PATCH | `/items/{item_id}/review` | admin, doctor |
+| GET | `/items/{item_id}/history` | admin, doctor |
 | GET | `/audit-log` | admin |
 
 ### 2.5 Seed users (demo only)
@@ -370,3 +377,4 @@ patient) and a few synthetic patients. Credentials are printed once to the conso
 |---|---|---|
 | (initial) | First version | A + B |
 | 2026-11-30 | Dashboard replaced by React frontend; CORS enabled on backend | A + B |
+| 2026-12-01 | Extended update audit detail with old/new field values and added GET /items/{item_id}/history | A + B |

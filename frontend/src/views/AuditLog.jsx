@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getAuditLog } from '../api/client';
+import { parseAuditDetail } from '../utils/auditDetail';
 
 export default function AuditLog() {
   const [logs, setLogs] = useState([]);
@@ -103,10 +104,16 @@ export default function AuditLog() {
               <option value="all">All Resources</option>
               <option value="patient">patient</option>
               <option value="document">document</option>
-              <option value="extracted_item">extracted_item</option>
-              <option value="user">user</option>
-              <option value="audit_log">audit_log</option>
+              <option value="lab">lab</option>
+              <option value="medication">medication</option>
+              <option value="diagnosis">diagnosis</option>
+              <option value="timeline">timeline</option>
+              <option value="review">review</option>
+              <option value="review_queue">review_queue</option>
               <option value="summary">summary</option>
+              <option value="user">user</option>
+              <option value="auth">auth</option>
+              <option value="audit_log">audit_log</option>
             </select>
           </label>
 
@@ -190,8 +197,28 @@ export default function AuditLog() {
                   <td className="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">
                     {entry.resource_id ? `${entry.resource_id.slice(0, 8)}...` : '—'}
                   </td>
-                  <td className="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant max-w-xs truncate" title={entry.detail}>
-                    {entry.detail || '—'}
+                  <td className="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+                    {(() => {
+                      const { changes, rawText } = parseAuditDetail(entry.detail);
+                      if (changes.length > 0) {
+                        return (
+                          <div className="flex flex-wrap gap-1">
+                            {changes.map((c, idx) => (
+                              <span
+                                key={idx}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface"
+                              >
+                                <span className="font-semibold text-light-primary">{c.field}:</span>
+                                <span className="text-light-on-surface-variant line-through">{c.oldVal}</span>
+                                <span aria-hidden="true">→</span>
+                                <span className="font-semibold">{c.newVal}</span>
+                              </span>
+                            ))}
+                          </div>
+                        );
+                      }
+                      return rawText || '—';
+                    })()}
                   </td>
                 </tr>
               ))}

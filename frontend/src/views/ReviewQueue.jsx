@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { getReviewQueue, reviewItem, getPageImageBlob, getDocument } from '../api/client';
+import ItemHistory from '../components/ItemHistory';
 
 export default function ReviewQueue() {
   const [items, setItems] = useState([]);
@@ -573,6 +574,8 @@ export default function ReviewQueue() {
                   </button>
                 </div>
               </form>
+
+              <ItemHistory itemId={selectedItem.item_id} />
             </div>
           </section>
         </div>

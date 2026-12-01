@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
 import hashlib
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -29,13 +30,14 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.alerts import router as alerts_router
-from backend.audit import create_audit_router, log_audit
+from backend.audit import _format_utc, create_audit_router, log_audit
 from backend.auth import APIError, require_roles, router as auth_router
 from backend.summary import router as summary_router
 from backend.config import settings
 from backend.crypto import decrypt_bytes, encrypt_bytes
 from backend.db import SessionLocal, get_db, init_db
 from backend.models import (
+    AuditLog,
     DiagnosisRecord,
     Document,
     LabResultRecord,
@@ -741,10 +743,15 @@ def review_item(
     if record is None:
         raise APIError(404, "not_found", "Item not found.")
 
+    old_status = record.review_status
+    changes: dict[str, dict] = {}
+
     if payload.action == "confirm":
         record.review_status = "confirmed"
+        changes["review_status"] = {"old": old_status, "new": record.review_status}
     elif payload.action == "reject":
         record.review_status = "rejected"
+        changes["review_status"] = {"old": old_status, "new": record.review_status}
     else:
         allowed_fields = set(schema_cls.model_fields.keys())
         unknown = set(payload.data.keys()) - allowed_fields
@@ -765,6 +772,23 @@ def review_item(
             setattr(record, field_name, getattr(validated, field_name))
         record.review_status = "edited"
 
+        updated_item = serializer(record)
+        for field_name in payload.data.keys():
+            old_val = (
+                current_item["confidence"]
+                if field_name == "confidence"
+                else current_item["data"].get(field_name)
+            )
+            new_val = (
+                updated_item["confidence"]
+                if field_name == "confidence"
+                else updated_item["data"].get(field_name)
+            )
+            if old_val != new_val:
+                changes[field_name] = {"old": old_val, "new": new_val}
+        if old_status != record.review_status:
+            changes["review_status"] = {"old": old_status, "new": record.review_status}
+
     db.commit()
     db.refresh(record)
     log_audit(
@@ -773,5 +797,39 @@ def review_item(
         resource_type=item_type,
         user_id=user.id,
         resource_id=item_id,
+        detail=json.dumps(changes),
     )
     return serializer(record)
+
+
+@app.get("/items/{item_id}/history")
+def get_item_history(
+    item_id: str,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles("admin", "doctor", resource_type="review")),
+) -> dict:
+    """Return update audit rows for a specific extracted item, newest first."""
+    query = db.query(AuditLog).filter(
+        AuditLog.resource_id == item_id,
+        AuditLog.action == "update",
+        AuditLog.resource_type.in_(("lab", "medication", "diagnosis")),
+    )
+    total = query.with_entities(func.count(AuditLog.id)).scalar() or 0
+    rows = query.order_by(AuditLog.timestamp.desc()).offset(offset).limit(limit).all()
+    return {
+        "items": [
+            {
+                "id": row.id,
+                "timestamp": _format_utc(row.timestamp),
+                "user_id": row.user_id,
+                "action": row.action,
+                "resource_type": row.resource_type,
+                "resource_id": row.resource_id,
+                "detail": row.detail,
+            }
+            for row in rows
+        ],
+        "total": total,
+    }

@@ -1,16 +1,25 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [username, setUsername] = useState('dr_rao');
-  const [password, setPassword] = useState('doctor123');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Clear form state whenever /login is opened
+  useEffect(() => {
+    setUsername('');
+    setPassword('');
+    setShowPassword(false);
+    setErrorMsg('');
+  }, [location.key]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,6 +31,8 @@ export default function Login() {
     setLoading(true);
     try {
       const userInfo = await login(username.trim(), password);
+      setUsername('');
+      setPassword('');
       if (userInfo.role === 'patient') {
         navigate('/my-record');
       } else {
@@ -84,15 +95,34 @@ export default function Login() {
             )}
 
             {/* Sign-in Form */}
-            <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md" noValidate>
+            <form onSubmit={handleSubmit} autoComplete="off" className="flex flex-col gap-gutter-md" noValidate>
+              {/* Hidden decoy inputs to absorb browser autofill without display:none */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  left: '-9999px',
+                  width: '1px',
+                  height: '1px',
+                  overflow: 'hidden',
+                  opacity: 0,
+                  pointerEvents: 'none',
+                }}
+              >
+                <input type="text" name="fake_username" autoComplete="username" tabIndex={-1} defaultValue="" />
+                <input type="password" name="fake_password" autoComplete="current-password" tabIndex={-1} defaultValue="" />
+              </div>
+
               <label className="flex flex-col gap-gutter-xs w-full">
                 <span className="font-label text-label-md text-light-on-surface font-medium">Username</span>
                 <input
+                  id="login-username"
+                  name="clarity_username"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter username"
-                  autoComplete="username"
+                  autoComplete="off"
                   required
                   className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                 />
@@ -105,11 +135,13 @@ export default function Login() {
                     lock
                   </span>
                   <input
+                    id="login-password"
+                    name="clarity_password"
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password"
-                    autoComplete="current-password"
+                    autoComplete="new-password"
                     required
                     className="w-full rounded border border-light-outline-variant bg-light-surface pl-9 pr-10 py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                   />

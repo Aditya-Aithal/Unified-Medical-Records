@@ -224,6 +224,14 @@ export async function reviewItem(itemId, action, data = null) {
   });
 }
 
+export async function getItemHistory(itemId, { limit = 50, offset = 0 } = {}) {
+  const params = new URLSearchParams();
+  if (limit) params.set('limit', limit);
+  if (offset) params.set('offset', offset);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  return apiFetch(`/items/${itemId}/history${query}`);
+}
+
 // Audit Log API
 export async function getAuditLog({ user_id, resource_type, limit = 50, offset = 0 } = {}) {
   const params = new URLSearchParams();

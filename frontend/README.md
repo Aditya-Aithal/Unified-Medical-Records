@@ -51,18 +51,18 @@ npm run preview
 
 | Screen / Component | Route | Roles | Status | Verified Capabilities |
 |---|---|---|---|---|
-| **Login** | `/login` | Public | ✅ Verified | Username & password authentication via `POST /auth/login`, JWT token storage in `sessionStorage` & memory, role-aware redirection, demo quick-fill accounts, readable error display. |
+| **Login** | `/login` | Public | ✅ Verified | Empty initial inputs with autofill mitigation (decoy inputs, `autoComplete="off"` / `new-password`), state cleared on mount and sign-out, JWT auth via `POST /auth/login`, role-aware redirection, on-click demo quick-fill buttons. |
 | **Patient Directory** | `/patients` | Doctor, Admin | ✅ Verified | Substring search (`GET /patients?q=...`), pagination (`limit`, `offset`), empty/loading states, open patient button. |
 | **Register Patient** | `/patients` | Doctor, Admin | ✅ Verified | Modal form calling `POST /patients` (`full_name`, `date_of_birth`, `sex`, `external_id`), client validation, instant redirection to new chart. |
 | **Patient EHR Hub** | `/patients/:id` | Doctor, Admin | ✅ Verified | Demographic header, active out-of-range lab alerts (`HIGH`/`LOW`), direct jump-to-item anchors. |
 | **AI Summary** | `/patients/:id` | Doctor, Admin, Patient | ✅ Verified | Displays model name, timestamp, sentences with clickable citation pills (`[cite]`), jump-and-highlight on timeline cards, mandatory disclaimer text (*"AI-generated from stored records. Verify before clinical use."*), `POST /patients/:id/summary` generation button. |
-| **Unified Timeline** | `/patients/:id` (Tab 1) | Doctor, Admin, Patient | ✅ Verified | Chronological feed, category filter buttons (`all`, `lab`, `medication`, `diagnosis`), `from` and `to` date pickers, confidence chips, review status tags, deep-link anchor IDs (`#item-{id}`). |
+| **Unified Timeline** | `/patients/:id` (Tab 1) | Doctor, Admin, Patient | ✅ Verified | Chronological feed, category filter buttons (`all`, `lab`, `medication`, `diagnosis`), `from` and `to` date pickers, confidence chips, review status tags, deep-link anchor IDs (`#item-{id}`), expandable "Edit history" (`GET /items/{id}/history`) for doctor/admin. |
 | **Lab Trends** | `/patients/:id` (Tab 2) | Doctor, Admin, Patient | ✅ Verified | Test series selector from `GET /patients/{id}/labs/tests`, interactive Plotly chart from `GET /patients/{id}/labs/trend?key=...`, green translucent normal reference band (`ref_low` to `ref_high`), out-of-range red markers. |
 | **Document Ingestion** | `/patients/:id` (Tab 3) | Doctor, Admin | ✅ Verified | Multipart upload (`POST /patients/{id}/documents`), polling `GET /documents/{id}` until done or failed, 409 conflict handling with `existing_document_id`, stored document history table. |
-| **Review Queue** | `/review-queue` | Doctor, Admin | ✅ Verified | Confidence threshold slider (default 0.80), unreviewed item cards, side-by-side verification: page image fetched with Bearer auth (`GET /documents/{id}/pages/{page}/image`), normalized bounding box overlay (`bbox: [x0, y0, x1, y1]`), and decision actions (`Confirm`, `Edit and save`, `Reject`) via `PATCH /items/{id}/review`. |
-| **My Record (Patient Portal)** | `/my-record` | Patient | ✅ Verified | Read-only view for patient user (`patient_id` from `/auth/me`), restricted sidebar navigation (no upload dropzone, no review queue, no patient list, no summary generation). |
+| **Review Queue** | `/review-queue` | Doctor, Admin | ✅ Verified | Confidence threshold slider (default 0.80), unreviewed item cards, side-by-side verification: page image fetched with Bearer auth (`GET /documents/{id}/pages/{page}/image`), normalized bounding box overlay (`bbox: [x0, y0, x1, y1]`), decision actions (`Confirm`, `Edit and save`, `Reject`) via `PATCH /items/{id}/review`, and expandable "Edit history". |
+| **My Record (Patient Portal)** | `/my-record` | Patient | ✅ Verified | Read-only view for patient user (`patient_id` from `/auth/me`), restricted sidebar navigation (no upload dropzone, no review queue, no patient list, no summary generation, no edit history controls). |
 | **User Management** | `/users` | Admin | ✅ Verified | Create doctor, admin, or patient user via `POST /users`, dynamic patient linking when role is `patient`, duplicate username error handling. |
-| **Audit Log** | `/audit-log` | Admin | ✅ Verified | Read-only tamper-evident audit viewer via `GET /audit-log`, filters by `user_id` and `resource_type`, pagination, timestamp formatting. |
+| **Audit Log** | `/audit-log` | Admin | ✅ Verified | Read-only tamper-evident audit viewer via `GET /audit-log`, filters by `user_id` and `resource_type`, pagination, timestamp formatting, readable diff rendering for update details instead of raw JSON. |
 
 ---
 

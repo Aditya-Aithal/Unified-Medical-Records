@@ -14,6 +14,7 @@ import {
   getDocument,
 } from '../api/client';
 import TrendChart from '../components/TrendChart';
+import ItemHistory from '../components/ItemHistory';
 
 export default function PatientPage({ forcedPatientId = null, readOnly = false }) {
   const params = useParams();
@@ -736,6 +737,8 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                           )}
                         </div>
                       )}
+
+                      {!isReadOnly && <ItemHistory itemId={item.item_id} />}
                     </article>
                   );
                 })}
