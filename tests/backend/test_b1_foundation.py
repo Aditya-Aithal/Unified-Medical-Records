@@ -12,7 +12,7 @@ from backend.auth import create_access_token, hash_password
 from backend.config import settings
 from backend.db import Base, get_db
 from backend.main import app
-from backend.models import LabResultRecord, User
+from backend.models import Hospital, LabResultRecord, User
 from schemas import ExtractionError, ExtractionResult
 
 
@@ -70,10 +70,14 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr("backend.main.SessionLocal", TestingSessionLocal)
 
     with TestingSessionLocal() as db:
+        hosp = Hospital(name="Test Hospital A")
+        db.add(hosp)
+        db.flush()
         doc_user = User(
             username="b1_doctor",
             password_hash=hash_password("pass"),
             role="doctor",
+            hospital_id=hosp.id,
             patient_id=None,
         )
         db.add(doc_user)

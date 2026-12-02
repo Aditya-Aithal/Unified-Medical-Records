@@ -13,7 +13,7 @@ from backend.auth import create_access_token, hash_password
 from backend.config import settings
 from backend.db import Base, get_db
 from backend.main import app
-from backend.models import Document, LabResultRecord, Patient, User
+from backend.models import Document, Hospital, LabResultRecord, Patient, User
 
 
 class SyncASGIClient:
@@ -65,11 +65,20 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     app.dependency_overrides[get_db] = override_get_db
 
     with TestingSessionLocal() as db:
+        hosp = Hospital(name="Hospital B5")
+        db.add(hosp)
+        db.flush()
         empty_patient = Patient(
-            full_name="Empty Patient", date_of_birth=date(1990, 1, 1), sex="male"
+            hospital_id=hosp.id,
+            full_name="Empty Patient",
+            date_of_birth=date(1990, 1, 1),
+            sex="male",
         )
         patient = Patient(
-            full_name="Summary Patient", date_of_birth=date(1985, 1, 1), sex="female"
+            hospital_id=hosp.id,
+            full_name="Summary Patient",
+            date_of_birth=date(1985, 1, 1),
+            sex="female",
         )
         db.add_all([empty_patient, patient])
         db.flush()
@@ -103,6 +112,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             username="doc_b5",
             password_hash=hash_password("pw"),
             role="doctor",
+            hospital_id=hosp.id,
             patient_id=None,
         )
         db.add(doc_user)

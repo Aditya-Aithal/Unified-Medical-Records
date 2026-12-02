@@ -117,6 +117,22 @@ export async function createUser(payload) {
   });
 }
 
+// Hospitals API (system admin only)
+export async function getHospitals({ limit = 50, offset = 0 } = {}) {
+  const params = new URLSearchParams();
+  if (limit) params.set('limit', limit);
+  if (offset) params.set('offset', offset);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  return apiFetch(`/hospitals${query}`);
+}
+
+export async function createHospital(payload) {
+  return apiFetch('/hospitals', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 // Patients API
 export async function getPatients({ limit = 50, offset = 0, q = '' } = {}) {
   const params = new URLSearchParams();

@@ -10,6 +10,7 @@ import PatientView from './views/PatientView';
 import ReviewQueue from './views/ReviewQueue';
 import Users from './views/Users';
 import AuditLog from './views/AuditLog';
+import Hospitals from './views/Hospitals';
 
 function RootRedirect() {
   const { user, token } = useAuth();
@@ -45,7 +46,7 @@ export default function App() {
             <Route
               path="patients"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'doctor']}>
+                <ProtectedRoute allowedRoles={['admin', 'hospital_admin', 'doctor']}>
                   <PatientList />
                 </ProtectedRoute>
               }
@@ -53,7 +54,7 @@ export default function App() {
             <Route
               path="patients/:patientId"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'doctor']}>
+                <ProtectedRoute allowedRoles={['admin', 'hospital_admin', 'doctor']}>
                   <PatientPage />
                 </ProtectedRoute>
               }
@@ -61,7 +62,7 @@ export default function App() {
             <Route
               path="review-queue"
               element={
-                <ProtectedRoute allowedRoles={['admin', 'doctor']}>
+                <ProtectedRoute allowedRoles={['admin', 'hospital_admin', 'doctor']}>
                   <ReviewQueue />
                 </ProtectedRoute>
               }
@@ -71,7 +72,7 @@ export default function App() {
             <Route
               path="my-record"
               element={
-                <ProtectedRoute allowedRoles={['patient', 'doctor', 'admin']}>
+                <ProtectedRoute allowedRoles={['patient', 'doctor', 'hospital_admin', 'admin']}>
                   <PatientView />
                 </ProtectedRoute>
               }
@@ -79,9 +80,19 @@ export default function App() {
 
             {/* Admin only routes */}
             <Route
-              path="users"
+              path="hospitals"
               element={
                 <ProtectedRoute allowedRoles={['admin']}>
+                  <Hospitals />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* System admin & Hospital admin routes */}
+            <Route
+              path="users"
+              element={
+                <ProtectedRoute allowedRoles={['admin', 'hospital_admin']}>
                   <Users />
                 </ProtectedRoute>
               }
@@ -89,7 +100,7 @@ export default function App() {
             <Route
               path="audit-log"
               element={
-                <ProtectedRoute allowedRoles={['admin']}>
+                <ProtectedRoute allowedRoles={['admin', 'hospital_admin']}>
                   <AuditLog />
                 </ProtectedRoute>
               }

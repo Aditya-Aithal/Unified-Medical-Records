@@ -55,7 +55,9 @@ export function AuthProvider({ children }) {
       user_id: res.user_id,
       username,
       role: res.role,
-      patient_id: res.patient_id,
+      hospital_id: res.hospital_id ?? null,
+      hospital_name: res.hospital_name ?? null,
+      patient_id: res.patient_id ?? null,
     };
     setUser(userInfo);
     sessionStorage.setItem('user_info', JSON.stringify(userInfo));
@@ -69,6 +71,7 @@ export function AuthProvider({ children }) {
     login,
     logout,
     isAdmin: user?.role === 'admin',
+    isHospitalAdmin: user?.role === 'hospital_admin',
     isDoctor: user?.role === 'doctor',
     isPatient: user?.role === 'patient',
   };

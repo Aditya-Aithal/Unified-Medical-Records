@@ -200,6 +200,22 @@ export default function Login() {
                   Patient
                 </button>
               </div>
+              <div className="grid grid-cols-2 gap-gutter-sm">
+                <button
+                  type="button"
+                  onClick={() => handleQuickFill('h_admin_a', 'hadmin123')}
+                  className="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low text-center"
+                >
+                  Hospital Admin A
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickFill('dr_sen', 'doctor123')}
+                  className="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface text-light-on-surface-variant font-label text-label-md hover:bg-light-surface-container-low text-center"
+                >
+                  Doctor B (dr_sen)
+                </button>
+              </div>
             </div>
           </article>
         </div>

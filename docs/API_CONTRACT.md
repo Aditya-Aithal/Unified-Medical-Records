@@ -144,9 +144,12 @@ Base URL: `http://localhost:8000`
 
 | Role | Can do |
 |---|---|
-| `admin` | everything, including `/users` and `/audit-log` |
-| `doctor` | all patient-scoped endpoints for any patient; review; summary generation. No `/users`, no `/audit-log` |
+| `admin` | system admin across all hospitals: `/hospitals`, `/users` (create anyone), `/audit-log` (all rows), all patients across hospitals (`POST /patients` requires `hospital_id`) |
+| `hospital_admin` | own hospital only: all patient-scoped endpoints, review, summary generation, `POST /users` inside own hospital with role `doctor` or `patient` only, `GET /audit-log` for actors in own hospital |
+| `doctor` | own hospital only: all patient-scoped endpoints, review, summary generation (`POST /patients` sets `hospital_id` from caller's hospital). No `/hospitals`, `/users`, `/audit-log` |
 | `patient` | **read-only** on their own patient record only (`patient_id` on their user): `GET` patient, documents, timeline, lab trend, alerts, latest summary. No upload, no review, no summary generation, no other patients |
+
+All patient-scoped endpoints enforce hospital isolation: a `doctor` or `hospital_admin` can only access patients of their own hospital. Any access outside their hospital returns `404` (`not_found`) and writes a `denied` audit row.
 
 Every successful or denied read of patient-scoped data writes an `audit_log` row.
 
@@ -159,6 +162,22 @@ Every successful or denied read of patient-scoped data writes an `audit_log` row
 { "status": "ok" }
 ```
 
+#### Hospitals
+
+`POST /hospitals` (`admin`)
+```json
+// request
+{ "name": "Metro General Hospital" }
+// 201
+{ "hospital_id": "uuid", "name": "Metro General Hospital" }
+```
+`409` if hospital name already exists.
+
+`GET /hospitals` (`admin`)
+```json
+{ "items": [ { "hospital_id": "uuid", "name": "Metro General Hospital" } ], "total": 1 }
+```
+
 #### Auth and users
 
 `POST /auth/login` (no auth)
@@ -167,40 +186,42 @@ Every successful or denied read of patient-scoped data writes an `audit_log` row
 { "username": "dr_rao", "password": "..." }
 // 200
 { "access_token": "<jwt>", "token_type": "bearer", "expires_in": 3600,
-  "role": "doctor", "user_id": "uuid", "patient_id": null }
+  "role": "doctor", "user_id": "uuid", "hospital_id": "uuid",
+  "hospital_name": "Metro General Hospital", "patient_id": null }
 ```
-Failure: 401, and an audit row with action `login_failed`.
+Failure: 401, and an audit row with action `login_failed`. `role` is `admin`, `hospital_admin`, `doctor` or `patient`.
 
 `GET /auth/me`
 ```json
-{ "user_id": "uuid", "username": "dr_rao", "role": "doctor", "patient_id": null }
+{ "user_id": "uuid", "username": "dr_rao", "role": "doctor",
+  "hospital_id": "uuid", "hospital_name": "Metro General Hospital", "patient_id": null }
 ```
 
-`POST /users` (admin)
+`POST /users` (`admin`, `hospital_admin`)
 ```json
 // request
-{ "username": "new_doc", "password": "...", "role": "doctor", "patient_id": null }
+{ "username": "new_doc", "password": "...", "role": "doctor", "hospital_id": "uuid", "patient_id": null }
 // 201
-{ "user_id": "uuid", "username": "new_doc", "role": "doctor", "patient_id": null }
+{ "user_id": "uuid", "username": "new_doc", "role": "doctor", "hospital_id": "uuid", "patient_id": null }
 ```
-`patient_id` is required when `role` is `patient`, and must be null otherwise. 409 if username exists.
+`hospital_id` is required for `doctor`, `hospital_admin` and `patient`, and must be `null` for `admin`. `patient_id` is required when `role` is `patient` (and must belong to `hospital_id`), and must be `null` otherwise. `hospital_admin` may create users only inside their own hospital and only with role `doctor` or `patient` (`403` otherwise). `admin` may create any role. `GET /users` is intentionally omitted. `409` if username exists.
 
 #### Patients
 
-`GET /patients` (admin, doctor): query `limit`, `offset`, `q` (name substring)
+`GET /patients` (`admin`, `hospital_admin`, `doctor`): query `limit`, `offset`, `q` (name substring). Scoped to caller's hospital unless caller is `admin`.
 ```json
-{ "items": [ { "patient_id": "uuid", "full_name": "Test Patient 01",
+{ "items": [ { "patient_id": "uuid", "hospital_id": "uuid", "full_name": "Test Patient 01",
                "date_of_birth": "1985-03-12", "sex": "female", "external_id": null } ],
   "total": 1 }
 ```
 
-`POST /patients` (admin, doctor)
+`POST /patients` (`admin`, `hospital_admin`, `doctor`)
 ```json
-// request
-{ "full_name": "Test Patient 01", "date_of_birth": "1985-03-12", "sex": "female", "external_id": null }
+// request (hospital_id required for admin; derived from caller for doctor / hospital_admin)
+{ "full_name": "Test Patient 01", "date_of_birth": "1985-03-12", "sex": "female", "external_id": null, "hospital_id": null }
 // 201: same shape as a patient item
 ```
-`sex` is one of `female`, `male`, `other`, `unknown`.
+`sex` is one of `female`, `male`, `other`, `unknown`. Sets `hospital_id` from caller's hospital unless caller is `admin` (`admin` must pass `hospital_id`).
 
 `GET /patients/{patient_id}`: same shape as a patient item.
 
@@ -328,11 +349,11 @@ Points sorted by date ascending. Undated labs are omitted. 404 if no such key.
 
 #### Audit
 
-`GET /audit-log` (admin): query `user_id`, `resource_type`, `limit`, `offset`
+`GET /audit-log` (`admin`, `hospital_admin`): query `user_id`, `resource_type`, `limit`, `offset`. `admin` sees all rows; `hospital_admin` sees only rows whose actor belongs to their hospital.
 ```json
 { "items": [ { "id": "uuid", "timestamp": "2026-11-27T10:15:01Z", "user_id": "uuid",
-               "action": "read", "resource_type": "patient", "resource_id": "uuid",
-               "detail": null } ], "total": 40 }
+               "hospital_id": "uuid", "action": "read", "resource_type": "patient",
+               "resource_id": "uuid", "detail": null } ], "total": 40 }
 ```
 `action` is one of `login`, `login_failed`, `read`, `create`, `update`, `denied`.
 For action `update`, `detail` holds a JSON string mapping each changed field name to `{"old": ..., "new": ...}`.
@@ -343,31 +364,32 @@ No update or delete endpoints exist for the audit log.
 | Method | Path | Roles |
 |---|---|---|
 | GET | `/health` | none |
+| POST | `/hospitals` | admin |
+| GET | `/hospitals` | admin |
 | POST | `/auth/login` | none |
 | GET | `/auth/me` | any |
-| POST | `/users` | admin |
-| GET | `/patients` | admin, doctor |
-| POST | `/patients` | admin, doctor |
-| GET | `/patients/{patient_id}` | admin, doctor, patient (own) |
-| POST | `/patients/{patient_id}/documents` | admin, doctor |
-| GET | `/patients/{patient_id}/documents` | admin, doctor, patient (own) |
-| GET | `/documents/{document_id}` | admin, doctor, patient (own) |
-| GET | `/documents/{document_id}/pages/{page}/image` | admin, doctor |
-| GET | `/patients/{patient_id}/timeline` | admin, doctor, patient (own) |
-| GET | `/patients/{patient_id}/labs/tests` | admin, doctor, patient (own) |
-| GET | `/patients/{patient_id}/labs/trend` | admin, doctor, patient (own) |
-| GET | `/patients/{patient_id}/alerts` | admin, doctor, patient (own) |
-| POST | `/patients/{patient_id}/summary` | admin, doctor |
-| GET | `/patients/{patient_id}/summary` | admin, doctor, patient (own) |
-| GET | `/review-queue` | admin, doctor |
-| PATCH | `/items/{item_id}/review` | admin, doctor |
-| GET | `/items/{item_id}/history` | admin, doctor |
-| GET | `/audit-log` | admin |
+| POST | `/users` | admin, hospital_admin (own hospital, doctor/patient only) |
+| GET | `/patients` | admin, hospital_admin (own), doctor (own) |
+| POST | `/patients` | admin, hospital_admin (own), doctor (own) |
+| GET | `/patients/{patient_id}` | admin, hospital_admin (own), doctor (own), patient (own) |
+| POST | `/patients/{patient_id}/documents` | admin, hospital_admin (own), doctor (own) |
+| GET | `/patients/{patient_id}/documents` | admin, hospital_admin (own), doctor (own), patient (own) |
+| GET | `/documents/{document_id}` | admin, hospital_admin (own), doctor (own), patient (own) |
+| GET | `/documents/{document_id}/pages/{page}/image` | admin, hospital_admin (own), doctor (own) |
+| GET | `/patients/{patient_id}/timeline` | admin, hospital_admin (own), doctor (own), patient (own) |
+| GET | `/patients/{patient_id}/labs/tests` | admin, hospital_admin (own), doctor (own), patient (own) |
+| GET | `/patients/{patient_id}/labs/trend` | admin, hospital_admin (own), doctor (own), patient (own) |
+| GET | `/patients/{patient_id}/alerts` | admin, hospital_admin (own), doctor (own), patient (own) |
+| POST | `/patients/{patient_id}/summary` | admin, hospital_admin (own), doctor (own) |
+| GET | `/patients/{patient_id}/summary` | admin, hospital_admin (own), doctor (own), patient (own) |
+| GET | `/review-queue` | admin, hospital_admin (own), doctor (own) |
+| PATCH | `/items/{item_id}/review` | admin, hospital_admin (own), doctor (own) |
+| GET | `/items/{item_id}/history` | admin, hospital_admin (own), doctor (own) |
+| GET | `/audit-log` | admin (all), hospital_admin (own hospital actors) |
 
 ### 2.5 Seed users (demo only)
 
-`python -m backend.seed` creates one `admin`, one `doctor`, one `patient` (linked to a synthetic
-patient) and a few synthetic patients. Credentials are printed once to the console and are for local demos only.
+`python -m backend.seed` creates two hospitals, each with one `hospital_admin`, one `doctor` and synthetic patients, plus one system `admin` and one `patient` user (linked to a synthetic patient). Credentials are printed once to the console and are for local demos only.
 
 ---
 
@@ -378,3 +400,4 @@ patient) and a few synthetic patients. Credentials are printed once to the conso
 | (initial) | First version | A + B |
 | 2026-11-30 | Dashboard replaced by React frontend; CORS enabled on backend | A + B |
 | 2026-12-01 | Extended update audit detail with old/new field values and added GET /items/{item_id}/history | A + B |
+| 2026-12-02 | Added multi-hospital tenancy: `hospitals` endpoints, `hospital_admin` role, `hospital_id` scoping on users/patients/patient-scoped routes/audit-log, and `hospital_id` + `hospital_name` in auth responses | Owner |

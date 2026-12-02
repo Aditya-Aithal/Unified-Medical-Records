@@ -32,13 +32,14 @@ The system **supports doctors. It does not diagnose.**
 - Rule-based alerts (value outside the report's own reference range).
 - LLM summary generated only from stored structured data, with per-sentence citations.
 - Evaluation on synthetic data: OCR CER/WER, extraction precision/recall/F1.
+- Multiple hospitals sharing one deployment, each seeing only its own patients unless access is granted (see access requests, added later).
 
 ### Out of scope (do NOT build)
 - Hosting, cloud deployment, Docker orchestration beyond an optional single compose file.
 - Real patient data of any kind.
 - Diagnosis, treatment recommendations, drug-interaction engines, risk scores.
 - Handwriting recognition beyond best-effort (see section 7).
-- Multi-tenancy, hospitals/organisations, billing, notifications, email, mobile apps.
+- Billing, notifications, email, mobile apps.
 - Vector databases, RAG over documents, fine-tuning or training models.
 - Any feature not listed in section 2 "In scope". Ask before adding.
 
@@ -148,14 +149,15 @@ All ids are UUID4 strings. Dates are ISO `YYYY-MM-DD`. Timestamps are UTC.
 
 | Table | Columns |
 |---|---|
-| `users` | id, username (unique), password_hash, role (`admin`/`doctor`/`patient`), patient_id (nullable, required for role `patient`) |
-| `patients` | id, full_name, date_of_birth, sex, external_id (nullable), created_at |
+| `hospitals` | id, name (unique), created_at |
+| `users` | id, username (unique), password_hash, role (`admin`/`hospital_admin`/`doctor`/`patient`), hospital_id (nullable only for role `admin`), patient_id (nullable, required for role `patient`) |
+| `patients` | id, hospital_id (required), full_name, date_of_birth, sex, external_id (nullable), created_at |
 | `documents` | id, patient_id, filename, stored_path, sha256, page_count, doc_type (nullable until done), status (`processing`/`done`/`failed`), error (nullable), uploaded_by, uploaded_at |
 | `lab_results` | id, patient_id, document_id, plus every field of `LabResult`, review_status |
 | `medications` | id, patient_id, document_id, plus every field of `Medication`, review_status |
 | `diagnoses` | id, patient_id, document_id, plus every field of `Diagnosis`, review_status |
 | `summaries` | id, patient_id, generated_at, model, sentences (JSON) |
-| `audit_log` | id, timestamp, user_id (nullable), action, resource_type, resource_id (nullable), detail (nullable) |
+| `audit_log` | id, timestamp, user_id (nullable), hospital_id (nullable), action, resource_type, resource_id (nullable), detail (nullable) |
 
 `review_status` is one of `unreviewed`, `confirmed`, `edited`, `rejected`.
 Rejected items are excluded from timeline, trends, alerts and summaries.

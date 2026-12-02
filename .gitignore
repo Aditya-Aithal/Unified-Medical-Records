@@ -19,5 +19,5 @@ data/synthetic/
 PROMPTS.md
 
 # Demo Playwright artifacts
-demo/node_modules/
+demo/venv/
 demo/output/

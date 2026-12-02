@@ -14,7 +14,7 @@ from backend.auth import create_access_token, hash_password
 from backend.config import settings
 from backend.db import Base, get_db
 from backend.main import app
-from backend.models import AuditLog, Document, LabResultRecord, Patient, User
+from backend.models import AuditLog, Document, Hospital, LabResultRecord, Patient, User
 
 
 class SyncASGIClient:
@@ -70,7 +70,15 @@ def history_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     app.dependency_overrides[get_db] = override_get_db
 
     with TestingSessionLocal() as db:
-        p = Patient(full_name="History Patient", date_of_birth=date(1980, 5, 20), sex="male")
+        hosp = Hospital(name="Hospital Hist")
+        db.add(hosp)
+        db.flush()
+        p = Patient(
+            hospital_id=hosp.id,
+            full_name="History Patient",
+            date_of_birth=date(1980, 5, 20),
+            sex="male",
+        )
         db.add(p)
         db.flush()
 
@@ -133,12 +141,14 @@ def history_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             username="doc_hist",
             password_hash=hash_password("pw"),
             role="doctor",
+            hospital_id=hosp.id,
             patient_id=None,
         )
         patient_user = User(
             username="pat_hist",
             password_hash=hash_password("pw"),
             role="patient",
+            hospital_id=hosp.id,
             patient_id=p.id,
         )
         db.add_all([doctor, patient_user])

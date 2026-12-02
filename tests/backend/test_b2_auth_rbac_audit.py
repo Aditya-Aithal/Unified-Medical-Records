@@ -12,7 +12,7 @@ from backend.auth import hash_password
 from backend.config import settings
 from backend.db import Base, get_db
 from backend.main import app
-from backend.models import AuditLog, Patient, User
+from backend.models import AuditLog, Hospital, Patient, User
 
 
 class SyncASGIClient:
@@ -66,12 +66,17 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr("backend.main.SessionLocal", TestingSessionLocal)
 
     with TestingSessionLocal() as db:
+        hosp = Hospital(name="Hospital B2")
+        db.add(hosp)
+        db.flush()
         p1 = Patient(
+            hospital_id=hosp.id,
             full_name="Patient One",
             date_of_birth=date(1985, 1, 1),
             sex="female",
         )
         p2 = Patient(
+            hospital_id=hosp.id,
             full_name="Patient Two",
             date_of_birth=date(1990, 2, 2),
             sex="male",
@@ -83,23 +88,26 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             username="admin_u",
             password_hash=hash_password("admin_pw"),
             role="admin",
+            hospital_id=None,
             patient_id=None,
         )
         doctor = User(
             username="doctor_u",
             password_hash=hash_password("doctor_pw"),
             role="doctor",
+            hospital_id=hosp.id,
             patient_id=None,
         )
         patient_user = User(
             username="patient_u",
             password_hash=hash_password("patient_pw"),
             role="patient",
+            hospital_id=hosp.id,
             patient_id=p1.id,
         )
         db.add_all([admin, doctor, patient_user])
         db.commit()
-        ids = {"p1": p1.id, "p2": p2.id}
+        ids = {"p1": p1.id, "p2": p2.id, "hospital_id": hosp.id}
 
     yield SyncASGIClient(app), TestingSessionLocal, ids
     app.dependency_overrides.clear()
@@ -207,7 +215,13 @@ def test_doctor_upload_read_and_admin_audit_log(env):
     new_user = client.post(
         "/users",
         headers=admin_headers,
-        json={"username": "new_doc", "password": "pw", "role": "doctor", "patient_id": None},
+        json={
+            "username": "new_doc",
+            "password": "pw",
+            "role": "doctor",
+            "hospital_id": ids["hospital_id"],
+            "patient_id": None,
+        },
     )
     assert new_user.status_code == 201
     assert new_user.json()["username"] == "new_doc"

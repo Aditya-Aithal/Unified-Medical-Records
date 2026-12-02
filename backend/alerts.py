@@ -44,6 +44,7 @@ def get_patient_alerts(
     user: User = Depends(
         require_roles(
             "admin",
+            "hospital_admin",
             "doctor",
             "patient",
             check_patient_ownership=True,

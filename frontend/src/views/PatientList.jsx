@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getPatients, createPatient } from '../api/client';
+import { getPatients, createPatient, getHospitals } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 export default function PatientList() {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
 
   const [patients, setPatients] = useState([]);
   const [total, setTotal] = useState(0);
@@ -15,6 +17,9 @@ export default function PatientList() {
   const [offset, setOffset] = useState(0);
   const limit = 20;
 
+  // Hospitals list for system admin patient registration
+  const [hospitals, setHospitals] = useState([]);
+
   // New patient modal / form toggle
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [createLoading, setCreateLoading] = useState(false);
@@ -24,7 +29,22 @@ export default function PatientList() {
     date_of_birth: '1985-01-01',
     sex: 'female',
     external_id: '',
+    hospital_id: '',
   });
+
+  useEffect(() => {
+    if (isAdmin) {
+      getHospitals({ limit: 100 })
+        .then((data) => {
+          const list = data?.items || [];
+          setHospitals(list);
+          if (list.length > 0) {
+            setNewPatient((prev) => (prev.hospital_id ? prev : { ...prev, hospital_id: list[0].hospital_id }));
+          }
+        })
+        .catch(() => setHospitals([]));
+    }
+  }, [isAdmin]);
 
   const fetchPatients = useCallback(async () => {
     setLoading(true);
@@ -60,6 +80,10 @@ export default function PatientList() {
       setCreateError('Please enter a full name.');
       return;
     }
+    if (isAdmin && !newPatient.hospital_id) {
+      setCreateError('Please select a hospital.');
+      return;
+    }
     setCreateLoading(true);
     setCreateError('');
     try {
@@ -68,6 +92,7 @@ export default function PatientList() {
         date_of_birth: newPatient.date_of_birth,
         sex: newPatient.sex,
         external_id: newPatient.external_id.trim() || null,
+        ...(isAdmin ? { hospital_id: newPatient.hospital_id } : {}),
       };
       const created = await createPatient(payload);
       setShowCreateForm(false);
@@ -76,6 +101,7 @@ export default function PatientList() {
         date_of_birth: '1985-01-01',
         sex: 'female',
         external_id: '',
+        hospital_id: hospitals[0]?.hospital_id || '',
       });
       // Navigate straight to the newly created patient
       navigate(`/patients/${created.patient_id}`);
@@ -184,6 +210,25 @@ export default function PatientList() {
                 className="rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
               />
             </label>
+
+            {isAdmin && (
+              <label className="flex flex-col gap-gutter-xs md:col-span-2">
+                <span className="font-label text-label-md text-light-on-surface font-medium">Hospital *</span>
+                <select
+                  required
+                  value={newPatient.hospital_id}
+                  onChange={(e) => setNewPatient({ ...newPatient, hospital_id: e.target.value })}
+                  className="rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                >
+                  <option value="">Select hospital...</option>
+                  {hospitals.map((h) => (
+                    <option key={h.hospital_id} value={h.hospital_id}>
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
 
             <div className="md:col-span-4 flex justify-end gap-gutter-sm pt-gutter-xs">
               <button

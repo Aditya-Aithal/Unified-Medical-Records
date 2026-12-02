@@ -30,7 +30,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.alerts import router as alerts_router
-from backend.audit import _format_utc, create_audit_router, log_audit
+from backend.audit import _format_utc, audit_row_to_dict, create_audit_router, log_audit
 from backend.auth import APIError, require_roles, router as auth_router
 from backend.summary import router as summary_router
 from backend.config import settings
@@ -40,6 +40,7 @@ from backend.models import (
     AuditLog,
     DiagnosisRecord,
     Document,
+    Hospital,
     LabResultRecord,
     MedicationRecord,
     Patient,
@@ -82,7 +83,9 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(alerts_router)
 app.include_router(summary_router)
-app.include_router(create_audit_router(require_roles("admin", resource_type="audit_log")))
+app.include_router(
+    create_audit_router(require_roles("admin", "hospital_admin", resource_type="audit_log"))
+)
 
 
 @app.exception_handler(APIError)
@@ -126,11 +129,13 @@ class PatientCreate(BaseModel):
     date_of_birth: date
     sex: Literal["female", "male", "other", "unknown"]
     external_id: str | None = None
+    hospital_id: str | None = None
 
 
 def _patient_to_dict(patient: Patient) -> dict:
     return {
         "patient_id": patient.id,
+        "hospital_id": patient.hospital_id,
         "full_name": patient.full_name,
         "date_of_birth": patient.date_of_birth.isoformat(),
         "sex": patient.sex,
@@ -270,10 +275,30 @@ def health() -> dict:
 def create_patient(
     payload: PatientCreate,
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor")),
+    user: User = Depends(require_roles("admin", "hospital_admin", "doctor")),
 ) -> dict:
-    """Create a new patient record."""
+    """Create a new patient record scoped to a hospital."""
+    if user.role == "admin":
+        if not payload.hospital_id:
+            raise APIError(422, "validation_error", "hospital_id is required when caller is admin.")
+        if db.get(Hospital, payload.hospital_id) is None:
+            raise APIError(422, "validation_error", "Hospital not found.")
+        target_hospital_id = payload.hospital_id
+    else:
+        if payload.hospital_id is not None and payload.hospital_id != user.hospital_id:
+            log_audit(
+                db,
+                action="denied",
+                resource_type="patient",
+                user_id=user.id,
+                detail=f"hospital_id={payload.hospital_id}",
+                hospital_id=user.hospital_id,
+            )
+            raise APIError(403, "forbidden", "Cannot create patient in another hospital.")
+        target_hospital_id = user.hospital_id  # type: ignore[assignment]
+
     patient = Patient(
+        hospital_id=target_hospital_id,
         full_name=payload.full_name,
         date_of_birth=payload.date_of_birth,
         sex=payload.sex,
@@ -292,10 +317,12 @@ def list_patients(
     offset: int = Query(0, ge=0),
     q: str | None = Query(None),
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor")),
+    user: User = Depends(require_roles("admin", "hospital_admin", "doctor")),
 ) -> dict:
-    """List patients with optional name substring filter."""
+    """List patients in the caller's hospital (all for admin) with optional name substring filter."""
     query = db.query(Patient)
+    if user.role != "admin":
+        query = query.filter(Patient.hospital_id == user.hospital_id)
     if q:
         query = query.filter(Patient.full_name.ilike(f"%{q}%"))
     total = query.with_entities(func.count(Patient.id)).scalar() or 0
@@ -308,7 +335,9 @@ def list_patients(
 def get_patient(
     patient_id: str,
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor", "patient", check_patient_ownership=True)),
+    user: User = Depends(
+        require_roles("admin", "hospital_admin", "doctor", "patient", check_patient_ownership=True)
+    ),
 ) -> dict:
     """Fetch a single patient by ID."""
     patient = db.get(Patient, patient_id)
@@ -324,7 +353,15 @@ async def upload_document(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor", resource_type="document")),
+    user: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            check_patient_ownership=True,
+            resource_type="document",
+        )
+    ),
 ) -> dict:
     """Upload a medical document, encrypt it, and schedule background extraction."""
     patient = db.get(Patient, patient_id)
@@ -384,14 +421,20 @@ async def upload_document(
 def get_document(
     document_id: str,
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor", "patient", resource_type="document")),
+    user: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            "patient",
+            check_patient_ownership=True,
+            resource_type="document",
+        )
+    ),
 ) -> dict:
     """Fetch document metadata and extraction status."""
     doc = db.get(Document, document_id)
     if doc is None:
-        raise APIError(404, "not_found", "Document not found.")
-    if user.role == "patient" and doc.patient_id != user.patient_id:
-        log_audit(db, action="denied", resource_type="document", user_id=user.id, resource_id=document_id)
         raise APIError(404, "not_found", "Document not found.")
     log_audit(db, action="read", resource_type="document", user_id=user.id, resource_id=document_id)
     return _document_to_dict(doc)
@@ -403,7 +446,16 @@ def list_patient_documents(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor", "patient", check_patient_ownership=True, resource_type="document")),
+    user: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            "patient",
+            check_patient_ownership=True,
+            resource_type="document",
+        )
+    ),
 ) -> dict:
     """List documents for a patient."""
     patient = db.get(Patient, patient_id)
@@ -489,7 +541,16 @@ def get_timeline(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor", "patient", check_patient_ownership=True, resource_type="timeline")),
+    user: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            "patient",
+            check_patient_ownership=True,
+            resource_type="timeline",
+        )
+    ),
 ) -> dict:
     """Return unified patient timeline (newest first, null dates last, excluding rejected)."""
     patient = db.get(Patient, patient_id)
@@ -551,7 +612,16 @@ def get_timeline(
 def list_lab_tests(
     patient_id: str,
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor", "patient", check_patient_ownership=True, resource_type="lab")),
+    user: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            "patient",
+            check_patient_ownership=True,
+            resource_type="lab",
+        )
+    ),
 ) -> dict:
     """List distinct lab tests for a patient."""
     patient = db.get(Patient, patient_id)
@@ -587,7 +657,16 @@ def get_lab_trend(
     patient_id: str,
     key: str = Query(...),
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor", "patient", check_patient_ownership=True, resource_type="lab")),
+    user: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            "patient",
+            check_patient_ownership=True,
+            resource_type="lab",
+        )
+    ),
 ) -> dict:
     """Return time-ordered lab points for a given test key."""
     patient = db.get(Patient, patient_id)
@@ -637,7 +716,15 @@ def get_document_page_image(
     document_id: str,
     page: int,
     db: Session = Depends(get_db),
-    _: User = Depends(require_roles("admin", "doctor", resource_type="document")),
+    _: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            check_patient_ownership=True,
+            resource_type="document",
+        )
+    ),
 ) -> Response:
     """Decrypt document in memory and return the 1-indexed page as image/png."""
     if page < 1:
@@ -676,9 +763,17 @@ def get_review_queue(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-    _: User = Depends(require_roles("admin", "doctor", resource_type="review_queue")),
+    user: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            check_patient_ownership=True,
+            resource_type="review_queue",
+        )
+    ),
 ) -> dict:
-    """List unreviewed items with confidence below threshold."""
+    """List unreviewed items with confidence below threshold (scoped by hospital unless admin)."""
     items: list[dict] = []
 
     lab_q = db.query(LabResultRecord).filter(
@@ -693,6 +788,16 @@ def get_review_queue(
         DiagnosisRecord.review_status == "unreviewed",
         DiagnosisRecord.confidence < threshold,
     )
+    if user.role != "admin":
+        lab_q = lab_q.join(Patient, LabResultRecord.patient_id == Patient.id).filter(
+            Patient.hospital_id == user.hospital_id
+        )
+        med_q = med_q.join(Patient, MedicationRecord.patient_id == Patient.id).filter(
+            Patient.hospital_id == user.hospital_id
+        )
+        diag_q = diag_q.join(Patient, DiagnosisRecord.patient_id == Patient.id).filter(
+            Patient.hospital_id == user.hospital_id
+        )
     if patient_id is not None:
         lab_q = lab_q.filter(LabResultRecord.patient_id == patient_id)
         med_q = med_q.filter(MedicationRecord.patient_id == patient_id)
@@ -718,7 +823,15 @@ def review_item(
     item_id: str,
     payload: ReviewActionRequest,
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor", resource_type="review")),
+    user: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            check_patient_ownership=True,
+            resource_type="review",
+        )
+    ),
 ) -> dict:
     """Confirm, edit, or reject an extracted item."""
     if payload.action == "edit" and payload.data is None:
@@ -808,7 +921,15 @@ def get_item_history(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
-    _: User = Depends(require_roles("admin", "doctor", resource_type="review")),
+    _: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            check_patient_ownership=True,
+            resource_type="review",
+        )
+    ),
 ) -> dict:
     """Return update audit rows for a specific extracted item, newest first."""
     query = db.query(AuditLog).filter(
@@ -819,17 +940,6 @@ def get_item_history(
     total = query.with_entities(func.count(AuditLog.id)).scalar() or 0
     rows = query.order_by(AuditLog.timestamp.desc()).offset(offset).limit(limit).all()
     return {
-        "items": [
-            {
-                "id": row.id,
-                "timestamp": _format_utc(row.timestamp),
-                "user_id": row.user_id,
-                "action": row.action,
-                "resource_type": row.resource_type,
-                "resource_id": row.resource_id,
-                "detail": row.detail,
-            }
-            for row in rows
-        ],
+        "items": [audit_row_to_dict(row) for row in rows],
         "total": total,
     }

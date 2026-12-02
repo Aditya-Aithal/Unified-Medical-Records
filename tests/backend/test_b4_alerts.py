@@ -13,7 +13,7 @@ from backend.auth import create_access_token, hash_password
 from backend.config import settings
 from backend.db import Base, get_db
 from backend.main import app
-from backend.models import Document, LabResultRecord, Patient, User
+from backend.models import Document, Hospital, LabResultRecord, Patient, User
 
 
 class SyncASGIClient:
@@ -139,7 +139,15 @@ def test_alerts_endpoint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     app.dependency_overrides[get_db] = override_get_db
 
     with TestingSessionLocal() as db:
-        p = Patient(full_name="Alert Patient", date_of_birth=date(1985, 1, 1), sex="female")
+        hosp = Hospital(name="Hospital B4")
+        db.add(hosp)
+        db.flush()
+        p = Patient(
+            hospital_id=hosp.id,
+            full_name="Alert Patient",
+            date_of_birth=date(1985, 1, 1),
+            sex="female",
+        )
         db.add(p)
         db.flush()
         d = Document(
@@ -170,6 +178,7 @@ def test_alerts_endpoint(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             username="doc_b4",
             password_hash=hash_password("pw"),
             role="doctor",
+            hospital_id=hosp.id,
             patient_id=None,
         )
         db.add(doc_user)

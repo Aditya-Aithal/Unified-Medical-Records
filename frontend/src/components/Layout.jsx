@@ -4,14 +4,14 @@ import { useAuth } from '../context/AuthContext';
 import { getReviewQueue } from '../api/client';
 
 export default function Layout() {
-  const { user, logout, isAdmin, isDoctor, isPatient } = useAuth();
+  const { user, logout, isAdmin, isHospitalAdmin, isDoctor, isPatient } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [reviewCount, setReviewCount] = useState(0);
 
   useEffect(() => {
-    // Only fetch review queue count if doctor or admin
-    if (isDoctor || isAdmin) {
+    // Fetch review queue count if doctor, hospital_admin, or admin
+    if (isDoctor || isHospitalAdmin || isAdmin) {
       let isMounted = true;
       getReviewQueue({ threshold: 0.8, limit: 1 })
         .then((data) => {
@@ -26,26 +26,41 @@ export default function Layout() {
         isMounted = false;
       };
     }
-  }, [isDoctor, isAdmin, location.pathname]);
+  }, [isDoctor, isHospitalAdmin, isAdmin, location.pathname]);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
+  const hospitalDisplayName = user?.hospital_name || (isAdmin ? 'All Hospitals' : 'Unassigned Hospital');
+
   return (
     <div className="min-h-screen flex bg-light-background text-light-on-background">
       {/* Sidebar Shell */}
       <aside className="w-64 shrink-0 bg-light-surface border-r border-light-outline-variant flex flex-col justify-between min-h-screen sticky top-0 h-screen">
         <div className="flex flex-col gap-gutter-lg py-gutter-lg">
-          {/* Brand header */}
-          <div className="px-gutter-lg flex items-center gap-gutter-sm">
-            <span className="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">
-              clinical_notes
-            </span>
-            <span className="font-headline text-title-md font-semibold text-light-on-surface">
-              ClarityChart
-            </span>
+          {/* Brand header + Hospital Badge */}
+          <div className="px-gutter-lg flex flex-col gap-1">
+            <div className="flex items-center gap-gutter-sm">
+              <span className="material-symbols-outlined text-[24px] text-light-primary" aria-hidden="true">
+                clinical_notes
+              </span>
+              <span className="font-headline text-title-md font-semibold text-light-on-surface">
+                ClarityChart
+              </span>
+            </div>
+            <div
+              data-testid="sidebar-hospital-name"
+              className="flex items-center gap-1.5 px-2 py-1 mt-1 rounded bg-light-surface-container-low border border-light-outline-variant text-xs text-light-on-surface-variant"
+            >
+              <span className="material-symbols-outlined text-[14px] text-light-primary shrink-0" aria-hidden="true">
+                local_hospital
+              </span>
+              <span className="font-label font-medium truncate" title={hospitalDisplayName}>
+                {hospitalDisplayName}
+              </span>
+            </div>
           </div>
 
           {/* Navigation Links */}
@@ -108,6 +123,24 @@ export default function Layout() {
                 </NavLink>
 
                 {isAdmin && (
+                  <NavLink
+                    to="/hospitals"
+                    className={({ isActive }) =>
+                      `flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-lg transition-colors ${
+                        isActive
+                          ? 'bg-light-primary-container text-light-on-primary-container font-semibold'
+                          : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
+                      }`
+                    }
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      domain
+                    </span>
+                    <span>Hospitals</span>
+                  </NavLink>
+                )}
+
+                {(isAdmin || isHospitalAdmin) && (
                   <>
                     <NavLink
                       to="/users"

@@ -90,7 +90,15 @@ def _build_prompt(
 def create_summary(
     patient_id: str,
     db: Session = Depends(get_db),
-    user: User = Depends(require_roles("admin", "doctor", resource_type="summary")),
+    user: User = Depends(
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            check_patient_ownership=True,
+            resource_type="summary",
+        )
+    ),
 ) -> dict:
     """Generate and store a cited summary from non-rejected structured items."""
     patient = db.get(Patient, patient_id)
@@ -175,6 +183,7 @@ def get_latest_summary(
     user: User = Depends(
         require_roles(
             "admin",
+            "hospital_admin",
             "doctor",
             "patient",
             check_patient_ownership=True,

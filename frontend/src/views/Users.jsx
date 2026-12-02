@@ -1,28 +1,63 @@
 import React, { useState, useEffect } from 'react';
-import { createUser, getPatients } from '../api/client';
+import { createUser, getHospitals, getPatients } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 export default function Users() {
+  const { user, isAdmin, isHospitalAdmin } = useAuth();
+
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('doctor');
+  const [hospitalId, setHospitalId] = useState('');
   const [patientId, setPatientId] = useState('');
 
+  const [hospitals, setHospitals] = useState([]);
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
+  // Lock hospitalId for hospital_admin; fetch hospitals list for system admin
+  useEffect(() => {
+    if (isHospitalAdmin && user?.hospital_id) {
+      setHospitalId(user.hospital_id);
+    } else if (isAdmin) {
+      getHospitals({ limit: 100 })
+        .then((data) => setHospitals(data?.items || []))
+        .catch(() => setHospitals([]));
+    }
+  }, [isAdmin, isHospitalAdmin, user?.hospital_id]);
+
   // Fetch patients for patient selection dropdown if role is patient
   useEffect(() => {
-    getPatients({ limit: 100 })
+    getPatients({ limit: 200 })
       .then((data) => setPatients(data?.items || []))
       .catch(() => setPatients([]));
   }, []);
+
+  const effectiveHospitalId = isHospitalAdmin ? user?.hospital_id || '' : role === 'admin' ? '' : hospitalId;
+  const scopedPatients = effectiveHospitalId
+    ? patients.filter((p) => p.hospital_id === effectiveHospitalId)
+    : patients;
+
+  const handleRoleChange = (nextRole) => {
+    setRole(nextRole);
+    setPatientId('');
+    if (nextRole === 'admin') {
+      setHospitalId('');
+    } else if (isHospitalAdmin && user?.hospital_id) {
+      setHospitalId(user.hospital_id);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!username.trim() || !password.trim()) {
       setErrorMsg('Username and password are required.');
+      return;
+    }
+    if (role !== 'admin' && !effectiveHospitalId) {
+      setErrorMsg('Hospital is required unless role is admin.');
       return;
     }
     if (role === 'patient' && !patientId) {
@@ -39,6 +74,7 @@ export default function Users() {
         username: username.trim(),
         password: password.trim(),
         role,
+        hospital_id: role === 'admin' ? null : effectiveHospitalId,
         patient_id: role === 'patient' ? patientId : null,
       };
       await createUser(payload);
@@ -46,6 +82,9 @@ export default function Users() {
       setUsername('');
       setPassword('');
       setPatientId('');
+      if (isAdmin && role !== 'admin') {
+        setHospitalId('');
+      }
     } catch (err) {
       setErrorMsg(err.message || 'Failed to create user.');
     } finally {
@@ -53,12 +92,18 @@ export default function Users() {
     }
   };
 
+  const roleOptions = isAdmin
+    ? ['doctor', 'hospital_admin', 'patient', 'admin']
+    : ['doctor', 'patient'];
+
   return (
     <main className="w-full max-w-5xl px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
       <div>
         <h1 className="font-headline text-headline-lg font-bold text-light-on-surface">User Management</h1>
         <p className="font-body text-body-md text-light-on-surface-variant">
-          Create admin, doctor, or patient accounts.
+          {isHospitalAdmin
+            ? `Create doctor or patient accounts for ${user?.hospital_name || 'your hospital'}.`
+            : 'Create admin, hospital admin, doctor, or patient accounts.'}
         </p>
       </div>
 
@@ -110,14 +155,50 @@ export default function Users() {
               <span className="font-label text-label-md text-light-on-surface font-medium">Role *</span>
               <select
                 value={role}
-                onChange={(e) => setRole(e.target.value)}
+                onChange={(e) => handleRoleChange(e.target.value)}
                 className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary capitalize"
               >
-                <option value="doctor">doctor</option>
-                <option value="admin">admin</option>
-                <option value="patient">patient</option>
+                {roleOptions.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
               </select>
             </label>
+
+            {role !== 'admin' && (
+              <label className="flex flex-col gap-gutter-xs">
+                <span className="font-label text-label-md text-light-on-surface font-medium">
+                  Hospital *
+                </span>
+                {isHospitalAdmin ? (
+                  <input
+                    type="text"
+                    readOnly
+                    disabled
+                    value={user?.hospital_name || user?.hospital_id || ''}
+                    className="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant cursor-not-allowed"
+                  />
+                ) : (
+                  <select
+                    required
+                    value={hospitalId}
+                    onChange={(e) => {
+                      setHospitalId(e.target.value);
+                      setPatientId('');
+                    }}
+                    className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                  >
+                    <option value="">Select a hospital...</option>
+                    {hospitals.map((h) => (
+                      <option key={h.hospital_id} value={h.hospital_id}>
+                        {h.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </label>
+            )}
 
             {role === 'patient' && (
               <label className="flex flex-col gap-gutter-xs">
@@ -131,7 +212,7 @@ export default function Users() {
                   className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                 >
                   <option value="">Select a patient...</option>
-                  {patients.map((p) => (
+                  {scopedPatients.map((p) => (
                     <option key={p.patient_id} value={p.patient_id}>
                       {p.full_name} ({p.date_of_birth}) {p.external_id ? `[${p.external_id}]` : ''}
                     </option>
@@ -160,10 +241,13 @@ export default function Users() {
           </div>
           <ul className="flex flex-col gap-gutter-sm text-body-sm text-light-on-surface-variant divide-y divide-light-outline-variant/50">
             <li className="pt-gutter-xs">
-              <strong className="text-light-on-surface">Admin:</strong> Full system access, patient directory, clinical review queue, user account management, and immutable audit logs.
+              <strong className="text-light-on-surface">System Admin:</strong> Full multi-hospital access, manage hospitals, create any account, view all patients and audit logs.
             </li>
             <li className="pt-gutter-xs">
-              <strong className="text-light-on-surface">Doctor:</strong> Patient directory, document ingestion, review queue, AI summary generation, and longitudinal trend analysis.
+              <strong className="text-light-on-surface">Hospital Admin:</strong> Manage doctors and patients within their own hospital, review clinical items, and view audit logs for their hospital.
+            </li>
+            <li className="pt-gutter-xs">
+              <strong className="text-light-on-surface">Doctor:</strong> Access patients, document ingestion, review queue, AI summaries, and trends within their own hospital.
             </li>
             <li className="pt-gutter-xs">
               <strong className="text-light-on-surface">Patient:</strong> Read-only access strictly restricted to their own linked medical record and lab trends.

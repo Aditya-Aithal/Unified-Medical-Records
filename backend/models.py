@@ -14,6 +14,16 @@ def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class Hospital(Base):
+    __tablename__ = "hospitals"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    name: Mapped[str] = mapped_column(String(256), unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -21,6 +31,9 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
     password_hash: Mapped[str] = mapped_column(String(256), nullable=False)
     role: Mapped[str] = mapped_column(String(32), nullable=False)
+    hospital_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("hospitals.id"), nullable=True
+    )
     patient_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("patients.id"), nullable=True
     )
@@ -30,6 +43,9 @@ class Patient(Base):
     __tablename__ = "patients"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    hospital_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("hospitals.id"), nullable=False
+    )
     full_name: Mapped[str] = mapped_column(String(256), nullable=False)
     date_of_birth: Mapped[date] = mapped_column(Date, nullable=False)
     sex: Mapped[str] = mapped_column(String(16), nullable=False)
@@ -150,6 +166,9 @@ class AuditLog(Base):
         DateTime(timezone=True), default=_utcnow, nullable=False
     )
     user_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    hospital_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("hospitals.id"), nullable=True
+    )
     action: Mapped[str] = mapped_column(String(32), nullable=False)
     resource_type: Mapped[str] = mapped_column(String(64), nullable=False)
     resource_id: Mapped[str | None] = mapped_column(String(36), nullable=True)

@@ -16,7 +16,7 @@ from backend.config import settings
 from backend.crypto import encrypt_bytes
 from backend.db import Base, get_db
 from backend.main import app
-from backend.models import AuditLog, Document, LabResultRecord, Patient, User
+from backend.models import AuditLog, Document, Hospital, LabResultRecord, Patient, User
 
 
 class SyncASGIClient:
@@ -88,7 +88,15 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     png_enc_path.write_bytes(encrypt_bytes(img_buf.getvalue()))
 
     with TestingSessionLocal() as db:
-        p = Patient(full_name="Review Patient", date_of_birth=date(1985, 1, 1), sex="female")
+        hosp = Hospital(name="Hospital B6")
+        db.add(hosp)
+        db.flush()
+        p = Patient(
+            hospital_id=hosp.id,
+            full_name="Review Patient",
+            date_of_birth=date(1985, 1, 1),
+            sex="female",
+        )
         db.add(p)
         db.flush()
 
@@ -143,6 +151,7 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             username="doc_b6",
             password_hash=hash_password("pw"),
             role="doctor",
+            hospital_id=hosp.id,
             patient_id=None,
         )
         db.add(doc_user)
