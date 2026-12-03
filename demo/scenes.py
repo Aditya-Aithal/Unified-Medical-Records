@@ -94,9 +94,9 @@ SCENES_META: list[dict[str, Any]] = [
     {"num": 3, "name": "Timeline filter & Lab trends chart", "short": "Timeline & Trends"},
     {"num": 4, "name": "Out-of-range lab alerts & timeline jump", "short": "Alerts & Jump"},
     {"num": 5, "name": "Review queue bbox, edit & Edit history", "short": "Review & History"},
-    {"num": 6, "name": "Admin: Audit log diff & Users page", "short": "Admin & Users"},
+    {"num": 6, "name": "Admin: Audit log diff, Hospitals & Users", "short": "Admin & Users"},
     {"num": 7, "name": "Patient login: read-only portal", "short": "Patient View"},
-    {"num": 8, "name": "Cross-hospital access requests (conditional)", "short": "Access Requests"},
+    {"num": 8, "name": "Cross-hospital access requests", "short": "Access Requests"},
 ]
 
 
@@ -105,6 +105,7 @@ class DemoState:
     """Mutable session state shared between Playwright and FastAPI control endpoints."""
 
     patient_id: str | None = None
+    patient_hospital_id: str | None = None
     patient_name: str | None = None
     patient_dob: str = "1984-06-12"
     patient_sex: str = "female"
@@ -155,6 +156,7 @@ class DemoState:
 
     def reset_for_new_patient(self) -> None:
         self.patient_id = None
+        self.patient_hospital_id = None
         self._assign_fresh_identity()
         self.current_scene = 1
         self.current_scene_completed = False
@@ -164,12 +166,14 @@ class DemoState:
 def detect_capabilities() -> dict[str, bool]:
     """Probe the running backend and seed data for multi-hospital / access-request support."""
     has_access = False
+    has_hospitals = False
     try:
         req = urllib.request.Request(f"{config.API_BASE_URL}/openapi.json", method="GET")
         with urllib.request.urlopen(req, timeout=3) as resp:
             spec = json.loads(resp.read().decode("utf-8"))
             paths = spec.get("paths", {})
             has_access = any("access-requests" in p for p in paths)
+            has_hospitals = any("/hospitals" in p for p in paths)
     except Exception:
         try:
             req = urllib.request.Request(f"{config.API_BASE_URL}/access-requests/mine", method="GET")
@@ -184,11 +188,14 @@ def detect_capabilities() -> dict[str, bool]:
     has_second_hospital = False
     if seed_path.is_file():
         seed_text = seed_path.read_text(encoding="utf-8").lower()
-        has_second_hospital = "hospital_b" in seed_text or "hospital b" in seed_text
+        has_second_hospital = any(
+            marker in seed_text
+            for marker in ("hospital_b", "hospital b", "hosp_b", "city heart institute", "dr_sen")
+        )
 
     return {
         "access_requests": has_access,
-        "second_hospital": has_second_hospital,
+        "second_hospital": has_second_hospital and (has_hospitals or has_access),
     }
 
 
@@ -315,13 +322,14 @@ async def ensure_logged_in(
     """Ensure the browser is logged into the requested role (and optional username)."""
     await pause_gate(state)
     cred = config.CREDENTIALS[role]
+    expected_role = cred["role"]
     target_user = username or cred["username"]
     target_pass = password or cred["password"]
 
     auth = await _get_browser_auth(page)
     if auth:
         u = auth.get("user") or {}
-        if u.get("role") == role and u.get("username") == target_user and "/login" not in page.url:
+        if u.get("role") == expected_role and u.get("username") == target_user and "/login" not in page.url:
             return
         # Different user currently signed in -> sign out cleanly
         await logout_to_home(page, state)
@@ -334,7 +342,7 @@ async def ensure_logged_in(
     await type_into(state, page.locator("#login-password"), target_pass)
     await page.get_by_role("button", name="Sign in").click()
 
-    if role == "patient":
+    if expected_role == "patient":
         await page.get_by_text("Read-only patient view").wait_for(state="visible", timeout=15000)
     else:
         await page.get_by_role("heading", name="Patients").wait_for(
@@ -342,11 +350,18 @@ async def ensure_logged_in(
         )
 
 
+async def _fetch_patient_record(patient_id: str, role: str = "doctor") -> dict[str, Any] | None:
+    """Fetch patient metadata JSON from the backend API, or None if unavailable."""
+    token = await _api_login(role)
+    status, data = await asyncio.to_thread(_api_call_sync, "GET", f"/patients/{patient_id}", token)
+    if status == 200 and isinstance(data, dict):
+        return data
+    return None
+
+
 async def _patient_exists_in_db(patient_id: str) -> bool:
     """Verify the session demo patient still exists in the backend database."""
-    token = await _api_login("doctor")
-    status, _ = await asyncio.to_thread(_api_call_sync, "GET", f"/patients/{patient_id}", token)
-    return status == 200
+    return (await _fetch_patient_record(patient_id)) is not None
 
 
 async def _create_patient_via_ui(page: Page, state: DemoState) -> None:
@@ -378,15 +393,21 @@ async def _create_patient_via_ui(page: Page, state: DemoState) -> None:
         state="visible", timeout=10000
     )
     state.patient_id = page.url.rstrip("/").split("/")[-1]
+    rec = await _fetch_patient_record(state.patient_id)
+    if rec:
+        state.patient_hospital_id = rec.get("hospital_id")
 
 
 async def ensure_demo_patient(page: Page, state: DemoState) -> str:
     """Guarantee a single session demo patient exists in the backend and store its ID."""
     await ensure_logged_in(page, state, "doctor")
     if state.patient_id:
-        if await _patient_exists_in_db(state.patient_id):
+        rec = await _fetch_patient_record(state.patient_id)
+        if rec is not None:
+            state.patient_hospital_id = rec.get("hospital_id")
             return state.patient_id
         state.patient_id = None
+        state.patient_hospital_id = None
         state.patient_portal_user = None
 
     await _create_patient_via_ui(page, state)
@@ -522,24 +543,33 @@ async def _ensure_unreviewed_item_exists(page: Page, state: DemoState) -> list[d
 
 
 async def _ensure_portal_user_via_api(page: Page, state: DemoState) -> None:
-    """Create a portal user for the session demo patient if missing (used when Scene 7 runs alone)."""
+    """Create a portal user for the session demo patient if missing (used when Scene 7/8 runs alone)."""
     await ensure_lab_docs_uploaded(page, state)
     if state.patient_portal_user:
         return
+    if not state.patient_hospital_id and state.patient_id:
+        rec = await _fetch_patient_record(state.patient_id)
+        if rec:
+            state.patient_hospital_id = rec.get("hospital_id")
+
     token = await _api_login("admin")
     username = getattr(state, "_pending_portal_user", f"patient.{int(time.time()) % 10000}")
     password = getattr(state, "_pending_portal_pass", config.CREDENTIALS["patient"]["password"])
+    payload: dict[str, Any] = {
+        "username": username,
+        "password": password,
+        "role": "patient",
+        "patient_id": state.patient_id,
+    }
+    if state.patient_hospital_id:
+        payload["hospital_id"] = state.patient_hospital_id
+
     status, data = await asyncio.to_thread(
         _api_call_sync,
         "POST",
         "/users",
         token,
-        {
-            "username": username,
-            "password": password,
-            "role": "patient",
-            "patient_id": state.patient_id,
-        },
+        payload,
     )
     if status in (200, 201):
         state.patient_portal_user = username
@@ -547,17 +577,13 @@ async def _ensure_portal_user_via_api(page: Page, state: DemoState) -> None:
     elif status == 409:
         # Retry with fresh suffix once
         username = f"{username}.{int(time.time()) % 1000}"
+        payload["username"] = username
         status2, _ = await asyncio.to_thread(
             _api_call_sync,
             "POST",
             "/users",
             token,
-            {
-                "username": username,
-                "password": password,
-                "role": "patient",
-                "patient_id": state.patient_id,
-            },
+            payload,
         )
         if status2 in (200, 201):
             state.patient_portal_user = username
@@ -677,7 +703,7 @@ async def _edit_current_queue_item(page: Page, state: DemoState) -> tuple[str, s
         dose_input = page.get_by_label("Dose", exact=True)
         if await dose_input.count() > 0:
             await smooth_scroll_to(page, state, dose_input, 650)
-            await type_into(state, dose_input, "500 mg (verified)")
+            await type_into(state, dose_input, "500 mg (reviewed)")
 
     edit_btn = page.get_by_role("button", name="Edit & Save")
     await smooth_scroll_to(page, state, edit_btn, 600)
@@ -757,7 +783,7 @@ async def scene_5(page: Page, state: DemoState) -> str:
 
 
 async def scene_6(page: Page, state: DemoState) -> str:
-    """6. Admin: audit log (readable edit diff) and users page."""
+    """6. Admin: audit log (readable edit diff), hospitals list, and users page."""
     await ensure_demo_patient(page, state)
     await ensure_logged_in(page, state, "admin")
 
@@ -774,6 +800,16 @@ async def scene_6(page: Page, state: DemoState) -> str:
         await smooth_scroll_to(page, state, rows.nth(min(count - 1, 7)), 750)
         await smooth_scroll_to(page, state, rows.first, 750)
 
+    hospitals_link = page.get_by_role("link", name="Hospitals", exact=True)
+    if await hospitals_link.count() > 0:
+        await hospitals_link.click()
+        await page.get_by_role("heading", name="Hospitals", exact=True).wait_for(
+            state="visible", timeout=10000
+        )
+        hosp_rows = page.locator("tbody tr")
+        if await hosp_rows.count() > 0:
+            await smooth_scroll_to(page, state, hosp_rows.first, 800)
+
     await page.get_by_role("link", name="Users", exact=True).click()
     await page.get_by_role("heading", name="User Management").wait_for(
         state="visible", timeout=10000
@@ -786,6 +822,21 @@ async def scene_6(page: Page, state: DemoState) -> str:
         await type_into(state, page.get_by_label("Username", exact=False), username)
         await type_into(state, page.get_by_label("Password", exact=False), password)
         await page.get_by_label("Role", exact=False).first.select_option("patient")
+
+        hosp_sel = page.locator("select").filter(
+            has=page.locator('option[value=""]', has_text="Select a hospital...")
+        )
+        if await hosp_sel.count() > 0:
+            target_hosp = state.patient_hospital_id
+            if not target_hosp:
+                rec = await _fetch_patient_record(state.patient_id)
+                target_hosp = rec.get("hospital_id") if rec else None
+                state.patient_hospital_id = target_hosp
+            if target_hosp:
+                await hosp_sel.locator(f'option[value="{target_hosp}"]').wait_for(
+                    state="attached", timeout=10000
+                )
+                await hosp_sel.select_option(target_hosp)
 
         assoc_sel = page.get_by_label("Associated Patient", exact=False)
         await assoc_sel.wait_for(state="visible", timeout=10000)
@@ -808,7 +859,7 @@ async def scene_6(page: Page, state: DemoState) -> str:
     else:
         await smooth_scroll_to(page, state, page.get_by_role("button", name="Create User"), 850)
 
-    return "Scene 6 complete: Inspected Audit log diffs and Users management."
+    return "Scene 6 complete: Inspected Audit log diffs, Hospitals, and Users management."
 
 
 async def scene_7(page: Page, state: DemoState) -> str:
@@ -844,13 +895,188 @@ async def scene_7(page: Page, state: DemoState) -> str:
     return f"Scene 7 complete: Verified read-only portal for {target_user}."
 
 
+async def _doctor_b_has_access(patient_id: str | None) -> bool:
+    """Return True if Hospital B doctor currently has active API access to patient_id."""
+    if not patient_id:
+        return False
+    return (await _fetch_patient_record(patient_id, role="doctor_b")) is not None
+
+
+async def _submit_access_request_ui(page: Page, state: DemoState) -> None:
+    """As Hospital B doctor, submit a cross-hospital request with a synthetic proof PDF."""
+    await ensure_logged_in(page, state, "doctor_b")
+    await page.get_by_role("link", name="Request access", exact=True).click()
+    await page.get_by_role("heading", name="Request access", exact=True).wait_for(
+        state="visible", timeout=10000
+    )
+
+    await type_into(
+        state,
+        page.get_by_placeholder("e.g. Test Patient 01"),
+        state.patient_name or "",
+    )
+    await page.locator('input[type="date"]').fill(state.patient_dob)
+    if state.patient_ext_id:
+        await type_into(
+            state,
+            page.get_by_placeholder("e.g. SYN-001"),
+            state.patient_ext_id,
+        )
+    await type_into(
+        state,
+        page.get_by_placeholder("State clinical reason for consult or referral"),
+        "Cross-hospital cardiology & lab consult",
+    )
+
+    proof_path = config.SYNTHETIC_DIR / "lab_01.pdf"
+    if proof_path.is_file():
+        await page.locator('input[type="file"]').set_input_files(str(proof_path))
+
+    submit_btn = page.get_by_role("button", name="Submit Access Request")
+    await smooth_scroll_to(page, state, submit_btn, 600)
+    await submit_btn.click()
+
+    await page.locator(".bg-success-container").filter(has_text="Request submitted").wait_for(
+        state="visible", timeout=15000
+    )
+    outgoing_heading = page.get_by_role("heading", name="Outgoing requests")
+    await smooth_scroll_to(page, state, outgoing_heading, 900)
+
+
+async def _approve_access_request_ui(page: Page, state: DemoState, create_if_missing: bool = False) -> None:
+    """As the demo patient, review advisory AI check, view decrypted proof, and approve."""
+    await _ensure_portal_user_via_api(page, state)
+    target_user = state.patient_portal_user or config.CREDENTIALS["patient"]["username"]
+    target_pass = state.patient_portal_pass or config.CREDENTIALS["patient"]["password"]
+
+    await ensure_logged_in(page, state, "patient", username=target_user, password=target_pass)
+    await page.get_by_role("link", name="Access requests", exact=True).click()
+    await page.get_by_role("heading", name="Access requests", exact=True).wait_for(
+        state="visible", timeout=10000
+    )
+
+    pending_card = page.locator("article", has=page.get_by_role("button", name="Approve")).first
+    if create_if_missing and await pending_card.count() == 0:
+        await _submit_access_request_ui(page, state)
+        await ensure_logged_in(page, state, "patient", username=target_user, password=target_pass)
+        await page.get_by_role("link", name="Access requests", exact=True).click()
+        await page.get_by_role("heading", name="Access requests").wait_for(
+            state="visible", timeout=10000
+        )
+
+    await pending_card.wait_for(state="visible", timeout=10000)
+    await smooth_scroll_to(page, state, pending_card, 800)
+
+    advisory_heading = pending_card.get_by_text("AI document check: advisory, not proof")
+    if await advisory_heading.count() > 0:
+        await smooth_scroll_to(page, state, advisory_heading, 900)
+
+    view_proof_btn = pending_card.get_by_role("button", name="View proof")
+    if await view_proof_btn.count() > 0:
+        await smooth_scroll_to(page, state, view_proof_btn, 600)
+        await view_proof_btn.click()
+        proof_img = pending_card.locator('img[alt="Supporting proof page 1"]')
+        await proof_img.wait_for(state="visible", timeout=15000)
+        await page.wait_for_function(
+            """() => {
+              const img = document.querySelector('img[alt="Supporting proof page 1"]');
+              return img && img.complete && img.naturalWidth > 0;
+            }""",
+            timeout=15000,
+        )
+        await smooth_scroll_to(page, state, proof_img, 1000)
+
+    approve_btn = pending_card.get_by_role("button", name="Approve")
+    await smooth_scroll_to(page, state, approve_btn, 600)
+    await approve_btn.click()
+    await page.get_by_text("Request approved.").wait_for(state="visible", timeout=10000)
+    await read_pause(page, state, 900)
+
+
 async def scene_8(page: Page, state: DemoState) -> str:
-    """8. Cross-hospital access requests (conditional on feature availability)."""
-    if not state.capabilities.get("access_requests"):
+    """8. Cross-hospital access requests: block -> request w/ proof -> patient approves -> read-only view."""
+    if not (state.capabilities.get("access_requests") and state.capabilities.get("second_hospital")):
         msg = "Scene 8 skipped: Hospitals and access-requests features are not present in this build."
         print(f"[Demo] {msg}")
         return msg
-    return "Scene 8 skipped: Custom multi-hospital script not configured."
+
+    await _ensure_portal_user_via_api(page, state)
+    already_granted = await _doctor_b_has_access(state.patient_id)
+
+    await ensure_logged_in(page, state, "doctor_b")
+    await page.locator('[data-testid="sidebar-hospital-name"]').wait_for(
+        state="visible", timeout=10000
+    )
+
+    if not already_granted:
+        # 1. Confirm Hospital B doctor cannot list or open Hospital A's patient
+        search_input = page.get_by_placeholder("Search patients by name...")
+        await type_into(state, search_input, state.patient_name or "")
+        await page.get_by_role("button", name="Search").click()
+        await page.get_by_text("No patients found").wait_for(state="visible", timeout=10000)
+        await read_pause(page, state, 800)
+
+        await page.goto(
+            f"{config.FRONTEND_URL}/patients/{state.patient_id}",
+            wait_until="domcontentloaded",
+        )
+        await page.get_by_role("heading", name="Unable to load patient record").wait_for(
+            state="visible", timeout=10000
+        )
+        await read_pause(page, state, 900)
+
+        # 2. Submit cross-hospital request with proof document
+        await _submit_access_request_ui(page, state)
+
+        # 3. Patient inspects AI advisory check + proof image and approves
+        await _approve_access_request_ui(page, state)
+
+        # 4. Return as Hospital B doctor to open granted read-only record
+        await ensure_logged_in(page, state, "doctor_b")
+
+    await page.get_by_role("link", name="Request access", exact=True).click()
+    await page.get_by_role("heading", name="Request access", exact=True).wait_for(
+        state="visible", timeout=10000
+    )
+
+    open_link = page.locator("a", has_text="Open Record").first
+    await open_link.wait_for(state="visible", timeout=10000)
+    await smooth_scroll_to(page, state, open_link, 800)
+    await open_link.click()
+
+    await page.get_by_role("heading", name=state.patient_name).wait_for(
+        state="visible", timeout=10000
+    )
+    await page.get_by_text("Cross-hospital read-only access").wait_for(
+        state="visible", timeout=10000
+    )
+    await read_pause(page, state, 900)
+
+    first_card = page.locator('article[id^="item-"]').first
+    if await first_card.count() > 0:
+        await smooth_scroll_to(page, state, first_card, 800)
+
+    docs_tab = page.get_by_role("tab", name="Documents")
+    await smooth_scroll_to(page, state, docs_tab, 600)
+    await docs_tab.click()
+
+    if await page.get_by_role("heading", name="Upload medical document").count() != 0:
+        raise AssertionError("Cross-hospital read-only access should not show Upload medical document.")
+
+    doc_rows = page.locator("tbody tr")
+    if await doc_rows.count() > 0:
+        await doc_rows.first.wait_for(state="visible", timeout=10000)
+        await smooth_scroll_to(page, state, doc_rows.last, 900)
+
+    if already_granted:
+        return (
+            f"Scene 8 complete: Demonstrated cross-hospital read-only access for dr_sen on "
+            f"{state.patient_name} (tap Reset for a fresh blocked-to-approved cycle)."
+        )
+    return (
+        f"Scene 8 complete: dr_sen blocked -> submitted proof request -> patient approved -> "
+        f"cross-hospital read-only view verified for {state.patient_name}."
+    )
 
 
 SCENE_RUNNERS = {
@@ -928,7 +1154,24 @@ async def goto_target(page: Page, state: DemoState, target: str) -> str:
         return "Navigated to Users management."
 
     if target == "access-requests":
-        raise RuntimeError("Access requests feature is not present in this build.")
+        if not state.capabilities.get("access_requests"):
+            raise RuntimeError("Access requests feature is not present in this build.")
+        auth = await _get_browser_auth(page)
+        role_now = ((auth or {}).get("user") or {}).get("role")
+        if role_now not in ("patient", "hospital_admin", "admin"):
+            await _ensure_portal_user_via_api(page, state)
+            await ensure_logged_in(
+                page,
+                state,
+                "patient",
+                username=state.patient_portal_user or config.CREDENTIALS["patient"]["username"],
+                password=state.patient_portal_pass or config.CREDENTIALS["patient"]["password"],
+            )
+        await page.get_by_role("link", name="Access requests", exact=True).click()
+        await page.get_by_role("heading", name="Access requests").wait_for(
+            state="visible", timeout=10000
+        )
+        return "Navigated to Access requests."
 
     raise ValueError(f"Unknown navigation target: {target}")
 
@@ -976,7 +1219,17 @@ async def run_action(page: Page, state: DemoState, action: str) -> str:
         await read_pause(page, state, 750)
         return "Confirmed top unreviewed queue item."
 
-    if action in ("send-access-request", "approve-access-request"):
-        raise RuntimeError("Access requests feature is not present in this build.")
+    if action == "send-access-request":
+        if not state.capabilities.get("access_requests"):
+            raise RuntimeError("Access requests feature is not present in this build.")
+        await _ensure_portal_user_via_api(page, state)
+        await _submit_access_request_ui(page, state)
+        return f"Submitted cross-hospital access request for {state.patient_name} as dr_sen."
+
+    if action == "approve-access-request":
+        if not state.capabilities.get("access_requests"):
+            raise RuntimeError("Access requests feature is not present in this build.")
+        await _approve_access_request_ui(page, state, create_if_missing=True)
+        return f"Approved incoming cross-hospital access request as {state.patient_portal_user}."
 
     raise ValueError(f"Unknown action: {action}")

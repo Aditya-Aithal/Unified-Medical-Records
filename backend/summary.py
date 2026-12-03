@@ -187,6 +187,7 @@ def get_latest_summary(
             "doctor",
             "patient",
             check_patient_ownership=True,
+            read_only_grant_allowed=True,
             resource_type="summary",
         )
     ),

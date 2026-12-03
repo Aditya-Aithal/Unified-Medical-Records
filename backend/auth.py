@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import json
 from typing import Literal
 
 import bcrypt
@@ -12,6 +13,7 @@ from backend.audit import log_audit
 from backend.config import settings
 from backend.db import get_db
 from backend.models import (
+    AccessRequest,
     DiagnosisRecord,
     Document,
     Hospital,
@@ -105,7 +107,7 @@ def _resolve_target_patient_id(
     request: Request,
     db: Session,
 ) -> tuple[str | None, str | None, str]:
-    """Resolve patient_id and audit resource_id from patient, document, or item params."""
+    """Resolve patient_id and audit resource_id from patient, document, item, or access-request params."""
     patient_id = request.path_params.get("patient_id") or request.query_params.get("patient_id")
     if patient_id:
         return patient_id, patient_id, "Patient not found."
@@ -128,15 +130,59 @@ def _resolve_target_patient_id(
             raise APIError(404, "not_found", "Item not found.")
         return record.patient_id, item_id, "Item not found."
 
+    request_id = request.path_params.get("request_id")
+    if request_id:
+        ar = db.get(AccessRequest, request_id)
+        if ar is None or ar.patient_id is None:
+            raise APIError(404, "not_found", "Access request not found.")
+        return ar.patient_id, ar.id, "Access request not found."
+
     return None, None, "Resource not found."
+
+
+def _ensure_utc(dt: datetime) -> datetime:
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
+
+def _find_active_grant(
+    db: Session,
+    requesting_hospital_id: str | None,
+    patient_id: str,
+) -> AccessRequest | None:
+    """Return an unexpired approved AccessRequest for this hospital/patient, expiring stale rows on read."""
+    if not requesting_hospital_id:
+        return None
+    grants = (
+        db.query(AccessRequest)
+        .filter(
+            AccessRequest.requesting_hospital_id == requesting_hospital_id,
+            AccessRequest.patient_id == patient_id,
+            AccessRequest.status == "approved",
+        )
+        .order_by(AccessRequest.expires_at.desc())
+        .all()
+    )
+    now = datetime.now(timezone.utc)
+    changed = False
+    active: AccessRequest | None = None
+    for grant in grants:
+        if grant.expires_at is None or _ensure_utc(grant.expires_at) <= now:
+            grant.status = "expired"
+            changed = True
+        elif active is None:
+            active = grant
+    if changed:
+        db.commit()
+    return active
 
 
 def require_roles(
     *allowed_roles: str,
     check_patient_ownership: bool = False,
+    read_only_grant_allowed: bool = False,
     resource_type: str = "patient",
 ):
-    """Shared RBAC, patient-ownership, and hospital-tenancy scope dependency."""
+    """Shared RBAC, patient-ownership, hospital-tenancy, and active-grant scope dependency."""
 
     def _dependency(
         request: Request,
@@ -149,7 +195,8 @@ def require_roles(
                 action="denied",
                 resource_type=resource_type,
                 user_id=user.id,
-                resource_id=request.path_params.get("patient_id"),
+                resource_id=request.path_params.get("patient_id")
+                or request.path_params.get("request_id"),
                 detail=f"role={user.role}",
                 hospital_id=user.hospital_id,
             )
@@ -178,15 +225,39 @@ def require_roles(
                     if patient is None:
                         raise APIError(404, "not_found", not_found_msg)
                     if patient.hospital_id != user.hospital_id:
-                        log_audit(
-                            db,
-                            action="denied",
-                            resource_type=resource_type,
-                            user_id=user.id,
-                            resource_id=audit_res_id,
-                            hospital_id=user.hospital_id,
+                        grant = (
+                            _find_active_grant(db, user.hospital_id, target_patient_id)
+                            if user.role == "doctor"
+                            else None
                         )
-                        raise APIError(404, "not_found", not_found_msg)
+                        if grant is None:
+                            log_audit(
+                                db,
+                                action="denied",
+                                resource_type=resource_type,
+                                user_id=user.id,
+                                resource_id=audit_res_id,
+                                hospital_id=user.hospital_id,
+                            )
+                            raise APIError(404, "not_found", not_found_msg)
+                        if not read_only_grant_allowed:
+                            log_audit(
+                                db,
+                                action="denied",
+                                resource_type=resource_type,
+                                user_id=user.id,
+                                resource_id=audit_res_id,
+                                detail=json.dumps(
+                                    {"access_request_id": grant.id, "reason": "read_only_grant"}
+                                ),
+                                hospital_id=user.hospital_id,
+                            )
+                            raise APIError(
+                                403,
+                                "forbidden",
+                                "Cross-hospital access grant is read-only.",
+                            )
+                        db.info["active_access_request_id"] = grant.id
 
         return user
 

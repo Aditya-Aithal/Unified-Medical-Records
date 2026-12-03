@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import json
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -43,13 +44,18 @@ def log_audit(
         if actor is not None:
             resolved_hospital_id = actor.hospital_id
 
+    resolved_detail = detail
+    active_grant_id = db.info.get("active_access_request_id")
+    if resolved_detail is None and action == "read" and active_grant_id:
+        resolved_detail = json.dumps({"access_request_id": active_grant_id})
+
     entry = AuditLog(
         user_id=user_id,
         hospital_id=resolved_hospital_id,
         action=action,
         resource_type=resource_type,
         resource_id=resource_id,
-        detail=detail,
+        detail=resolved_detail,
     )
     db.add(entry)
     db.commit()

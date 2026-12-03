@@ -157,6 +157,7 @@ All ids are UUID4 strings. Dates are ISO `YYYY-MM-DD`. Timestamps are UTC.
 | `medications` | id, patient_id, document_id, plus every field of `Medication`, review_status |
 | `diagnoses` | id, patient_id, document_id, plus every field of `Diagnosis`, review_status |
 | `summaries` | id, patient_id, generated_at, model, sentences (JSON) |
+| `access_requests` | id, requesting_hospital_id, requested_by, patient_id (nullable until matched), full_name, date_of_birth, external_id (nullable), reason, proof_path (nullable, encrypted), ai_check (JSON nullable), status (`pending`/`approved`/`denied`/`expired`), decided_by (nullable), decided_at (nullable), expires_at (nullable), created_at |
 | `audit_log` | id, timestamp, user_id (nullable), hospital_id (nullable), action, resource_type, resource_id (nullable), detail (nullable) |
 
 `review_status` is one of `unreviewed`, `confirmed`, `edited`, `rejected`.

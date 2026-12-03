@@ -403,12 +403,15 @@ def create_app(record_video: bool = False, fullscreen: bool = False) -> FastAPI:
                     status_code=404,
                     detail="Hospital B doctor login is not available (no second hospital in seed.py).",
                 )
-        if role not in ("doctor", "admin", "patient"):
+            target_key = "doctor_b"
+        elif role in ("doctor", "admin", "patient", "doctor_b"):
+            target_key = role
+        else:
             raise HTTPException(status_code=404, detail=f"Unknown role: {role}")
 
         async def _job() -> str:
             assert controller.page is not None
-            if role == "patient" and controller.state.patient_portal_user:
+            if target_key == "patient" and controller.state.patient_portal_user:
                 await ensure_logged_in(
                     controller.page,
                     controller.state,
@@ -417,8 +420,9 @@ def create_app(record_video: bool = False, fullscreen: bool = False) -> FastAPI:
                     password=controller.state.patient_portal_pass,
                 )
                 return f"Logged in as {controller.state.patient_portal_user} (patient)."
-            await ensure_logged_in(controller.page, controller.state, role)
-            return f"Logged in as {config.CREDENTIALS[role]['username']} ({role})."
+            await ensure_logged_in(controller.page, controller.state, target_key)
+            cred = config.CREDENTIALS[target_key]
+            return f"Logged in as {cred['username']} ({cred['role']})."
 
         return controller.start_background(f"Login as {role}", _job)
 

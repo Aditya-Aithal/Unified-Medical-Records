@@ -56,13 +56,31 @@ TYPE_DELAY_MS = 35
 READ_PAUSE_MS = 850
 MAX_PAUSE_MS = 1450
 
-# Exact seeded accounts from backend/seed.py (no second hospital exists in seed.py).
+# Exact seeded accounts from backend/seed.py (Hospital A: Metro General Hospital, Hospital B: City Heart Institute).
 CREDENTIALS: dict[str, dict[str, str]] = {
     "doctor": {
         "username": get_env("DEMO_DOCTOR_USER", "dr_rao"),
         "password": get_env("DEMO_DOCTOR_PASS", "doctor123"),
         "role": "doctor",
-        "label": "Doctor (dr_rao)",
+        "label": "Doctor A (dr_rao)",
+    },
+    "doctor_b": {
+        "username": get_env("DEMO_DOCTOR_B_USER", "dr_sen"),
+        "password": get_env("DEMO_DOCTOR_B_PASS", "doctor123"),
+        "role": "doctor",
+        "label": "Doctor B (dr_sen)",
+    },
+    "hospital_admin_a": {
+        "username": get_env("DEMO_HADMIN_A_USER", "h_admin_a"),
+        "password": get_env("DEMO_HADMIN_A_PASS", "hadmin123"),
+        "role": "hospital_admin",
+        "label": "Hospital Admin A (h_admin_a)",
+    },
+    "hospital_admin_b": {
+        "username": get_env("DEMO_HADMIN_B_USER", "h_admin_b"),
+        "password": get_env("DEMO_HADMIN_B_PASS", "hadmin123"),
+        "role": "hospital_admin",
+        "label": "Hospital Admin B (h_admin_b)",
     },
     "admin": {
         "username": get_env("DEMO_ADMIN_USER", "admin"),

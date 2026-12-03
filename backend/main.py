@@ -29,6 +29,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from backend.access_requests import router as access_requests_router
 from backend.alerts import router as alerts_router
 from backend.audit import _format_utc, audit_row_to_dict, create_audit_router, log_audit
 from backend.auth import APIError, require_roles, router as auth_router
@@ -81,6 +82,7 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(auth_router)
+app.include_router(access_requests_router)
 app.include_router(alerts_router)
 app.include_router(summary_router)
 app.include_router(
@@ -336,7 +338,14 @@ def get_patient(
     patient_id: str,
     db: Session = Depends(get_db),
     user: User = Depends(
-        require_roles("admin", "hospital_admin", "doctor", "patient", check_patient_ownership=True)
+        require_roles(
+            "admin",
+            "hospital_admin",
+            "doctor",
+            "patient",
+            check_patient_ownership=True,
+            read_only_grant_allowed=True,
+        )
     ),
 ) -> dict:
     """Fetch a single patient by ID."""
@@ -428,6 +437,7 @@ def get_document(
             "doctor",
             "patient",
             check_patient_ownership=True,
+            read_only_grant_allowed=True,
             resource_type="document",
         )
     ),
@@ -453,6 +463,7 @@ def list_patient_documents(
             "doctor",
             "patient",
             check_patient_ownership=True,
+            read_only_grant_allowed=True,
             resource_type="document",
         )
     ),
@@ -548,6 +559,7 @@ def get_timeline(
             "doctor",
             "patient",
             check_patient_ownership=True,
+            read_only_grant_allowed=True,
             resource_type="timeline",
         )
     ),
@@ -619,6 +631,7 @@ def list_lab_tests(
             "doctor",
             "patient",
             check_patient_ownership=True,
+            read_only_grant_allowed=True,
             resource_type="lab",
         )
     ),
@@ -664,6 +677,7 @@ def get_lab_trend(
             "doctor",
             "patient",
             check_patient_ownership=True,
+            read_only_grant_allowed=True,
             resource_type="lab",
         )
     ),
@@ -716,12 +730,13 @@ def get_document_page_image(
     document_id: str,
     page: int,
     db: Session = Depends(get_db),
-    _: User = Depends(
+    user: User = Depends(
         require_roles(
             "admin",
             "hospital_admin",
             "doctor",
             check_patient_ownership=True,
+            read_only_grant_allowed=True,
             resource_type="document",
         )
     ),
@@ -742,17 +757,20 @@ def get_document_page_image(
             if page > len(pdf_doc):
                 raise APIError(404, "not_found", "Page out of range.")
             png_bytes = pdf_doc[page - 1].get_pixmap(dpi=150).tobytes("png")
+        log_audit(db, action="read", resource_type="document", user_id=user.id, resource_id=document_id)
         return Response(content=png_bytes, media_type="image/png")
 
     if page != 1:
         raise APIError(404, "not_found", "Page out of range.")
 
     if ext == ".png":
+        log_audit(db, action="read", resource_type="document", user_id=user.id, resource_id=document_id)
         return Response(content=plaintext, media_type="image/png")
 
     with Image.open(BytesIO(plaintext)) as img:
         buf = BytesIO()
         img.save(buf, format="PNG")
+        log_audit(db, action="read", resource_type="document", user_id=user.id, resource_id=document_id)
         return Response(content=buf.getvalue(), media_type="image/png")
 
 

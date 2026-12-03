@@ -20,6 +20,48 @@ Unified medical record management and clinical analysis system designed as a loc
 
 ---
 
+## System Architecture
+
+```mermaid
+flowchart LR
+    UI["React Frontend (Vite + Tailwind + Plotly)"] -->|REST + Bearer JWT| API["FastAPI Backend (backend/)"]
+    API -->|Encrypt / Decrypt| ENC["Fernet File Store (uploads/*.enc)"]
+    API -->|SQLAlchemy 2.x| DB["SQLite Database (10 tables)"]
+    API -->|BackgroundTasks| BG["process_document Worker"]
+    BG -->|Temp plaintext file| PIPE["pipeline.extract()"]
+    PIPE -->|Digital PDFs| PDF["pdfplumber + Regex"]
+    PIPE -->|Scans / Images| OCR["PyMuPDF 300 DPI + OpenCV + Tesseract"]
+    PIPE -->|Prescriptions / Discharge| LLM["Hosted LLM API (OpenAI / Gemini)"]
+    PDF --> NORM["LOINC & Unit Normalisation (RapidFuzz)"]
+    OCR --> NORM
+    NORM --> DB
+    LLM --> DB
+    API -->|Summaries & Advisory Notes| LLM
+```
+
+## Extraction & Clinical Flowchart
+
+```mermaid
+flowchart TD
+    UP["Upload PDF / PNG / JPG"] --> DUP{"SHA-256 Duplicate?"}
+    DUP -->|Yes| E409["409 Conflict"]
+    DUP -->|No| ENC["Encrypt with Fernet & Queue Background Task"]
+    ENC --> EXT{"Has PDF Text Layer?"}
+    EXT -->|Yes & Lab| DIG["pdfplumber Text Extraction (conf = 1.0)"]
+    EXT -->|No / Image| IMG["PyMuPDF 300 DPI -> OpenCV Deskew & Denoise -> Tesseract OCR"]
+    EXT -->|Non-Lab Text Doc| TXT["LLM JSON Extraction + Pydantic Retry"]
+    DIG --> NORM["LOINC Fuzzy Match (>= 90) & Unit Normalisation"]
+    IMG --> NORM
+    NORM --> CONF{"Confidence < 0.8?"}
+    TXT --> CONF
+    CONF -->|Yes| RQ["Review Queue (Page Image + BBox + Edit History)"]
+    CONF -->|No| CLI["Unified Timeline, Plotly Lab Trends & Rule-Based Alerts"]
+    RQ --> CLI
+    CLI --> SUM["Citation-Verified AI Summary & Cross-Hospital Access Grants"]
+```
+
+---
+
 ## Tech Stack
 
 | Component | Technologies |

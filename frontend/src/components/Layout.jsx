@@ -66,21 +66,39 @@ export default function Layout() {
           {/* Navigation Links */}
           <nav aria-label="Primary navigation" className="flex flex-col gap-gutter-xs px-gutter-md">
             {isPatient ? (
-              <NavLink
-                to="/my-record"
-                className={({ isActive }) =>
-                  `flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-lg transition-colors ${
-                    isActive
-                      ? 'bg-light-primary-container text-light-on-primary-container font-semibold'
-                      : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
-                  }`
-                }
-              >
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                  assignment_ind
-                </span>
-                <span>My record</span>
-              </NavLink>
+              <>
+                <NavLink
+                  to="/my-record"
+                  className={({ isActive }) =>
+                    `flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-lg transition-colors ${
+                      isActive
+                        ? 'bg-light-primary-container text-light-on-primary-container font-semibold'
+                        : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
+                    }`
+                  }
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    assignment_ind
+                  </span>
+                  <span>My record</span>
+                </NavLink>
+
+                <NavLink
+                  to="/access-requests"
+                  className={({ isActive }) =>
+                    `flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-lg transition-colors ${
+                      isActive
+                        ? 'bg-light-primary-container text-light-on-primary-container font-semibold'
+                        : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
+                    }`
+                  }
+                >
+                  <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                    inbox
+                  </span>
+                  <span>Access requests</span>
+                </NavLink>
+              </>
             ) : (
               <>
                 <NavLink
@@ -121,6 +139,42 @@ export default function Layout() {
                     </span>
                   )}
                 </NavLink>
+
+                {isDoctor && (
+                  <NavLink
+                    to="/request-access"
+                    className={({ isActive }) =>
+                      `flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-lg transition-colors ${
+                        isActive
+                          ? 'bg-light-primary-container text-light-on-primary-container font-semibold'
+                          : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
+                      }`
+                    }
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      share
+                    </span>
+                    <span>Request access</span>
+                  </NavLink>
+                )}
+
+                {(isAdmin || isHospitalAdmin) && (
+                  <NavLink
+                    to="/access-requests"
+                    className={({ isActive }) =>
+                      `flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded font-label text-label-lg transition-colors ${
+                        isActive
+                          ? 'bg-light-primary-container text-light-on-primary-container font-semibold'
+                          : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
+                      }`
+                    }
+                  >
+                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      inbox
+                    </span>
+                    <span>Access requests</span>
+                  </NavLink>
+                )}
 
                 {isAdmin && (
                   <NavLink

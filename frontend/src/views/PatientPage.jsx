@@ -22,12 +22,16 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
   const { user, isPatient } = useAuth();
 
   const patientId = forcedPatientId || params.patientId || user?.patient_id;
-  const isReadOnly = readOnly || isPatient;
 
   // Patient metadata
   const [patient, setPatient] = useState(null);
   const [loadingPatient, setLoadingPatient] = useState(true);
   const [patientError, setPatientError] = useState('');
+
+  const isExternalPatient = Boolean(
+    patient && user?.hospital_id && patient.hospital_id !== user.hospital_id
+  );
+  const isReadOnly = readOnly || isPatient || isExternalPatient;
 
   // Alerts
   const [alerts, setAlerts] = useState([]);
@@ -329,7 +333,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
             </h1>
             {isReadOnly && (
               <span className="px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md border border-light-outline-variant">
-                Read-only patient view
+                {isExternalPatient ? 'Cross-hospital read-only access' : 'Read-only patient view'}
               </span>
             )}
           </div>

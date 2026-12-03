@@ -258,3 +258,40 @@ export async function getAuditLog({ user_id, resource_type, limit = 50, offset =
   const query = params.toString() ? `?${params.toString()}` : '';
   return apiFetch(`/audit-log${query}`);
 }
+
+// Cross-Hospital Access Requests API
+export async function createAccessRequest({ full_name, date_of_birth, external_id, reason, file }) {
+  const formData = new FormData();
+  formData.append('full_name', full_name);
+  formData.append('date_of_birth', date_of_birth);
+  if (external_id) {
+    formData.append('external_id', external_id);
+  }
+  formData.append('reason', reason);
+  if (file) {
+    formData.append('file', file);
+  }
+  return apiFetch('/access-requests', {
+    method: 'POST',
+    body: formData,
+  });
+}
+
+export async function getIncomingAccessRequests() {
+  return apiFetch('/access-requests/incoming');
+}
+
+export async function getMyAccessRequests() {
+  return apiFetch('/access-requests/mine');
+}
+
+export async function decideAccessRequest(requestId, action, durationHours = 24) {
+  return apiFetch(`/access-requests/${requestId}/decision`, {
+    method: 'POST',
+    body: JSON.stringify({ action, duration_hours: Number(durationHours) }),
+  });
+}
+
+export async function getAccessRequestProofBlob(requestId) {
+  return apiFetch(`/access-requests/${requestId}/proof`);
+}

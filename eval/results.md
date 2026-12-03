@@ -1,8 +1,8 @@
 # Evaluation Results
 
-**Run Date:** 2026-12-01 09:28:18 UTC  
+**Run Date:** 2026-12-03 05:47:17 UTC  
 **Dataset Directory:** `data/synthetic/` (40 total files discovered)  
-**LLM_API_KEY Configured:** No (prescriptions and discharge summaries skipped)  
+**LLM_API_KEY Configured:** Yes  
 
 > **Reproducibility Note:** Non-LLM evaluation results (lab reports, OCR CER/WER, LOINC mapping accuracy, and confidence distributions) are deterministic across identical runs. LLM-dependent rows (`prescription` and `discharge_summary`) call an external LLM and can vary slightly between runs.
 
@@ -12,9 +12,9 @@
 |---|---|---|---|---|
 | `lab_report` (Clean PDFs) | 20 | 20 | 0 | 0 |
 | `lab_report` (Noisy PNGs) | 10 | 10 | 0 | 0 |
-| `prescription` (Clean PDFs) | 5 | 0 | 0 | 5 |
-| `discharge_summary` (Clean PDFs) | 5 | 0 | 0 | 5 |
-| **Total** | **40** | **30** | **0** | **10** |
+| `prescription` (Clean PDFs) | 5 | 5 | 5 | 0 |
+| `discharge_summary` (Clean PDFs) | 5 | 5 | 5 | 0 |
+| **Total** | **40** | **40** | **10** | **0** |
 
 ---
 
@@ -48,11 +48,11 @@ Matching criteria:
 | Document Type | Category | Ground Truth | Extracted | True Positives (TP) | Precision | Recall | F1 Score |
 |---|---|---|---|---|---|---|---|
 | `lab_report` (All) | Labs | 291 | 286 | 284 | 0.993 | 0.976 | 0.984 |
-| `prescription` | Medications | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
-| `prescription` | Diagnoses | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
-| `discharge_summary` | Medications | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
-| `discharge_summary` | Diagnoses | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
-| `discharge_summary` | Labs | Skipped (5 files, no `LLM_API_KEY`) | - | - | - | - | - |
+| `prescription` | Medications | 10 | 0 | 0 | 0.000 | 0.000 | 0.000 |
+| `prescription` | Diagnoses | 5 | 0 | 0 | 0.000 | 0.000 | 0.000 |
+| `discharge_summary` | Medications | 10 | 0 | 0 | 0.000 | 0.000 | 0.000 |
+| `discharge_summary` | Diagnoses | 7 | 0 | 0 | 0.000 | 0.000 | 0.000 |
+| `discharge_summary` | Labs | 8 | 0 | 0 | 0.000 | 0.000 | 0.000 |
 
 ---
 
@@ -60,9 +60,9 @@ Matching criteria:
 
 | Input Modality | Category | Ground Truth | Extracted | TP | Precision | Recall | F1 Score |
 |---|---|---|---|---|---|---|---|
-| Clean Digital PDFs | Labs | 197 | 197 | 197 | 1.000 | 1.000 | 1.000 |
-| Clean Digital PDFs | Medications | Skipped (LLM files skipped) | - | - | - | - | - |
-| Clean Digital PDFs | Diagnoses | Skipped (LLM files skipped) | - | - | - | - | - |
+| Clean Digital PDFs | Labs | 205 | 197 | 197 | 1.000 | 0.961 | 0.980 |
+| Clean Digital PDFs | Medications | 20 | 0 | 0 | 0.000 | 0.000 | 0.000 |
+| Clean Digital PDFs | Diagnoses | 12 | 0 | 0 | 0.000 | 0.000 | 0.000 |
 | Noisy Rasterized Images | Labs | 94 | 89 | 87 | 0.978 | 0.926 | 0.951 |
 
 ---
@@ -71,10 +71,10 @@ Matching criteria:
 
 | Category | Ground Truth Items | Extracted Items | True Positives | Precision | Recall | F1 Score |
 |---|---|---|---|---|---|---|
-| **Labs** | 291 | 286 | 284 | 0.993 | 0.976 | 0.984 |
-| **Medications** | Skipped (`LLM_API_KEY` not set) | - | - | - | - | - |
-| **Diagnoses** | Skipped (`LLM_API_KEY` not set) | - | - | - | - | - |
-| **Combined Overall (Evaluated)** | **291** | **286** | **284** | **0.993** | **0.976** | **0.984** |
+| **Labs** | 299 | 286 | 284 | 0.993 | 0.950 | 0.971 |
+| **Medications** | 20 | 0 | 0 | 0.000 | 0.000 | 0.000 |
+| **Diagnoses** | 12 | 0 | 0 | 0.000 | 0.000 | 0.000 |
+| **Combined Overall (Evaluated)** | **331** | **286** | **284** | **0.993** | **0.858** | **0.921** |
 
 ---
 
@@ -88,7 +88,7 @@ Matching criteria:
 |---|---|---|---|
 | Clean Digital PDFs (`lab_report`) | 100.0% (197/197) | 100.0% (197/197) | 0.0% (0/197) |
 | Noisy Rasterized Images (`lab_report`) | 100.0% (87/87) | 92.6% (87/94) | 27.0% (24/89) |
-| **Overall Evaluated** | **100.0% (284/284)** | **97.6% (284/291)** | **8.4% (24/286)** |
+| **Overall Evaluated** | **100.0% (284/284)** | **95.0% (284/299)** | **8.4% (24/286)** |
 
 ---
 
@@ -106,21 +106,21 @@ Across 10 noisy image files (`94` ground-truth labs): `89` labs were extracted (
 
 ## 7. Extraction Failures
 
-None (`0` extraction failures).
+| File | Document Type | Error |
+|---|---|---|
+| `discharge_summary_01.pdf` | `discharge_summary` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
+| `discharge_summary_02.pdf` | `discharge_summary` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
+| `discharge_summary_03.pdf` | `discharge_summary` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
+| `discharge_summary_04.pdf` | `discharge_summary` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
+| `discharge_summary_05.pdf` | `discharge_summary` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
+| `prescription_01.pdf` | `prescription` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
+| `prescription_02.pdf` | `prescription` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
+| `prescription_03.pdf` | `prescription` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
+| `prescription_04.pdf` | `prescription` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
+| `prescription_05.pdf` | `prescription` | ConnectionError: HTTPSConnectionPool(host='api.openai.com', port=443): Max retries exceeded with url: /v1/chat/completions (Caused by NameResolutionError("HTTPSConnection(host='api.openai.com', port=443): Failed to resolve 'api.openai.com' ([Errno 11001] getaddrinfo failed)")) |
 
 ---
 
 ## 8. Skipped Files
 
-10 files (`5` prescriptions and `5` discharge summaries) were skipped because `LLM_API_KEY` is not configured with a live API key in the environment:
-
-- `discharge_summary_01.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
-- `discharge_summary_02.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
-- `discharge_summary_03.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
-- `discharge_summary_04.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
-- `discharge_summary_05.pdf` (`discharge_summary`): LLM_API_KEY is not set (or uses placeholder value).
-- `prescription_01.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).
-- `prescription_02.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).
-- `prescription_03.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).
-- `prescription_04.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).
-- `prescription_05.pdf` (`prescription`): LLM_API_KEY is not set (or uses placeholder value).
+None (`0` files skipped).

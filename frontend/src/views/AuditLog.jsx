@@ -112,6 +112,8 @@ export default function AuditLog() {
               <option value="review_queue">review_queue</option>
               <option value="summary">summary</option>
               <option value="user">user</option>
+              <option value="hospital">hospital</option>
+              <option value="access_request">access_request</option>
               <option value="auth">auth</option>
               <option value="audit_log">audit_log</option>
             </select>

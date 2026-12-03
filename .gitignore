@@ -21,3 +21,6 @@ PROMPTS.md
 # Demo Playwright artifacts
 demo/venv/
 demo/output/
+
+# Review presentation notes
+PPT_FACTS.md

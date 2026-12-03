@@ -24,7 +24,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   }
 
   // If role is patient and trying to access general clinician routes, redirect to my-record
-  if (user.role === 'patient' && location.pathname !== '/my-record') {
+  if (user.role === 'patient' && location.pathname !== '/my-record' && location.pathname !== '/access-requests') {
     return <Navigate to="/my-record" replace />;
   }
 

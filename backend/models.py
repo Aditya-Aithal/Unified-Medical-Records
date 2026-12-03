@@ -173,3 +173,37 @@ class AuditLog(Base):
     resource_type: Mapped[str] = mapped_column(String(64), nullable=False)
     resource_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class AccessRequest(Base):
+    __tablename__ = "access_requests"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    requesting_hospital_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("hospitals.id"), nullable=False
+    )
+    requested_by: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id"), nullable=False
+    )
+    patient_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("patients.id"), nullable=True
+    )
+    full_name: Mapped[str] = mapped_column(String(256), nullable=False)
+    date_of_birth: Mapped[date] = mapped_column(Date, nullable=False)
+    external_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    proof_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    ai_check: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    decided_by: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey("users.id"), nullable=True
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )

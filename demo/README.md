@@ -84,6 +84,6 @@ Every scene checks and repairs its own preconditions (doctor/admin/patient login
 3. **Timeline type filter & Lab trends chart** (Potassium `2823-3` reference band & red out-of-range point)
 4. **Out-of-range Lab Alerts & jump to timeline item**
 5. **Review queue bounding box, edit value, save & Edit history**
-6. **Admin (`admin` / `admin123`): Audit log readable diffs & Users page**
+6. **Admin (`admin` / `admin123`): Audit log readable diffs, Hospitals & Users page** (with hospital assignment)
 7. **Patient login: read-only portal (no upload, no review queue)**
-8. **Cross-hospital access requests** (automatically skipped if hospitals / access-requests are absent in this build)
+8. **Cross-hospital access requests (`dr_sen` / `doctor123` at City Heart Institute):** Hospital B doctor blocked from Hospital A's patient, submits access request with proof file (`lab_01.pdf`), patient views AI advisory check + decrypted proof PNG and approves, then Hospital B doctor opens read-only record (automatically skipped if hospitals / access-requests are absent)

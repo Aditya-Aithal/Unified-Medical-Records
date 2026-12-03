@@ -11,6 +11,8 @@ import ReviewQueue from './views/ReviewQueue';
 import Users from './views/Users';
 import AuditLog from './views/AuditLog';
 import Hospitals from './views/Hospitals';
+import RequestAccess from './views/RequestAccess';
+import AccessRequests from './views/AccessRequests';
 
 function RootRedirect() {
   const { user, token } = useAuth();
@@ -102,6 +104,24 @@ export default function App() {
               element={
                 <ProtectedRoute allowedRoles={['admin', 'hospital_admin']}>
                   <AuditLog />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Cross-hospital access requests */}
+            <Route
+              path="request-access"
+              element={
+                <ProtectedRoute allowedRoles={['doctor', 'hospital_admin']}>
+                  <RequestAccess />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="access-requests"
+              element={
+                <ProtectedRoute allowedRoles={['patient', 'hospital_admin', 'admin']}>
+                  <AccessRequests />
                 </ProtectedRoute>
               }
             />

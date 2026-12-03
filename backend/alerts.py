@@ -48,6 +48,7 @@ def get_patient_alerts(
             "doctor",
             "patient",
             check_patient_ownership=True,
+            read_only_grant_allowed=True,
             resource_type="alerts",
         )
     ),

@@ -357,7 +357,47 @@ Points sorted by date ascending. Undated labs are omitted. 404 if no such key.
 ```
 `action` is one of `login`, `login_failed`, `read`, `create`, `update`, `denied`.
 For action `update`, `detail` holds a JSON string mapping each changed field name to `{"old": ..., "new": ...}`.
+Cross-hospital patient-scoped reads via an approved access grant include `detail` `{"access_request_id": "..."}`.
 No update or delete endpoints exist for the audit log.
+
+#### Cross-Hospital Access Requests
+
+`POST /access-requests` (`doctor`): `multipart/form-data` with fields `full_name`, `date_of_birth`, `external_id` (optional), `reason`, and `file` (optional proof: `.pdf`, `.png`, `.jpg`/`.jpeg`, up to 20 MB, stored encrypted).
+```json
+// 202 (always returned whether or not a patient matched in another hospital)
+{ "request_id": "uuid", "status": "pending" }
+```
+Matches at most one patient in another hospital by exact normalised `full_name` + `date_of_birth`. Unmatched requests remain `pending` with `patient_id: null` and are never shown to any approver. If a proof file is provided and a patient matched, runs `pipeline.extract.extract()` on a decrypted temp file and compares name, DOB and external ID with `rapidfuzz`, storing `ai_check = {"name_match": bool, "dob_match": bool, "id_match": bool|null, "score": 0..1, "notes": "..."}`. Writes `create` audit row.
+
+`GET /access-requests/incoming` (`patient`, `hospital_admin`, `admin`): requests targeting caller's own record (`patient`), own hospital's patients (`hospital_admin`), or all matched requests (`admin`). Unexpired/expired state is evaluated at read time.
+```json
+{ "items": [ { "request_id": "uuid", "requesting_hospital": "City Heart Institute",
+               "requested_by": "dr_sen", "reason": "Cardiology consult",
+               "created_at": "2026-12-02T15:00:00Z", "status": "pending",
+               "ai_check": { "name_match": true, "dob_match": true, "id_match": null, "score": 1.0, "notes": "..." },
+               "expires_at": null, "has_proof": true, "patient_id": "uuid", "patient_name": "Test Patient 01" } ],
+  "total": 1 }
+```
+
+`GET /access-requests/mine` (`doctor`, `hospital_admin`): own hospital's outgoing requests with `status` and `expires_at`. Matched `patient_id` is `null` until `status` is `approved`.
+```json
+{ "items": [ { "request_id": "uuid", "full_name": "Test Patient 01", "date_of_birth": "1985-03-12",
+               "reason": "Cardiology consult", "status": "pending", "expires_at": null,
+               "created_at": "2026-12-02T15:00:00Z", "patient_id": null } ],
+  "total": 1 }
+```
+
+`POST /access-requests/{request_id}/decision` (`patient` for own record, or `hospital_admin` of owning hospital)
+```json
+// request
+{ "action": "approve", "duration_hours": 24 }
+// action is "approve" or "deny"; duration_hours is 1..168 (default 24, approve only)
+// 200
+{ "request_id": "uuid", "status": "approved", "expires_at": "2026-12-03T15:00:00Z", "decided_at": "2026-12-02T15:00:00Z" }
+```
+Only `pending` requests can be decided (`409` otherwise). Writes `update` audit row. While unexpired and `approved`, doctors of the requesting hospital get **read-only** access via existing `GET` patient-scoped endpoints (writes return `403`; expired/denied returns `404`).
+
+`GET /access-requests/{request_id}/proof` (`patient` or `hospital_admin` approving it, `admin`): returns decrypted proof image or PDF page 1 rendered as `image/png` in memory (`404` otherwise, `403` for requesting doctor).
 
 ### 2.4 Endpoint summary
 
@@ -371,21 +411,26 @@ No update or delete endpoints exist for the audit log.
 | POST | `/users` | admin, hospital_admin (own hospital, doctor/patient only) |
 | GET | `/patients` | admin, hospital_admin (own), doctor (own) |
 | POST | `/patients` | admin, hospital_admin (own), doctor (own) |
-| GET | `/patients/{patient_id}` | admin, hospital_admin (own), doctor (own), patient (own) |
+| GET | `/patients/{patient_id}` | admin, hospital_admin (own), doctor (own or approved grant), patient (own) |
 | POST | `/patients/{patient_id}/documents` | admin, hospital_admin (own), doctor (own) |
-| GET | `/patients/{patient_id}/documents` | admin, hospital_admin (own), doctor (own), patient (own) |
-| GET | `/documents/{document_id}` | admin, hospital_admin (own), doctor (own), patient (own) |
-| GET | `/documents/{document_id}/pages/{page}/image` | admin, hospital_admin (own), doctor (own) |
-| GET | `/patients/{patient_id}/timeline` | admin, hospital_admin (own), doctor (own), patient (own) |
-| GET | `/patients/{patient_id}/labs/tests` | admin, hospital_admin (own), doctor (own), patient (own) |
-| GET | `/patients/{patient_id}/labs/trend` | admin, hospital_admin (own), doctor (own), patient (own) |
-| GET | `/patients/{patient_id}/alerts` | admin, hospital_admin (own), doctor (own), patient (own) |
+| GET | `/patients/{patient_id}/documents` | admin, hospital_admin (own), doctor (own or approved grant), patient (own) |
+| GET | `/documents/{document_id}` | admin, hospital_admin (own), doctor (own or approved grant), patient (own) |
+| GET | `/documents/{document_id}/pages/{page}/image` | admin, hospital_admin (own), doctor (own or approved grant) |
+| GET | `/patients/{patient_id}/timeline` | admin, hospital_admin (own), doctor (own or approved grant), patient (own) |
+| GET | `/patients/{patient_id}/labs/tests` | admin, hospital_admin (own), doctor (own or approved grant), patient (own) |
+| GET | `/patients/{patient_id}/labs/trend` | admin, hospital_admin (own), doctor (own or approved grant), patient (own) |
+| GET | `/patients/{patient_id}/alerts` | admin, hospital_admin (own), doctor (own or approved grant), patient (own) |
 | POST | `/patients/{patient_id}/summary` | admin, hospital_admin (own), doctor (own) |
-| GET | `/patients/{patient_id}/summary` | admin, hospital_admin (own), doctor (own), patient (own) |
+| GET | `/patients/{patient_id}/summary` | admin, hospital_admin (own), doctor (own or approved grant), patient (own) |
 | GET | `/review-queue` | admin, hospital_admin (own), doctor (own) |
 | PATCH | `/items/{item_id}/review` | admin, hospital_admin (own), doctor (own) |
 | GET | `/items/{item_id}/history` | admin, hospital_admin (own), doctor (own) |
 | GET | `/audit-log` | admin (all), hospital_admin (own hospital actors) |
+| POST | `/access-requests` | doctor |
+| GET | `/access-requests/incoming` | patient (own), hospital_admin (own hospital), admin |
+| GET | `/access-requests/mine` | doctor (own hospital), hospital_admin (own hospital) |
+| POST | `/access-requests/{request_id}/decision` | patient (own), hospital_admin (owning hospital) |
+| GET | `/access-requests/{request_id}/proof` | patient (own), hospital_admin (owning hospital), admin |
 
 ### 2.5 Seed users (demo only)
 
@@ -401,3 +446,4 @@ No update or delete endpoints exist for the audit log.
 | 2026-11-30 | Dashboard replaced by React frontend; CORS enabled on backend | A + B |
 | 2026-12-01 | Extended update audit detail with old/new field values and added GET /items/{item_id}/history | A + B |
 | 2026-12-02 | Added multi-hospital tenancy: `hospitals` endpoints, `hospital_admin` role, `hospital_id` scoping on users/patients/patient-scoped routes/audit-log, and `hospital_id` + `hospital_name` in auth responses | Owner |
+| 2026-12-02 | Added cross-hospital `access_requests` workflow (`POST /access-requests`, `/incoming`, `/mine`, `/decision`, `/proof`), advisory proof `ai_check`, read-only time-limited grant enforcement in shared dependency, and access-request audit logging | Owner |
