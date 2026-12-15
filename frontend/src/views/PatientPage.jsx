@@ -1,20 +1,21 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   getPatient,
-  getAlerts,
-  getSummary,
-  generateSummary,
   getTimeline,
   getLabTests,
   getLabTrend,
   getDocuments,
-  uploadDocument,
   getDocument,
+  uploadDocument,
+  getAlerts,
+  getSummary,
+  generateSummary,
 } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import TrendChart from '../components/TrendChart';
 import ItemHistory from '../components/ItemHistory';
+import { CWIcon, Chip, StatusChip, ConfidenceMeter, RangeRuler } from '../components/ChartwellUI';
 
 export default function PatientPage({ forcedPatientId = null, readOnly = false }) {
   const params = useParams();
@@ -43,7 +44,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
   const [summaryError, setSummaryError] = useState('');
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState('timeline'); // 'timeline' | 'trends' | 'documents'
+  const [activeTab, setActiveTab] = useState('timeline');
 
   // Timeline state
   const [timelineItems, setTimelineItems] = useState([]);
@@ -64,153 +65,190 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
   const [uploading, setUploading] = useState(false);
   const [uploadStatusMsg, setUploadStatusMsg] = useState('');
   const [uploadError, setUploadError] = useState('');
+  const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef(null);
 
-  // Highlighted item reference
+  // Highlighted item reference for alert/citation jump
   const [highlightedItemId, setHighlightedItemId] = useState(null);
 
-  // 1. Fetch Patient Header & Alerts
-  const loadPatientHeader = useCallback(async () => {
+  const loadPatientData = useCallback(async () => {
     if (!patientId) return;
     setLoadingPatient(true);
     setPatientError('');
     try {
-      const p = await getPatient(patientId);
-      setPatient(p);
+      const pData = await getPatient(patientId);
+      setPatient(pData);
     } catch (err) {
-      setPatientError(err.message || 'Unable to load patient details.');
+      setPatientError(err.message || 'Unable to load patient record.');
     } finally {
       setLoadingPatient(false);
     }
+  }, [patientId]);
 
+  const loadAlerts = useCallback(async () => {
+    if (!patientId) return;
     try {
-      const a = await getAlerts(patientId);
-      setAlerts(a?.items || []);
+      const data = await getAlerts(patientId);
+      setAlerts(data?.items || []);
     } catch {
-      setAlerts([]);
+      // ignore background error
     }
   }, [patientId]);
 
-  // 2. Fetch Summary
   const loadSummary = useCallback(async () => {
     if (!patientId) return;
     setSummaryLoading(true);
-    setSummaryError('');
     try {
-      const s = await getSummary(patientId);
-      setSummary(s);
-    } catch (err) {
-      if (err.status === 404) {
-        setSummary(null); // Normal if no summary generated yet
-      } else {
-        setSummaryError(err.message || 'Failed to load summary.');
-      }
+      const data = await getSummary(patientId);
+      setSummary(data);
+    } catch {
+      setSummary(null);
     } finally {
       setSummaryLoading(false);
     }
   }, [patientId]);
 
-  // 3. Fetch Timeline
   const loadTimeline = useCallback(async () => {
     if (!patientId) return;
     setTimelineLoading(true);
     try {
-      const tl = await getTimeline(patientId, {
-        item_type: typeFilter,
+      const data = await getTimeline(patientId, {
+        item_type: typeFilter !== 'all' ? typeFilter : undefined,
         from: fromDate || undefined,
         to: toDate || undefined,
         limit: 100,
       });
-      setTimelineItems(tl?.items || []);
+      setTimelineItems(data?.items || []);
     } catch {
-      setTimelineItems([]);
+      // ignore error
     } finally {
       setTimelineLoading(false);
     }
   }, [patientId, typeFilter, fromDate, toDate]);
 
-  // 4. Fetch Lab Tests & Trend
   const loadLabTests = useCallback(async () => {
     if (!patientId) return;
     try {
       const data = await getLabTests(patientId);
-      const items = data?.items || [];
-      setLabTests(items);
-      if (items.length > 0 && !selectedKey) {
-        setSelectedKey(items[0].key);
+      const tests = data?.items || [];
+      setLabTests(tests);
+      if (tests.length > 0 && !selectedKey) {
+        setSelectedKey(tests[0].key);
       }
     } catch {
-      setLabTests([]);
+      // ignore
     }
   }, [patientId, selectedKey]);
 
-  useEffect(() => {
-    if (!selectedKey || !patientId) return;
-    let isMounted = true;
-    setTrendLoading(true);
-    getLabTrend(patientId, selectedKey)
-      .then((data) => {
-        if (isMounted) setTrendData(data);
-      })
-      .catch(() => {
-        if (isMounted) setTrendData(null);
-      })
-      .finally(() => {
-        if (isMounted) setTrendLoading(false);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, [patientId, selectedKey]);
-
-  // 5. Fetch Documents
   const loadDocuments = useCallback(async () => {
     if (!patientId) return;
     setDocsLoading(true);
     try {
-      const d = await getDocuments(patientId);
-      setDocuments(d?.items || []);
+      const data = await getDocuments(patientId, { limit: 50 });
+      setDocuments(data?.items || []);
     } catch {
-      setDocuments([]);
+      // ignore
     } finally {
       setDocsLoading(false);
     }
   }, [patientId]);
 
-  // Initial load
   useEffect(() => {
-    loadPatientHeader();
+    loadPatientData();
+    loadAlerts();
     loadSummary();
-  }, [loadPatientHeader, loadSummary]);
+    loadLabTests();
+    loadDocuments();
+  }, [loadPatientData, loadAlerts, loadSummary, loadLabTests, loadDocuments]);
 
-  // Tab change load
   useEffect(() => {
-    if (activeTab === 'timeline') {
-      loadTimeline();
-    } else if (activeTab === 'trends') {
-      loadLabTests();
-    } else if (activeTab === 'documents') {
-      loadDocuments();
-    }
-  }, [activeTab, loadTimeline, loadLabTests, loadDocuments]);
+    loadTimeline();
+  }, [loadTimeline]);
 
-  // Handle Generate Summary
+  useEffect(() => {
+    if (!patientId || !selectedKey) return;
+    setTrendLoading(true);
+    getLabTrend(patientId, selectedKey)
+      .then((data) => setTrendData(data))
+      .catch(() => setTrendData(null))
+      .finally(() => setTrendLoading(false));
+  }, [patientId, selectedKey]);
+
   const handleGenerateSummary = async () => {
+    if (isReadOnly) return;
     setGeneratingSummary(true);
     setSummaryError('');
     try {
-      const s = await generateSummary(patientId);
-      setSummary(s);
+      const res = await generateSummary(patientId);
+      setSummary(res);
     } catch (err) {
-      setSummaryError(err.message || 'Failed to generate summary.');
+      setSummaryError(err.message || 'Failed to generate AI summary.');
     } finally {
       setGeneratingSummary(false);
     }
   };
 
-  // Jump to timeline item from citation or alert
+  const handleFileUpload = async (file) => {
+    if (!file || isReadOnly) return;
+    setUploading(true);
+    setUploadError('');
+    setUploadStatusMsg(`Encrypting & uploading ${file.name}...`);
+
+    try {
+      const res = await uploadDocument(patientId, file);
+      const docId = res.document_id;
+      setUploadStatusMsg('Uploaded. Extracting clinical data...');
+
+      let attempts = 0;
+      const poll = async () => {
+        attempts += 1;
+        try {
+          const doc = await getDocument(docId);
+          if (doc.status === 'done') {
+            setUploading(false);
+            setUploadStatusMsg(`Done: ${doc.filename} extracted.`);
+            loadDocuments();
+            loadTimeline();
+            loadAlerts();
+            loadLabTests();
+            return;
+          } else if (doc.status === 'failed') {
+            setUploading(false);
+            setUploadError(`Extraction failed: ${doc.error || 'Unreadable file'}`);
+            setUploadStatusMsg('');
+            loadDocuments();
+            return;
+          } else if (attempts < 45) {
+            setTimeout(poll, 1000);
+          } else {
+            setUploading(false);
+            setUploadStatusMsg('Processing taking longer than expected. Refresh shortly.');
+            loadDocuments();
+          }
+        } catch {
+          setUploading(false);
+          setUploadError('Error polling document status.');
+        }
+      };
+      setTimeout(poll, 1000);
+    } catch (err) {
+      setUploading(false);
+      setUploadStatusMsg('');
+      if (err.status === 409) {
+        setUploadError('Duplicate document: this exact file already exists for this patient.');
+      } else if (err.status === 413) {
+        setUploadError('File too large: exceeds 20 MB limit.');
+      } else if (err.status === 415) {
+        setUploadError('Unsupported media type: only PDF, PNG, and JPG are accepted.');
+      } else {
+        setUploadError(err.message || 'Upload failed.');
+      }
+    }
+  };
+
   const jumpToTimelineItem = (itemId) => {
     setActiveTab('timeline');
+    setTypeFilter('all');
     setHighlightedItemId(itemId);
     setTimeout(() => {
       const el = document.getElementById(`item-${itemId}`);
@@ -218,64 +256,18 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }, 150);
-  };
-
-  // Upload Document & Poll
-  const handleFileUpload = async (file) => {
-    if (!file) return;
-    setUploading(true);
-    setUploadError('');
-    setUploadStatusMsg('Encrypting & uploading document...');
-    try {
-      const res = await uploadDocument(patientId, file);
-      const docId = res.document_id;
-      setUploadStatusMsg('Document queued. Extracting structured records...');
-
-      // Poll until status != 'processing'
-      let attempts = 0;
-      const maxAttempts = 40;
-      const interval = setInterval(async () => {
-        attempts += 1;
-        try {
-          const docStatus = await getDocument(docId);
-          if (docStatus.status !== 'processing' || attempts >= maxAttempts) {
-            clearInterval(interval);
-            setUploading(false);
-            if (docStatus.status === 'done') {
-              setUploadStatusMsg(`Document processed successfully (${docStatus.doc_type || 'report'}).`);
-              // Reload tabs
-              loadDocuments();
-              loadTimeline();
-              loadPatientHeader();
-            } else {
-              setUploadError(docStatus.error || 'Document extraction failed.');
-              setUploadStatusMsg('');
-            }
-          }
-        } catch {
-          clearInterval(interval);
-          setUploading(false);
-          setUploadError('Failed to poll document status.');
-        }
-      }, 1500);
-    } catch (err) {
-      setUploading(false);
-      setUploadStatusMsg('');
-      if (err.status === 409 && err.details?.existing_document_id) {
-        setUploadError(`Duplicate document: Already uploaded as ID ${err.details.existing_document_id}.`);
-      } else {
-        setUploadError(err.message || 'Document upload failed.');
-      }
-    }
+    setTimeout(() => {
+      setHighlightedItemId(null);
+    }, 3500);
   };
 
   if (loadingPatient) {
     return (
-      <main className="w-full max-w-6xl px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
-        <div className="h-24 w-full rounded bg-light-surface-container animate-pulse" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
-          <div className="h-48 rounded bg-light-surface-container animate-pulse" />
-          <div className="h-48 rounded bg-light-surface-container animate-pulse" />
+      <main className="flex-1 min-w-0 px-10 max-md:px-5 pt-5 pb-20 space-y-6">
+        <div className="sk h-16 w-2/3" />
+        <div className="grid gap-6 xl:grid-cols-2">
+          <div className="sk h-64" />
+          <div className="sk h-64" />
         </div>
       </main>
     );
@@ -283,21 +275,22 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
 
   if (patientError || !patient) {
     return (
-      <main className="w-full max-w-6xl px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
-        <div className="rounded border border-light-error bg-light-error-container p-gutter-xl flex flex-col items-start gap-gutter-sm">
-          <span className="material-symbols-outlined text-[28px] text-light-on-error-container" aria-hidden="true">
-            error
-          </span>
-          <h2 className="font-headline text-headline-md font-bold text-light-on-error-container">
+      <main className="flex-1 min-w-0 px-10 max-md:px-5 pt-12 pb-20">
+        <div className="max-w-[560px] border-l-4 border-signal bg-signal-wash p-8 space-y-4">
+          <p className="font-mono text-label uppercase text-signal-ink flex items-center gap-2">
+            <CWIcon name="alert" className="w-4 h-4" />
+            Access or record error
+          </p>
+          <h2 className="font-serif text-[44px] leading-none text-ink">
             Unable to load patient record
           </h2>
-          <p className="font-body text-body-md text-light-on-error-container">
+          <p className="text-ink-2 text-[15px]">
             {patientError || 'Patient does not exist or access was denied.'}
           </p>
           {!isReadOnly && (
             <Link
               to="/patients"
-              className="mt-gutter-xs px-gutter-md py-1.5 rounded bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-md"
+              className="inline-block border-2 border-ink px-4 py-2 font-semibold hover:bg-ink hover:text-paper transition-colors"
             >
               Return to Patients
             </Link>
@@ -307,440 +300,457 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
     );
   }
 
+  const unreviewedCount = timelineItems.filter((i) => i.review_status === 'unreviewed').length;
+  const latestTrendVal = trendData?.points?.length ? trendData.points[trendData.points.length - 1] : null;
+  const prevTrendVal =
+    trendData?.points?.length > 1 ? trendData.points[trendData.points.length - 2] : null;
+  const trendDelta =
+    latestTrendVal && prevTrendVal
+      ? +(latestTrendVal.value - prevTrendVal.value).toFixed(2)
+      : null;
+  const trendOut = latestTrendVal
+    ? (latestTrendVal.ref_low != null && latestTrendVal.value < latestTrendVal.ref_low) ||
+      (latestTrendVal.ref_high != null && latestTrendVal.value > latestTrendVal.ref_high)
+    : false;
+
   return (
-    <main className="w-full max-w-6xl px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
-      {/* Top Utility Bar */}
-      {!isReadOnly && (
-        <div className="flex items-center justify-between">
-          <Link
-            to="/patients"
-            className="inline-flex items-center gap-gutter-xs font-label text-label-md text-light-primary hover:underline"
-          >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              arrow_back
+    <main className="flex-1 min-w-0 px-10 max-md:px-5 pt-5 pb-20">
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="font-mono text-[12px] text-ink-3 flex gap-2 items-center h-7">
+        {isPatient ? (
+          <span className="text-ink" aria-current="page">
+            My record
+          </span>
+        ) : (
+          <>
+            <Link to="/patients" className="hover:text-ink underline-offset-4 hover:underline">
+              All Patients
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-ink" aria-current="page">
+              {patient.full_name}
             </span>
-            <span>Back to Patients</span>
-          </Link>
+          </>
+        )}
+      </nav>
+
+      {/* Read-only lock notice */}
+      {isReadOnly && (
+        <div
+          className={`mt-2 mb-4 flex items-start gap-3 px-4 py-3 reveal ${
+            isExternalPatient
+              ? 'border-2 border-ink bg-paper-2'
+              : 'border border-rule-2 bg-paper-3'
+          }`}
+          role="note"
+        >
+          <CWIcon name="lock" className="w-5 h-5 mt-0.5 text-ink-2" />
+          <p className="text-ink-2 text-[14px]">
+            <b className="text-ink">
+              {isExternalPatient ? 'Cross-hospital read-only access' : 'Read-only patient view'}
+            </b>{' '}
+            —{' '}
+            {isExternalPatient
+              ? 'Approved temporary read access. Uploads, edits, and review actions are disabled and every view is logged.'
+              : 'You can inspect your own record. Uploads and clinical review are managed by your care team.'}
+          </p>
         </div>
       )}
 
-      {/* Patient Demographic Header */}
-      <section className="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-lg shadow-sm">
-        <div className="flex flex-col gap-gutter-xs">
-          <div className="flex items-center gap-gutter-sm">
-            <h1 className="font-headline text-headline-lg font-bold text-light-on-surface">
-              {patient.full_name}
-            </h1>
-            {isReadOnly && (
-              <span className="px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md border border-light-outline-variant">
-                {isExternalPatient ? 'Cross-hospital read-only access' : 'Read-only patient view'}
-              </span>
-            )}
-          </div>
-          <dl className="flex flex-wrap items-center gap-x-gutter-lg gap-y-gutter-xs font-body text-body-md text-light-on-surface-variant">
-            <div className="flex items-center gap-gutter-xs">
-              <dt className="font-label text-label-md text-light-on-surface-variant font-medium">DOB:</dt>
-              <dd className="font-mono text-mono-md text-light-on-surface tabular-nums">{patient.date_of_birth}</dd>
-            </div>
-            <div className="flex items-center gap-gutter-xs">
-              <dt className="font-label text-label-md text-light-on-surface-variant font-medium">Sex:</dt>
-              <dd className="text-light-on-surface capitalize">{patient.sex}</dd>
-            </div>
-            {patient.external_id && (
-              <div className="flex items-center gap-gutter-xs">
-                <dt className="font-label text-label-md text-light-on-surface-variant font-medium">External ID:</dt>
-                <dd className="font-mono text-mono-md text-light-on-surface tabular-nums">{patient.external_id}</dd>
-              </div>
-            )}
-          </dl>
+      {/* Editorial Patient Header + Big Serif KPIs */}
+      <div className="flex flex-wrap items-end justify-between gap-8 pt-2 pb-6 reveal" style={{ '--i': 0 }}>
+        <div>
+          <h1 className="font-serif text-[clamp(44px,5.2vw,74px)] leading-[.95]">
+            {patient.full_name}
+          </h1>
+          <p className="font-mono text-[13px] text-ink-3 mt-2 capitalize">
+            {patient.sex} · DOB {patient.date_of_birth}
+            {patient.external_id ? ` · ${patient.external_id}` : ''}
+          </p>
         </div>
-      </section>
 
-      {/* Alerts + AI Summary Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
-        {/* Out-of-Range Lab Alerts */}
-        <section className="lg:col-span-6 bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md h-full shadow-sm">
-          <header className="flex items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-xs">
-            <div className="flex items-center gap-gutter-xs">
-              <span className="material-symbols-outlined text-[20px] text-high" aria-hidden="true">
-                notification_important
-              </span>
-              <h2 className="font-headline text-headline-md font-semibold text-light-on-surface">
-                Lab Alerts
-              </h2>
+        <dl className="flex gap-10 max-sm:gap-6">
+          <div>
+            <dd className="font-serif text-[60px] leading-[.85] tnum">{documents.length}</dd>
+            <dt className="font-mono text-label uppercase text-ink-3 mt-2">Documents</dt>
+          </div>
+          <div>
+            <dd
+              className={`font-serif text-[60px] leading-[.85] tnum ${
+                alerts.length ? 'text-signal-ink' : ''
+              }`}
+            >
+              {alerts.length}
+            </dd>
+            <dt className="font-mono text-label uppercase text-ink-3 mt-2">
+              {isPatient ? 'Out of range' : 'Alerts'}
+            </dt>
+          </div>
+          {!isReadOnly && (
+            <div>
+              <dd
+                className={`font-serif text-[60px] leading-[.85] tnum ${
+                  unreviewedCount ? 'text-warn' : ''
+                }`}
+              >
+                {unreviewedCount}
+              </dd>
+              <dt className="font-mono text-label uppercase text-ink-3 mt-2">Unreviewed</dt>
             </div>
-            <span className="font-label text-label-md text-light-on-surface-variant tabular-nums">
+          )}
+        </dl>
+      </div>
+
+      {/* Alerts + AI Summary Split Cards */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] mb-10 reveal" style={{ '--i': 1 }}>
+        {/* Lab Alerts */}
+        <section className="border-2 border-ink bg-paper-2 self-start">
+          <div className="px-5 py-4 flex items-end justify-between gap-3">
+            <div>
+              <h2 className="font-serif text-[34px] leading-none">Lab Alerts</h2>
+              <p className="text-ink-2 text-[13px] mt-1.5">
+                Values flagged against the lab’s own reference range.
+              </p>
+            </div>
+            <span className="font-mono text-[12px] text-signal-ink tnum">
               {alerts.length} flagged
             </span>
-          </header>
+          </div>
 
           {alerts.length === 0 ? (
-            <div className="py-gutter-lg text-center font-body text-body-md text-light-on-surface-variant">
+            <div className="border-t border-rule px-5 py-8 text-center font-mono text-[13px] text-ink-3">
               No out-of-range lab values detected.
             </div>
           ) : (
-            <div className="flex flex-col divide-y divide-light-outline-variant overflow-y-auto max-h-64">
+            <div className="max-h-72 overflow-y-auto">
               {alerts.map((alert) => (
                 <button
                   key={alert.item_id}
                   type="button"
                   onClick={() => jumpToTimelineItem(alert.item_id)}
-                  className="py-gutter-sm px-gutter-xs rounded flex items-center justify-between gap-gutter-md text-left hover:bg-light-surface-container-low transition-colors group"
+                  className="rowx group w-full text-left grid items-center gap-4 border-t border-rule px-5 py-3.5 grid-cols-[minmax(0,1fr)_auto_auto_16px] 2xl:grid-cols-[minmax(0,1fr)_120px_auto_auto_16px]"
                 >
-                  <div className="flex flex-col gap-0.5">
-                    <span className="font-headline text-title-md font-medium text-light-on-surface group-hover:text-light-primary">
-                      {alert.test_name}
+                  <span className="min-w-0">
+                    <span className="block font-semibold truncate">{alert.test_name}</span>
+                    <span className="block font-mono text-[12px] text-ink-3">
+                      {alert.collected_on || 'Undated'} · ref {alert.ref_low ?? '—'}–{alert.ref_high ?? '—'}
                     </span>
-                    <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-                      Ref: {alert.ref_low ?? '—'} – {alert.ref_high ?? '—'} {alert.unit} · {alert.collected_on || 'Undated'}
+                  </span>
+                  <span className="max-2xl:hidden">
+                    <RangeRuler
+                      value={alert.value}
+                      low={alert.ref_low}
+                      high={alert.ref_high}
+                      width={120}
+                    />
+                  </span>
+                  <span className="flex items-baseline gap-1.5">
+                    <span className="font-serif text-[34px] leading-none tnum text-signal-ink">
+                      {alert.value}
                     </span>
-                  </div>
-                  <div className="flex items-center gap-gutter-sm shrink-0">
-                    <span className="font-mono text-mono-md font-bold text-light-on-surface tabular-nums">
-                      {alert.value} {alert.unit}
+                    <span className="font-mono text-[11px] text-ink-3 max-sm:hidden">
+                      {alert.unit}
                     </span>
-                    <span
-                      className={`px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
-                        alert.direction === 'high'
-                          ? 'bg-high-container text-on-high-container'
-                          : 'bg-low-container text-on-low-container'
-                      }`}
-                    >
+                  </span>
+                  <span>
+                    <Chip kind="hi">
+                      {alert.direction === 'high' ? '↑ ' : '↓ '}
                       {alert.direction}
-                    </span>
-                  </div>
+                    </Chip>
+                  </span>
+                  <span className="text-ink-3 group-hover:text-signal group-hover:translate-x-1 transition-transform duration-150">
+                    <CWIcon name="arrow" className="w-4 h-4" />
+                  </span>
                 </button>
               ))}
             </div>
           )}
+          <p className="px-5 py-2.5 border-t border-rule font-mono text-[11px] text-ink-3">
+            Select a result to open it in the timeline.
+          </p>
         </section>
 
-        {/* AI Summary Card */}
-        <section className="lg:col-span-6 bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full shadow-sm">
-          <div className="flex flex-col gap-gutter-md">
-            <header className="flex items-center justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-xs">
-              <div className="flex items-center gap-gutter-xs">
-                <span className="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">
-                  auto_awesome
-                </span>
-                <h2 className="font-headline text-headline-md font-semibold text-light-on-surface">
-                  AI Summary
-                </h2>
-              </div>
+        {/* AI Summary */}
+        <section className="border-2 border-ink bg-paper-2 flex flex-col justify-between">
+          <div>
+            <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif text-[34px] leading-none">AI Summary</h2>
               {!isReadOnly && (
                 <button
                   type="button"
                   onClick={handleGenerateSummary}
                   disabled={generatingSummary}
-                  className="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-on-primary-container disabled:opacity-50 transition-colors"
+                  className={`inline-flex items-center gap-2 border-2 px-4 py-2 font-semibold text-[14px] transition-colors ${
+                    summary
+                      ? 'border-ink bg-transparent text-ink hover:bg-paper-3'
+                      : 'border-signal bg-signal text-paper-2 hover:bg-signal-ink'
+                  } disabled:opacity-50`}
                 >
-                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                    refresh
-                  </span>
+                  <CWIcon name="doc" className="w-4 h-4" />
                   <span>{generatingSummary ? 'Synthesizing...' : 'Generate summary'}</span>
                 </button>
               )}
-            </header>
+            </div>
 
-            {/* Mandatory Regulatory Disclaimer */}
-            <div className="rounded bg-low-container text-on-low-container px-gutter-md py-gutter-xs flex items-center gap-gutter-sm text-body-sm">
-              <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
-                info
-              </span>
-              <p className="font-label text-label-md">
-                AI-generated from stored records. Verify before clinical use.
-              </p>
+            <div className="flex border-y-2 border-ink bg-paper">
+              <span className="w-3 bg-signal shrink-0" />
+              <div className="px-5 py-3">
+                <p className="font-semibold text-[14px] leading-5">
+                  AI-generated from stored records. Verify before clinical use.
+                </p>
+                <p className="text-ink-2 text-[13px] leading-[18px] mt-0.5">
+                  Not a diagnosis. Statements without valid record citations are dropped.
+                </p>
+              </div>
             </div>
 
             {summaryError && (
-              <div className="rounded border border-light-error bg-light-error-container p-gutter-sm text-light-on-error-container font-label text-label-md">
-                {summaryError}
+              <div className="p-5">
+                <div className="border-l-4 border-signal bg-signal-wash px-4 py-3 text-signal-ink text-[13px]">
+                  {summaryError}
+                </div>
               </div>
             )}
 
             {summaryLoading || generatingSummary ? (
-              <div className="py-gutter-md flex flex-col gap-gutter-sm">
-                <div className="h-4 w-full bg-light-surface-container animate-pulse rounded" />
-                <div className="h-4 w-5/6 bg-light-surface-container animate-pulse rounded" />
+              <div className="px-6 py-6 space-y-3">
+                <div className="sk h-5 w-11/12" />
+                <div className="sk h-5 w-full" />
+                <div className="sk h-5 w-4/5" />
               </div>
             ) : !summary || !summary.sentences || summary.sentences.length === 0 ? (
-              <div className="py-gutter-lg text-center font-body text-body-md text-light-on-surface-variant">
-                No summary generated yet.
+              <div className="py-12 px-6 text-center text-ink-2">
+                <h3 className="font-serif text-[32px] leading-none text-ink">No summary generated yet</h3>
+                <p className="text-[14px] mt-2">
+                  Synthesizes stored non-rejected clinical items into cited sentences.
+                </p>
               </div>
             ) : (
-              <ul className="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface overflow-y-auto max-h-56">
+              <div className="px-6 py-5 space-y-4 max-h-64 overflow-y-auto">
                 {summary.sentences.map((sent, idx) => (
-                  <li key={idx} className="leading-relaxed">
-                    <span>{sent.text}</span>
-                    {sent.cites && sent.cites.length > 0 && (
-                      <span className="ml-1 inline-flex flex-wrap gap-1">
-                        {sent.cites.map((cid) => (
-                          <button
-                            key={cid}
-                            type="button"
-                            onClick={() => jumpToTimelineItem(cid)}
-                            className="inline-flex items-center px-1.5 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm hover:underline"
-                            title={`Jump to item ${cid}`}
-                          >
-                            [cite]
-                          </button>
-                        ))}
-                      </span>
-                    )}
-                  </li>
+                  <p key={idx} className="font-serif text-[clamp(20px,1.6vw,24px)] leading-[1.25]">
+                    {sent.text}{' '}
+                    {sent.cites &&
+                      sent.cites.map((cid, cIdx) => (
+                        <button
+                          key={cid}
+                          type="button"
+                          onClick={() => jumpToTimelineItem(cid)}
+                          className="inline-flex align-[2px] ml-1 px-1.5 h-[22px] items-center justify-center bg-ink text-paper font-mono text-[11px] hover:bg-signal transition-colors"
+                          title={`Jump to item ${cid}`}
+                        >
+                          [{cIdx + 1}]
+                        </button>
+                      ))}
+                  </p>
                 ))}
-              </ul>
+              </div>
             )}
           </div>
 
           {summary && (
-            <div className="pt-gutter-xs border-t border-light-outline-variant flex items-center justify-between text-body-sm text-light-on-surface-variant font-mono">
+            <div className="px-6 py-3 border-t border-rule flex items-center justify-between font-mono text-[12px] text-ink-3">
               <span>Model: {summary.model}</span>
-              <span>{summary.generated_at ? new Date(summary.generated_at).toLocaleDateString() : ''}</span>
+              <span>
+                {summary.generated_at ? new Date(summary.generated_at).toLocaleDateString() : ''}
+              </span>
             </div>
           )}
         </section>
       </div>
 
-      {/* Tabs Navigation: Timeline | Lab trends | Documents */}
-      <section className="flex flex-col gap-gutter-lg">
-        <div role="tablist" aria-label="Patient record sections" className="flex items-center gap-gutter-xl border-b border-light-outline-variant">
-          <button
-            role="tab"
-            aria-selected={activeTab === 'timeline'}
-            onClick={() => setActiveTab('timeline')}
-            className={`pb-gutter-sm border-b-2 font-label text-label-lg transition-colors flex items-center gap-2 ${
-              activeTab === 'timeline'
-                ? 'border-light-primary text-light-primary font-bold'
-                : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[18px]">timeline</span>
-            <span>Timeline</span>
-          </button>
+      {/* Editorial Underline Tabs */}
+      <div
+        role="tablist"
+        aria-label="Patient record sections"
+        className="flex gap-9 max-sm:gap-5 border-b-2 border-ink overflow-x-auto reveal"
+        style={{ '--i': 2 }}
+      >
+        {[
+          { key: 'timeline', label: 'Timeline', icon: 'list' },
+          { key: 'trends', label: 'Lab trends', icon: 'trend' },
+          { key: 'documents', label: 'Documents', icon: 'upload' },
+        ].map((tab) => {
+          const active = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              role="tab"
+              type="button"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.key)}
+              className={`relative flex items-center gap-2.5 pt-3 pb-2.5 -mb-[2px] border-b-4 text-[16px] whitespace-nowrap transition-colors duration-150 ${
+                active
+                  ? 'border-signal text-ink font-semibold'
+                  : 'border-transparent text-ink-2 hover:text-ink'
+              }`}
+            >
+              <CWIcon name={tab.icon} className="w-[18px] h-[18px] max-sm:hidden" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
 
-          <button
-            role="tab"
-            aria-selected={activeTab === 'trends'}
-            onClick={() => setActiveTab('trends')}
-            className={`pb-gutter-sm border-b-2 font-label text-label-lg transition-colors flex items-center gap-2 ${
-              activeTab === 'trends'
-                ? 'border-light-primary text-light-primary font-bold'
-                : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[18px]">show_chart</span>
-            <span>Lab trends</span>
-          </button>
-
-          <button
-            role="tab"
-            aria-selected={activeTab === 'documents'}
-            onClick={() => setActiveTab('documents')}
-            className={`pb-gutter-sm border-b-2 font-label text-label-lg transition-colors flex items-center gap-2 ${
-              activeTab === 'documents'
-                ? 'border-light-primary text-light-primary font-bold'
-                : 'border-transparent text-light-on-surface-variant hover:text-light-on-surface'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[18px]">description</span>
-            <span>Documents</span>
-          </button>
-        </div>
-
+      {/* Tab Content */}
+      <div className="pt-7 min-h-[420px]">
         {/* TAB 1: TIMELINE */}
         {activeTab === 'timeline' && (
-          <div className="flex flex-col gap-gutter-lg">
-            {/* Filters Bar */}
-            <div className="bg-light-surface border border-light-outline-variant rounded-md p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md shadow-sm">
-              <div className="flex flex-wrap items-center gap-gutter-xs" role="group">
-                {['all', 'lab', 'medication', 'diagnosis'].map((type) => (
+          <div className="fadein">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div className="inline-flex border border-ink" role="group" aria-label="Filter items">
+                {['all', 'lab', 'medication', 'diagnosis'].map((t, idx) => (
                   <button
-                    key={type}
+                    key={t}
                     type="button"
-                    onClick={() => setTypeFilter(type)}
-                    className={`px-gutter-md py-1 rounded-full font-label text-label-md capitalize transition-colors ${
-                      typeFilter === type
-                        ? 'bg-light-primary text-light-on-primary font-semibold'
-                        : 'bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container'
-                    }`}
+                    onClick={() => setTypeFilter(t)}
+                    className={`px-3.5 py-2 text-[14px] capitalize transition-colors ${
+                      idx ? 'border-l border-ink' : ''
+                    } ${typeFilter === t ? 'bg-ink text-paper' : 'hover:bg-paper-3'}`}
                   >
-                    {type}
+                    {t}
                   </button>
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-gutter-md">
-                <label className="flex items-center gap-gutter-xs">
-                  <span className="font-label text-label-md text-light-on-surface-variant font-medium">From:</span>
+              <div className="flex flex-wrap items-center gap-3 font-mono text-[12px] text-ink-3">
+                <label className="flex items-center gap-2 uppercase">
+                  <span>From</span>
                   <input
                     type="date"
                     value={fromDate}
                     onChange={(e) => setFromDate(e.target.value)}
-                    className="rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-1 font-mono text-mono-sm text-light-on-surface"
+                    className="border border-rule-2 bg-paper-2 px-2.5 py-1.5 text-ink focus:border-signal focus:outline-none"
                   />
                 </label>
-                <label className="flex items-center gap-gutter-xs">
-                  <span className="font-label text-label-md text-light-on-surface-variant font-medium">To:</span>
+                <label className="flex items-center gap-2 uppercase">
+                  <span>To</span>
                   <input
                     type="date"
                     value={toDate}
                     onChange={(e) => setToDate(e.target.value)}
-                    className="rounded border border-light-outline-variant bg-light-surface px-gutter-sm py-1 font-mono text-mono-sm text-light-on-surface"
+                    className="border border-rule-2 bg-paper-2 px-2.5 py-1.5 text-ink focus:border-signal focus:outline-none"
                   />
                 </label>
-                {(fromDate || toDate) && (
+                {(fromDate || toDate || typeFilter !== 'all') && (
                   <button
                     type="button"
                     onClick={() => {
+                      setTypeFilter('all');
                       setFromDate('');
                       setToDate('');
                     }}
-                    className="text-body-sm text-light-primary hover:underline"
+                    className="underline underline-offset-4 decoration-signal text-ink"
                   >
-                    Clear dates
+                    Reset
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Timeline Item Cards */}
             {timelineLoading ? (
-              <div className="flex flex-col gap-gutter-md">
+              <div className="border-t-2 border-ink pt-4 space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="h-28 rounded bg-light-surface-container animate-pulse" />
+                  <div key={i} className="sk h-20 w-full" />
                 ))}
               </div>
             ) : timelineItems.length === 0 ? (
-              <div className="bg-light-surface border border-light-outline-variant rounded-md p-gutter-xl text-center text-light-on-surface-variant font-body text-body-md shadow-sm">
-                No timeline records match the current filters.
+              <div className="border-t-2 border-ink py-16 text-center">
+                <h3 className="font-serif text-[36px] leading-none">No extracted records</h3>
+                <p className="text-ink-2 mt-2">
+                  Upload medical documents under Documents or widen your filters.
+                </p>
               </div>
             ) : (
-              <div className="flex flex-col gap-gutter-md">
+              <div className="border-t-2 border-ink">
                 {timelineItems.map((item) => {
-                  const d = item.data;
                   const isHighlighted = highlightedItemId === item.item_id;
-                  const isLab = item.item_type === 'lab';
-                  const isMed = item.item_type === 'medication';
-                  const isDx = item.item_type === 'diagnosis';
-
-                  const isOutOfRange =
-                    isLab &&
-                    ((d.ref_low !== null && d.ref_low !== undefined && d.value < d.ref_low) ||
-                      (d.ref_high !== null && d.ref_high !== undefined && d.value > d.ref_high));
+                  const lowConf = item.confidence < 0.8 && !isPatient;
+                  const d = item.data || {};
+                  const isOut =
+                    item.item_type === 'lab' &&
+                    ((d.ref_low != null && d.value < d.ref_low) ||
+                      (d.ref_high != null && d.value > d.ref_high));
 
                   return (
                     <article
                       key={item.item_id}
                       id={`item-${item.item_id}`}
-                      className={`bg-light-surface border rounded-md p-gutter-lg flex flex-col gap-gutter-sm transition-all shadow-sm ${
+                      className={`rowx scroll-mt-32 border-t border-rule py-4 px-4 transition-all ${
                         isHighlighted
-                          ? 'border-light-primary ring-2 ring-light-primary ring-offset-2'
-                          : 'border-light-outline-variant'
+                          ? 'ring-2 ring-signal flash'
+                          : lowConf
+                          ? 'bg-warn-tint/45 border-l-4 border-l-warn-mark border-dashed'
+                          : ''
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-                        <div className="flex items-center gap-gutter-sm">
-                          <span
-                            className={`px-gutter-sm py-0.5 rounded text-xs font-bold uppercase tracking-wider ${
-                              isLab
-                                ? 'bg-light-secondary-container text-light-on-secondary-container'
-                                : isMed
-                                ? 'bg-light-primary-container text-light-on-primary-container'
-                                : 'bg-light-surface-container-high text-light-on-surface'
-                            }`}
-                          >
-                            {item.item_type}
-                          </span>
-                          <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                            {item.date || 'Undated'}
-                          </span>
+                      <div className="grid items-center gap-4 grid-cols-[110px_110px_minmax(0,1.6fr)_130px_120px] max-xl:grid-cols-[1fr_auto]">
+                        <p className="font-mono text-[13px] text-ink-2 tnum">
+                          {item.date || 'Undated'}
+                        </p>
+                        <div className="max-xl:hidden">
+                          <Chip kind="mute">{item.item_type}</Chip>
                         </div>
-                        <div className="flex items-center gap-gutter-sm">
-                          <span className="px-gutter-sm py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
-                            Confidence {(item.confidence * 100).toFixed(0)}%
-                          </span>
-                          <span
-                            className={`px-gutter-sm py-0.5 rounded-full font-label text-label-md capitalize ${
-                              item.review_status === 'confirmed'
-                                ? 'bg-success-container text-on-success-container'
-                                : item.review_status === 'edited'
-                                ? 'bg-light-surface-container text-light-on-surface'
-                                : item.review_status === 'rejected'
-                                ? 'bg-high-container text-on-high-container'
-                                : 'bg-low-container text-on-low-container'
-                            }`}
-                          >
-                            {item.review_status}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Item-specific fields */}
-                      {isLab && (
-                        <div className="flex flex-wrap items-baseline justify-between gap-gutter-md pt-gutter-xs">
-                          <div className="flex items-center gap-gutter-sm">
-                            <h3 className="font-headline text-title-md font-semibold text-light-on-surface">
-                              {d.test_name}
-                            </h3>
-                            {d.loinc_code && (
-                              <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                                ({d.loinc_code})
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-gutter-md">
-                            <span
-                              className={`font-mono text-mono-md font-bold tabular-nums ${
-                                isOutOfRange ? 'text-high' : 'text-light-on-surface'
-                              }`}
-                            >
-                              {d.value} {d.unit}
-                            </span>
-                            {(d.ref_low !== null || d.ref_high !== null) && (
-                              <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-                                Ref: {d.ref_low ?? '—'} – {d.ref_high ?? '—'}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {isMed && (
-                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-gutter-md pt-gutter-xs">
-                          <div>
-                            <span className="font-label text-label-md text-light-on-surface-variant block">Name</span>
-                            <span className="font-headline text-title-md font-semibold text-light-on-surface">
-                              {d.name}
-                            </span>
-                          </div>
-                          <div>
-                            <span className="font-label text-label-md text-light-on-surface-variant block">Dose</span>
-                            <span className="font-mono text-mono-md text-light-on-surface">{d.dose || '—'}</span>
-                          </div>
-                          <div>
-                            <span className="font-label text-label-md text-light-on-surface-variant block">Frequency</span>
-                            <span className="font-body text-body-md text-light-on-surface">{d.frequency || '—'}</span>
-                          </div>
-                          <div>
-                            <span className="font-label text-label-md text-light-on-surface-variant block">Duration</span>
-                            <span className="font-body text-body-md text-light-on-surface">{d.duration || '—'}</span>
-                          </div>
-                        </div>
-                      )}
-
-                      {isDx && (
-                        <div className="flex flex-wrap items-baseline justify-between gap-gutter-md pt-gutter-xs">
-                          <h3 className="font-headline text-title-md font-semibold text-light-on-surface">
-                            {d.text}
-                          </h3>
-                          {d.icd10_code && (
-                            <span className="px-gutter-sm py-0.5 rounded bg-light-surface-container-low font-mono text-mono-md text-light-on-surface">
-                              ICD-10: {d.icd10_code}
-                            </span>
+                        <div className="min-w-0">
+                          {item.item_type === 'lab' && (
+                            <>
+                              <p className="font-mono text-label uppercase text-ink-3">
+                                {d.test_name}
+                                {d.loinc_code ? ` · LOINC ${d.loinc_code}` : ''}
+                              </p>
+                              <div className="flex items-baseline gap-2 flex-wrap">
+                                <span
+                                  className={`font-serif text-[36px] leading-[1.1] tnum ${
+                                    isOut ? 'text-signal-ink' : ''
+                                  }`}
+                                >
+                                  {d.value}
+                                </span>
+                                <span className="font-mono text-[12px] text-ink-3">{d.unit}</span>
+                                {(d.ref_low != null || d.ref_high != null) && (
+                                  <span className="font-mono text-[11px] text-ink-3">
+                                    (ref {d.ref_low ?? '—'}–{d.ref_high ?? '—'})
+                                  </span>
+                                )}
+                              </div>
+                            </>
+                          )}
+                          {item.item_type === 'medication' && (
+                            <>
+                              <p className="font-mono text-label uppercase text-ink-3">Medication</p>
+                              <p className="font-serif text-[32px] leading-[1.1]">{d.name}</p>
+                              <p className="font-mono text-[12px] text-ink-2">
+                                {[d.dose, d.frequency, d.duration].filter(Boolean).join(' · ') || '—'}
+                              </p>
+                            </>
+                          )}
+                          {item.item_type === 'diagnosis' && (
+                            <>
+                              <p className="font-mono text-label uppercase text-ink-3">
+                                Diagnosis {d.icd10_code ? `· ${d.icd10_code}` : ''}
+                              </p>
+                              <p className="font-serif text-[28px] leading-[1.15]">{d.text}</p>
+                            </>
                           )}
                         </div>
-                      )}
+
+                        <div className="max-xl:hidden">
+                          {!isPatient && <ConfidenceMeter confidence={item.confidence} />}
+                        </div>
+
+                        <div className="justify-self-end flex flex-col items-end gap-1.5">
+                          <StatusChip status={item.review_status} />
+                          {!isReadOnly && (
+                            <button
+                              type="button"
+                              onClick={() => navigate('/review-queue')}
+                              className="font-mono text-[11px] uppercase tracking-[.08em] text-ink-3 hover:text-signal-ink"
+                            >
+                              Open in review
+                            </button>
+                          )}
+                        </div>
+                      </div>
 
                       {!isReadOnly && <ItemHistory itemId={item.item_id} />}
                     </article>
@@ -753,180 +763,236 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
 
         {/* TAB 2: LAB TRENDS */}
         {activeTab === 'trends' && (
-          <div className="flex flex-col gap-gutter-lg">
-            <div className="bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-gutter-md">
-                <label className="flex items-center gap-gutter-sm">
-                  <span className="font-label text-label-lg font-medium text-light-on-surface">Select Lab Test:</span>
-                  <select
-                    value={selectedKey}
-                    onChange={(e) => setSelectedKey(e.target.value)}
-                    className="rounded border border-light-outline-variant bg-light-surface px-gutter-md py-1.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-                  >
-                    {labTests.map((t) => (
-                      <option key={t.key} value={t.key}>
-                        {t.test_name} ({t.key}) [{t.count} point{t.count === 1 ? '' : 's'}]
-                      </option>
-                    ))}
-                  </select>
-                </label>
+          <div className="fadein">
+            {labTests.length === 0 ? (
+              <div className="border-t-2 border-ink py-16 text-center">
+                <h3 className="font-serif text-[36px] leading-none">No lab trends yet</h3>
+                <p className="text-ink-2 mt-2">
+                  Upload lab reports containing dated numeric test results to plot trends.
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)]">
+                <div>
+                  <label className="block mb-4">
+                    <span className="font-mono text-label uppercase text-ink-3 block mb-1.5">
+                      Select Lab Test
+                    </span>
+                    <select
+                      aria-label="Select Lab Test"
+                      value={selectedKey}
+                      onChange={(e) => setSelectedKey(e.target.value)}
+                      className="w-full border border-rule-2 bg-paper-2 px-3 py-2 font-sans text-[14px] text-ink focus:border-signal focus:outline-none"
+                    >
+                      {labTests.map((t) => (
+                        <option key={t.key} value={t.key}>
+                          {t.test_name} {t.loinc_code ? `(${t.loinc_code})` : ''} — {t.count} reports
+                        </option>
+                      ))}
+                    </select>
+                  </label>
 
-                <div className="flex items-center gap-gutter-md font-body text-body-sm text-light-on-surface-variant">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-sm bg-success-container inline-block border border-success/40" />
-                    <span>Reference range</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-high inline-block" />
-                    <span>Out of range</span>
-                  </span>
+                  <div className="border-t border-ink max-lg:hidden" role="group" aria-label="Lab tests">
+                    {labTests.map((t) => (
+                      <button
+                        key={t.key}
+                        type="button"
+                        onClick={() => setSelectedKey(t.key)}
+                        className={`w-full text-left flex items-center justify-between gap-2 px-3.5 py-3 border-l-4 border-b border-b-rule transition-colors ${
+                          t.key === selectedKey
+                            ? 'border-l-signal bg-paper-2'
+                            : 'border-l-transparent hover:bg-paper-2'
+                        }`}
+                      >
+                        <span className="min-w-0">
+                          <span className="block font-semibold truncate">{t.test_name}</span>
+                          <span className="block font-mono text-[11px] text-ink-3">
+                            {t.loinc_code ? `LOINC ${t.loinc_code}` : 'unmapped'} · {t.count} pts
+                          </span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  {trendLoading ? (
+                    <div className="sk h-80 w-full" />
+                  ) : (
+                    <>
+                      {trendData && (
+                        <div className="flex flex-wrap items-end justify-between gap-6 mb-4">
+                          <div>
+                            <h2 className="font-serif text-[46px] leading-none">
+                              {trendData.test_name}
+                            </h2>
+                            <p className="font-mono text-[13px] text-ink-3 mt-2">
+                              {trendData.key} · {trendData.points?.length || 0} dated reports
+                            </p>
+                          </div>
+
+                          {latestTrendVal && (
+                            <div className="text-right">
+                              <div className="flex items-baseline justify-end gap-2">
+                                <span
+                                  className={`font-serif text-[82px] leading-[.85] tnum ${
+                                    trendOut ? 'text-signal-ink' : ''
+                                  }`}
+                                >
+                                  {latestTrendVal.value}
+                                </span>
+                                <span className="font-mono text-[15px] text-ink-3">
+                                  {trendData.unit}
+                                </span>
+                              </div>
+                              <div className="mt-2 flex items-center justify-end gap-2">
+                                <Chip kind={trendOut ? 'hi' : 'ok'}>
+                                  {trendOut
+                                    ? latestTrendVal.value > latestTrendVal.ref_high
+                                      ? '↑ high'
+                                      : '↓ low'
+                                    : 'In range'}
+                                </Chip>
+                                {trendDelta !== null && (
+                                  <span className="font-mono text-[12px] text-ink-3 tnum">
+                                    {trendDelta >= 0 ? '+' : ''}
+                                    {trendDelta} vs prior
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      <TrendChart trendData={trendData} />
+                    </>
+                  )}
                 </div>
               </div>
-
-              {trendLoading ? (
-                <div className="h-64 w-full rounded bg-light-surface-container animate-pulse" />
-              ) : (
-                <TrendChart trendData={trendData} />
-              )}
-            </div>
+            )}
           </div>
         )}
 
         {/* TAB 3: DOCUMENTS */}
         {activeTab === 'documents' && (
-          <div className="flex flex-col gap-gutter-lg">
-            {/* Upload Area (Doctor / Admin only) */}
+          <div className={`grid gap-10 fadein ${isReadOnly ? '' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'}`}>
             {!isReadOnly && (
-              <div className="bg-light-surface border border-dashed border-light-outline rounded-md p-gutter-xl flex flex-col items-center text-center gap-gutter-sm shadow-sm">
-                <span className="material-symbols-outlined text-[36px] text-light-primary" aria-hidden="true">
-                  upload_file
-                </span>
-                <h3 className="font-headline text-title-md font-semibold text-light-on-surface">
+              <div>
+                <h2 className="font-mono text-label uppercase text-ink-3 mb-3">
                   Upload medical document
-                </h3>
-                <p className="font-body text-body-sm text-light-on-surface-variant max-w-md">
-                  PDF, PNG, JPG, or JPEG up to 20 MB. Stored encrypted, then extracted into structured timeline records.
-                </p>
-
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept=".pdf,.png,.jpg,.jpeg"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleFileUpload(file);
+                </h2>
+                <div
+                  onClick={() => !uploading && fileInputRef.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOver(true);
                   }}
-                />
-
-                <div className="flex flex-wrap items-center justify-center gap-gutter-sm mt-gutter-xs">
-                  <button
-                    type="button"
-                    disabled={uploading}
-                    onClick={() => fileInputRef.current?.click()}
-                    className="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container disabled:opacity-50 transition-colors shadow-sm"
-                  >
-                    {uploading ? 'Processing file...' : 'Choose file to upload'}
-                  </button>
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOver(false);
+                    if (e.dataTransfer.files?.[0]) handleFileUpload(e.dataTransfer.files[0]);
+                  }}
+                  className={`drop ${
+                    dragOver ? 'over' : ''
+                  } block border-2 border-dashed border-ink px-8 py-12 text-center cursor-pointer transition-colors hover:bg-paper-2`}
+                >
+                  <span className="mx-auto w-12 h-12 flex items-center justify-center border-2 border-ink">
+                    <CWIcon name="upload" className="w-6 h-6" />
+                  </span>
+                  <span className="block font-serif text-[32px] leading-[1.05] mt-4">
+                    {uploading ? 'Processing document...' : 'Drop a document here'}
+                  </span>
+                  <span className="block text-ink-2 mt-1">
+                    PDF, PNG or JPG · up to 20 MB each (encrypted at rest)
+                  </span>
+                  <span className="inline-block mt-5 font-semibold underline underline-offset-4 decoration-signal decoration-2">
+                    or browse files
+                  </span>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".pdf,.png,.jpg,.jpeg"
+                    className="sr-only"
+                    onChange={(e) => {
+                      if (e.target.files?.[0]) handleFileUpload(e.target.files[0]);
+                      e.target.value = '';
+                    }}
+                  />
                 </div>
 
                 {uploadStatusMsg && (
-                  <div className="mt-gutter-xs flex items-center gap-2 text-body-sm text-light-primary font-medium">
-                    <span className="animate-spin inline-block">⏳</span>
-                    <span>{uploadStatusMsg}</span>
+                  <div className="mt-4 border-l-4 border-ok bg-ok-tint px-4 py-3 text-ok font-mono text-[13px]">
+                    {uploadStatusMsg}
                   </div>
                 )}
 
                 {uploadError && (
-                  <div className="mt-gutter-xs rounded border border-light-error bg-light-error-container px-gutter-md py-gutter-xs text-light-on-error-container font-label text-label-md">
+                  <div
+                    className="mt-4 border-l-4 border-signal bg-signal-wash px-4 py-3 text-signal-ink font-mono text-[13px]"
+                    role="alert"
+                  >
                     {uploadError}
                   </div>
                 )}
               </div>
             )}
 
-            {/* Document List Table */}
-            <div className="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden shadow-sm">
-              <header className="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
-                <h3 className="font-headline text-title-md font-semibold text-light-on-surface">
-                  Stored Documents
-                </h3>
-                <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                  {documents.length} document{documents.length === 1 ? '' : 's'}
-                </span>
-              </header>
+            <div>
+              <div className="flex items-end justify-between mb-3">
+                <p className="font-mono text-label uppercase text-ink-3">Stored documents</p>
+                <p className="font-mono text-[12px] text-ink-3 tnum">
+                  {documents.filter((d) => d.status === 'done').length} of {documents.length} processed
+                </p>
+              </div>
 
               {docsLoading ? (
-                <div className="p-gutter-xl flex flex-col gap-gutter-sm">
-                  {[1, 2].map((i) => (
-                    <div key={i} className="h-10 bg-light-surface-container animate-pulse rounded" />
-                  ))}
-                </div>
+                <div className="sk h-40 w-full" />
               ) : documents.length === 0 ? (
-                <div className="p-gutter-xl text-center text-light-on-surface-variant font-body text-body-md">
+                <div className="border-t-2 border-ink py-12 text-center text-ink-3 font-mono text-[13px]">
                   No documents uploaded for this patient yet.
                 </div>
               ) : (
-                <table className="w-full text-left border-collapse">
-                  <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
-                    <tr>
-                      <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
-                        Filename
-                      </th>
-                      <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
-                        Type
-                      </th>
-                      <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
-                        Pages
-                      </th>
-                      <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
-                        Uploaded
-                      </th>
-                      <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
-                        Status
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-light-outline-variant">
-                    {documents.map((doc) => (
-                      <tr key={doc.document_id} className="hover:bg-light-surface-container-low/50">
-                        <td className="px-gutter-md py-gutter-md font-mono text-mono-md text-light-on-surface">
-                          {doc.filename}
-                        </td>
-                        <td className="px-gutter-md py-gutter-md font-label text-label-md capitalize text-light-on-surface">
-                          {doc.doc_type || '—'}
-                        </td>
-                        <td className="px-gutter-md py-gutter-md font-mono text-mono-md tabular-nums text-light-on-surface">
-                          {doc.page_count ?? '—'}
-                        </td>
-                        <td className="px-gutter-md py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                          {doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleString() : '—'}
-                        </td>
-                        <td className="px-gutter-md py-gutter-md">
-                          <span
-                            className={`px-2 py-0.5 rounded-full font-label text-label-md uppercase text-xs font-bold ${
-                              doc.status === 'done'
-                                ? 'bg-success-container text-on-success-container'
-                                : doc.status === 'failed'
-                                ? 'bg-high-container text-on-high-container'
-                                : 'bg-low-container text-on-low-container'
-                            }`}
-                          >
-                            {doc.status}
-                          </span>
-                          {doc.error && (
-                            <p className="mt-1 font-body text-body-sm text-high">{doc.error}</p>
-                          )}
-                        </td>
+                <div className="border-t-2 border-ink overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="font-mono text-label uppercase text-ink-3">
+                        <th className="py-3 pr-4 font-normal">Filename</th>
+                        <th className="py-3 px-4 font-normal">Type</th>
+                        <th className="py-3 px-4 font-normal">Status</th>
+                        <th className="py-3 pl-4 font-normal max-sm:hidden">Uploaded</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {documents.map((doc) => (
+                        <tr key={doc.document_id} className="rowx border-t border-rule">
+                          <td className="py-3.5 pr-4 font-mono text-[13px] font-medium">
+                            <span className="block">{doc.filename}</span>
+                            {doc.status === 'failed' && doc.error && (
+                              <span className="block text-[12px] text-signal-ink font-sans mt-0.5">
+                                {doc.error}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-[12px] text-ink-2">
+                            {doc.doc_type || '—'}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <StatusChip status={doc.status} />
+                          </td>
+                          <td className="py-3.5 pl-4 font-mono text-[12px] text-ink-3 max-sm:hidden tnum">
+                            {doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleString() : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           </div>
         )}
-      </section>
+      </div>
     </main>
   );
 }

@@ -87,3 +87,15 @@ Every scene checks and repairs its own preconditions (doctor/admin/patient login
 6. **Admin (`admin` / `admin123`): Audit log readable diffs, Hospitals & Users page** (with hospital assignment)
 7. **Patient login: read-only portal (no upload, no review queue)**
 8. **Cross-hospital access requests (`dr_sen` / `doctor123` at City Heart Institute):** Hospital B doctor blocked from Hospital A's patient, submits access request with proof file (`lab_01.pdf`), patient views AI advisory check + decrypted proof PNG and approves, then Hospital B doctor opens read-only record (automatically skipped if hospitals / access-requests are absent)
+
+---
+
+## 6. Standalone Cross-Hospital Access Demo
+
+To run just the end-to-end cross-hospital doctor access request walkthrough with a 3-second pause between steps (no phone controller needed):
+
+```powershell
+demo\venv\Scripts\python -m demo.cross_hospital_demo --gap 3
+```
+
+Optional flags: `--fullscreen`, `--no-audit`, `--headless`.

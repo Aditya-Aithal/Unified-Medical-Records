@@ -24,3 +24,11 @@ demo/output/
 
 # Review presentation notes
 PPT_FACTS.md
+
+# Local caches & logs
+.pytest_cache/
+debug.log
+
+# Legacy UI prototypes (unused)
+dashboard/
+design/

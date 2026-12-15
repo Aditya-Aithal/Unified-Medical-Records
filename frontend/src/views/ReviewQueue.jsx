@@ -2,34 +2,34 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { getReviewQueue, reviewItem, getPageImageBlob, getDocument } from '../api/client';
 import ItemHistory from '../components/ItemHistory';
+import { CWIcon, Chip, ConfidenceMeter } from '../components/ChartwellUI';
 
 export default function ReviewQueue() {
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
-  const [threshold, setThreshold] = useState(0.80);
+  const [threshold, setThreshold] = useState(0.8);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Selected item
   const [selectedIndex, setSelectedIndex] = useState(0);
   const selectedItem = items[selectedIndex] || null;
 
-  // Document & Page image
   const [imageUrl, setImageUrl] = useState(null);
   const [imageLoading, setImageLoading] = useState(false);
   const [imageError, setImageError] = useState('');
   const [docDetails, setDocDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Editable form state for current item
   const [editFields, setEditFields] = useState({});
+  const [initialFields, setInitialFields] = useState({});
   const [savingAction, setSavingAction] = useState(false);
   const [actionSuccessMsg, setActionSuccessMsg] = useState('');
+  const [historyRefresh, setHistoryRefresh] = useState(0);
 
-  // Bounding box displayed dimensions
-  const imageContainerRef = useRef(null);
+  const pageCacheRef = useRef({});
+  const docCacheRef = useRef({});
+  const firstInputRef = useRef(null);
 
-  // Fetch Queue Items
   const fetchQueue = useCallback(async () => {
     setLoading(true);
     setErrorMsg('');
@@ -37,7 +37,7 @@ export default function ReviewQueue() {
       const data = await getReviewQueue({ threshold });
       const queueItems = data?.items || [];
       setItems(queueItems);
-      setTotal(data?.total || queueItems.length);
+      setTotal(data?.total ?? queueItems.length);
       setSelectedIndex(0);
     } catch (err) {
       setErrorMsg(err.message || 'Failed to load review queue.');
@@ -50,144 +50,210 @@ export default function ReviewQueue() {
     fetchQueue();
   }, [fetchQueue]);
 
-  // When selected item changes, update editable fields & fetch doc metadata & page image
+  useEffect(() => {
+    const cache = pageCacheRef.current;
+    return () => {
+      Object.values(cache).forEach((url) => {
+        if (url) URL.revokeObjectURL(url);
+      });
+    };
+  }, []);
+
   useEffect(() => {
     if (!selectedItem) {
       setImageUrl(null);
       setDocDetails(null);
       setEditFields({});
+      setInitialFields({});
       return;
     }
 
     const d = selectedItem.data || {};
     const page = d.source_page || 1;
+    const cacheKey = `${selectedItem.document_id}:${page}`;
     setCurrentPage(page);
 
-    // Initialize edit fields
+    let nextFields;
     if (selectedItem.item_type === 'lab') {
-      setEditFields({
+      nextFields = {
         test_name: d.test_name || '',
-        value: d.value !== undefined ? String(d.value) : '',
+        value: d.value !== undefined && d.value !== null ? String(d.value) : '',
         unit: d.unit || '',
         ref_low: d.ref_low !== undefined && d.ref_low !== null ? String(d.ref_low) : '',
         ref_high: d.ref_high !== undefined && d.ref_high !== null ? String(d.ref_high) : '',
-      });
+      };
     } else if (selectedItem.item_type === 'medication') {
-      setEditFields({
+      nextFields = {
         name: d.name || '',
         dose: d.dose || '',
         frequency: d.frequency || '',
         duration: d.duration || '',
-      });
+      };
     } else {
-      setEditFields({
+      nextFields = {
         text: d.text || '',
         icd10_code: d.icd10_code || '',
-      });
+      };
+    }
+    setEditFields(nextFields);
+    setInitialFields(nextFields);
+
+    let isMounted = true;
+    const cachedDoc = docCacheRef.current[selectedItem.document_id];
+    if (cachedDoc) {
+      setDocDetails(cachedDoc);
+    } else {
+      getDocument(selectedItem.document_id)
+        .then((doc) => {
+          docCacheRef.current[selectedItem.document_id] = doc;
+          if (isMounted) setDocDetails(doc);
+        })
+        .catch(() => {
+          if (isMounted) setDocDetails(null);
+        });
     }
 
-    // Fetch document details to get page_count and filename
-    getDocument(selectedItem.document_id)
-      .then((doc) => setDocDetails(doc))
-      .catch(() => setDocDetails(null));
+    const cachedPageUrl = pageCacheRef.current[cacheKey];
+    if (cachedPageUrl) {
+      setImageUrl(cachedPageUrl);
+      setImageError('');
+      setImageLoading(false);
+    } else {
+      setImageLoading(true);
+      setImageError('');
 
-    // Fetch page image blob with Authorization header
-    let isMounted = true;
-    let createdBlobUrl = null;
-    setImageLoading(true);
-    setImageError('');
-
-    getPageImageBlob(selectedItem.document_id, page)
-      .then((blob) => {
-        if (isMounted) {
-          createdBlobUrl = URL.createObjectURL(blob);
-          setImageUrl(createdBlobUrl);
-        }
-      })
-      .catch((err) => {
-        if (isMounted) {
-          setImageError(err.message || 'Could not load page image');
-        }
-      })
-      .finally(() => {
-        if (isMounted) setImageLoading(false);
-      });
+      getPageImageBlob(selectedItem.document_id, page)
+        .then((blob) => {
+          const url = URL.createObjectURL(blob);
+          pageCacheRef.current[cacheKey] = url;
+          if (!isMounted) return;
+          setImageUrl(url);
+        })
+        .catch((err) => {
+          if (isMounted) {
+            setImageError(err.message || 'Could not load page image');
+          }
+        })
+        .finally(() => {
+          if (isMounted) setImageLoading(false);
+        });
+    }
 
     return () => {
       isMounted = false;
-      if (createdBlobUrl) {
-        URL.revokeObjectURL(createdBlobUrl);
-      }
     };
   }, [selectedItem]);
 
-  // Load a specific page of the document
   const loadPageImage = (page) => {
     if (!selectedItem) return;
+    const cacheKey = `${selectedItem.document_id}:${page}`;
     setCurrentPage(page);
+    const cachedUrl = pageCacheRef.current[cacheKey];
+    if (cachedUrl) {
+      setImageUrl(cachedUrl);
+      setImageError('');
+      setImageLoading(false);
+      return;
+    }
     setImageLoading(true);
     setImageError('');
     getPageImageBlob(selectedItem.document_id, page)
       .then((blob) => {
-        if (imageUrl) URL.revokeObjectURL(imageUrl);
         const url = URL.createObjectURL(blob);
+        pageCacheRef.current[cacheKey] = url;
         setImageUrl(url);
       })
       .catch((err) => setImageError(err.message || 'Could not load page image'))
       .finally(() => setImageLoading(false));
   };
 
-  // Perform review action: confirm | edit | reject
-  const handleReview = async (action) => {
-    if (!selectedItem) return;
-    setSavingAction(true);
-    setActionSuccessMsg('');
-    setErrorMsg('');
+  const dirty = JSON.stringify(editFields) !== JSON.stringify(initialFields);
 
-    try {
-      let dataPayload = null;
-      if (action === 'edit') {
-        if (selectedItem.item_type === 'lab') {
-          dataPayload = {
-            test_name: editFields.test_name,
-            value: parseFloat(editFields.value),
-            unit: editFields.unit,
-            ref_low: editFields.ref_low ? parseFloat(editFields.ref_low) : null,
-            ref_high: editFields.ref_high ? parseFloat(editFields.ref_high) : null,
-          };
-        } else if (selectedItem.item_type === 'medication') {
-          dataPayload = {
-            name: editFields.name,
-            dose: editFields.dose || null,
-            frequency: editFields.frequency || null,
-            duration: editFields.duration || null,
-          };
-        } else {
-          dataPayload = {
-            text: editFields.text,
-            icd10_code: editFields.icd10_code || null,
-          };
+  const handleReview = useCallback(
+    async (action) => {
+      if (!selectedItem || savingAction) return;
+      setSavingAction(true);
+      setActionSuccessMsg('');
+      setErrorMsg('');
+
+      try {
+        let dataPayload = null;
+        if (action === 'edit') {
+          if (selectedItem.item_type === 'lab') {
+            dataPayload = {
+              test_name: editFields.test_name,
+              value: parseFloat(editFields.value),
+              unit: editFields.unit,
+              ref_low: editFields.ref_low !== '' ? parseFloat(editFields.ref_low) : null,
+              ref_high: editFields.ref_high !== '' ? parseFloat(editFields.ref_high) : null,
+            };
+          } else if (selectedItem.item_type === 'medication') {
+            dataPayload = {
+              name: editFields.name,
+              dose: editFields.dose || null,
+              frequency: editFields.frequency || null,
+              duration: editFields.duration || null,
+            };
+          } else {
+            dataPayload = {
+              text: editFields.text,
+              icd10_code: editFields.icd10_code || null,
+            };
+          }
         }
+
+        await reviewItem(selectedItem.item_id, action, dataPayload);
+        setActionSuccessMsg(`Item successfully marked as ${action}ed.`);
+        setHistoryRefresh((k) => k + 1);
+
+        const updated = items.filter((it) => it.item_id !== selectedItem.item_id);
+        setItems(updated);
+        setTotal((prev) => Math.max(0, prev - 1));
+        if (selectedIndex >= updated.length) {
+          setSelectedIndex(Math.max(0, updated.length - 1));
+        }
+      } catch (err) {
+        setErrorMsg(err.message || `Failed to ${action} item.`);
+      } finally {
+        setSavingAction(false);
       }
+    },
+    [selectedItem, savingAction, editFields, items, selectedIndex]
+  );
 
-      await reviewItem(selectedItem.item_id, action, dataPayload);
-      setActionSuccessMsg(`Item successfully marked as ${action}ed.`);
+  // Chartwell keyboard navigation
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
-      // Remove from current list
-      const updated = items.filter((it) => it.item_id !== selectedItem.item_id);
-      setItems(updated);
-      setTotal((prev) => Math.max(0, prev - 1));
-      if (selectedIndex >= updated.length) {
-        setSelectedIndex(Math.max(0, updated.length - 1));
+      if (e.key === 'Escape' && inInput) {
+        document.activeElement.blur();
+        return;
       }
-    } catch (err) {
-      setErrorMsg(err.message || `Failed to ${action} item.`);
-    } finally {
-      setSavingAction(false);
-    }
-  };
+      if (inInput || !selectedItem) return;
 
-  // Compute bounding box style: [x0, y0, x1, y1] normalized 0..1
+      if (e.key === 'j' || e.key === 'J' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIndex((idx) => Math.min(items.length - 1, idx + 1));
+      } else if (e.key === 'k' || e.key === 'K' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIndex((idx) => Math.max(0, idx - 1));
+      } else if (e.key === 'e' || e.key === 'E') {
+        e.preventDefault();
+        firstInputRef.current?.focus();
+      } else if (e.key === 'Enter' && !dirty) {
+        e.preventDefault();
+        handleReview('confirm');
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+        handleReview('reject');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [items.length, selectedItem, dirty, handleReview]);
+
   const bbox = selectedItem?.data?.bbox;
   let bboxStyle = null;
   if (bbox && bbox.length === 4 && currentPage === (selectedItem.data.source_page || 1)) {
@@ -200,81 +266,98 @@ export default function ReviewQueue() {
     };
   }
 
+  const isLowConf = selectedItem && selectedItem.confidence < threshold;
+  const fieldCls =
+    `w-full bg-paper border px-3 py-2 text-[14px] text-ink focus:outline-none focus:border-ink ${
+      isLowConf ? 'border-warn/60 bg-warn-soft/30' : 'border-rule'
+    }`;
+
   return (
-    <main className="w-full max-w-6xl px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+    <main className="mx-auto max-w-[1440px] px-6 sm:px-10 py-8 flex flex-col gap-6">
       {/* Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+      <header className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-rule">
         <div>
-          <h1 className="font-headline text-headline-lg font-bold text-light-on-surface">Review queue</h1>
-          <p className="font-body text-body-md text-light-on-surface-variant">
-            Unreviewed extracted items below the confidence threshold.
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            Extraction Verification
+          </span>
+          <h1 className="font-serif text-[34px] leading-tight text-ink mt-1">Review queue</h1>
+          <p className="text-[13px] text-ink-2 mt-1">
+            Unreviewed extracted items below the confidence threshold ({total} remaining).
           </p>
         </div>
 
-        {/* Confidence Threshold Slider */}
-        <div className="bg-light-surface border border-light-outline-variant rounded-md px-gutter-md py-2 flex items-center gap-gutter-sm shadow-sm">
-          <span className="font-label text-label-md text-light-on-surface font-medium">Threshold:</span>
-          <input
-            type="range"
-            min="0.50"
-            max="0.95"
-            step="0.05"
-            value={threshold}
-            onChange={(e) => setThreshold(parseFloat(e.target.value))}
-            className="w-32 accent-light-primary"
-          />
-          <span className="font-mono text-mono-md text-light-on-surface font-bold tabular-nums">
-            {threshold.toFixed(2)}
-          </span>
-        </div>
-      </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="hidden xl:flex items-center gap-3 text-[11px] font-mono text-ink-3">
+            <span><kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">J</kbd>/<kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">K</kbd> next/prev</span>
+            <span><kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">E</kbd> edit</span>
+            <span><kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">Enter</kbd> confirm</span>
+            <span><kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">Del</kbd> reject</span>
+          </div>
 
-      {/* Global Error Banner */}
+          <label className="flex items-center gap-2 bg-paper-2 border border-rule px-3 py-1.5 text-[12px] font-mono text-ink">
+            <span className="text-ink-3 uppercase tracking-[0.08em] text-[10px]">Confidence below</span>
+            <select
+              value={threshold.toFixed(2)}
+              onChange={(e) => setThreshold(parseFloat(e.target.value))}
+              className="bg-transparent font-mono font-semibold text-ink focus:outline-none cursor-pointer"
+            >
+              <option value="0.60">0.60</option>
+              <option value="0.70">0.70</option>
+              <option value="0.80">0.80</option>
+              <option value="0.90">0.90</option>
+              <option value="0.95">0.95</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
       {errorMsg && (
-        <div className="rounded border border-light-error bg-light-error-container p-gutter-md text-light-on-error-container font-label text-label-md">
+        <div role="alert" className="border-l-2 border-signal bg-signal-soft px-4 py-3 text-[13px] text-signal">
           {errorMsg}
         </div>
       )}
 
-      {/* Action Success Toast */}
       {actionSuccessMsg && (
-        <div className="rounded bg-success-container text-on-success-container px-gutter-md py-gutter-xs font-label text-label-md">
+        <div
+          role="status"
+          className="border-l-2 border-ok bg-success-container text-on-success-container px-4 py-3 text-[13px] font-mono"
+        >
           {actionSuccessMsg}
         </div>
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-24 bg-light-surface-container rounded animate-pulse" />
+            <div key={i} className="h-24 bg-paper-2 border border-rule animate-pulse" />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <section className="bg-light-surface border border-light-outline-variant rounded-md p-gutter-xl flex flex-col items-center text-center gap-gutter-md shadow-sm">
-          <span className="material-symbols-outlined text-[44px] text-success" aria-hidden="true">
-            task_alt
-          </span>
-          <div className="flex flex-col gap-1 max-w-md">
-            <h2 className="font-headline text-headline-md font-semibold text-light-on-surface">
+        <section className="bg-paper-2 border border-rule p-12 flex flex-col items-center text-center gap-4">
+          <div className="w-10 h-10 bg-ok-soft text-ok flex items-center justify-center">
+            <CWIcon name="check" className="w-5 h-5" />
+          </div>
+          <div className="max-w-md">
+            <h2 className="font-serif text-[26px] text-ink">
               All low-confidence items reviewed
             </h2>
-            <p className="font-body text-body-md text-light-on-surface-variant">
+            <p className="text-[13px] text-ink-2 mt-1">
               There are no unreviewed extractions below the threshold ({threshold.toFixed(2)}) remaining.
             </p>
           </div>
           <Link
             to="/patients"
-            className="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-on-primary-container transition-colors shadow-sm"
+            className="mt-2 px-4 py-2.5 bg-ink text-paper text-[13px] font-medium hover:bg-ink-2 transition-colors"
           >
             Return to Patients
           </Link>
         </section>
       ) : (
-        <div className="flex flex-col gap-gutter-lg">
-          {/* Queue Item Selector Cards */}
+        <div className="flex flex-col gap-5">
+          {/* Queue Item Selector Strip */}
           <section
             aria-label="Unreviewed queue items"
-            className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-gutter-sm max-h-48 overflow-y-auto"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 max-h-48 overflow-y-auto pr-1"
           >
             {items.map((it, idx) => {
               const isSelected = idx === selectedIndex;
@@ -291,182 +374,193 @@ export default function ReviewQueue() {
                   key={it.item_id}
                   type="button"
                   onClick={() => setSelectedIndex(idx)}
-                  className={`text-left rounded-md p-gutter-sm flex flex-col justify-between gap-1 transition-all ${
+                  className={`text-left p-3 flex flex-col justify-between gap-2 transition-colors border ${
                     isSelected
-                      ? 'bg-light-primary-container/40 border-2 border-light-primary shadow-sm'
-                      : 'bg-light-surface border border-light-outline-variant hover:border-light-primary'
+                      ? 'bg-paper-2 border-2 border-ink shadow-hard'
+                      : 'bg-paper border-rule hover:border-ink'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="font-headline text-body-md font-semibold text-light-on-surface truncate">
-                      {label || it.item_type}
-                    </span>
-                    <span className="px-1.5 py-0.5 rounded-full bg-low-container text-on-low-container font-mono text-mono-sm font-bold tabular-nums">
-                      {it.confidence.toFixed(2)}
-                    </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <Chip tone={it.item_type === 'lab' ? 'ink' : it.item_type === 'medication' ? 'warn' : 'muted'}>
+                      {it.item_type}
+                    </Chip>
+                    <ConfidenceMeter value={it.confidence} />
                   </div>
-                  <div className="flex items-center justify-between text-body-sm text-light-on-surface-variant">
-                    <span className="capitalize">{it.item_type}</span>
-                    <span>Page {d.source_page || 1}</span>
-                  </div>
+                  <p className="text-[13px] font-medium text-ink truncate">
+                    {label || 'Unnamed item'}
+                  </p>
                 </button>
               );
             })}
           </section>
 
-          {/* Side-by-Side Review Section */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
-            {/* Left Pane: Source Page Image + Bounding Box Overlay */}
-            <div className="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded-md overflow-hidden flex flex-col shadow-sm">
-              <header className="px-gutter-md py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex items-center justify-between gap-gutter-md">
-                <span className="font-mono text-mono-sm text-light-on-surface truncate max-w-xs" title={docDetails?.filename}>
-                  {docDetails?.filename || 'Document Page'}
-                </span>
-                <div className="flex items-center gap-gutter-sm">
-                  <button
-                    type="button"
-                    disabled={currentPage <= 1 || imageLoading}
-                    onClick={() => loadPageImage(currentPage - 1)}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low disabled:opacity-40"
-                    title="Previous page"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">chevron_left</span>
-                  </button>
-                  <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
-                    Page {currentPage} of {docDetails?.page_count || '—'}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={
-                      (docDetails?.page_count && currentPage >= docDetails.page_count) ||
-                      imageLoading
-                    }
-                    onClick={() => loadPageImage(currentPage + 1)}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low disabled:opacity-40"
-                    title="Next page"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">chevron_right</span>
-                  </button>
+          {/* Split Verification Desk */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Pane: Source Document Page & Bounding Box */}
+            <div className="lg:col-span-7 bg-paper-2 border border-rule flex flex-col">
+              <header className="px-4 py-3 border-b border-rule flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                    Source Document Scan
+                  </div>
+                  <div className="text-[13px] font-medium text-ink truncate">
+                    {docDetails?.filename || 'Document scan'}
+                  </div>
                 </div>
+                {docDetails?.page_count > 1 && (
+                  <div className="flex items-center gap-2 font-mono text-[11px] shrink-0">
+                    <button
+                      type="button"
+                      disabled={currentPage <= 1}
+                      onClick={() => loadPageImage(currentPage - 1)}
+                      className="px-2 py-1 border border-rule bg-paper hover:border-ink disabled:opacity-40"
+                    >
+                      Prev
+                    </button>
+                    <span className="tnum text-ink-2">
+                      Page {currentPage}/{docDetails.page_count}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={currentPage >= docDetails.page_count}
+                      onClick={() => loadPageImage(currentPage + 1)}
+                      className="px-2 py-1 border border-rule bg-paper hover:border-ink disabled:opacity-40"
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
               </header>
 
-              <div className="p-gutter-md bg-light-surface-container-low flex items-center justify-center min-h-[400px]">
-                {imageLoading ? (
-                  <div className="flex flex-col items-center gap-2 text-light-on-surface-variant">
-                    <span className="material-symbols-outlined text-[32px] animate-spin">
-                      progress_activity
-                    </span>
-                    <span className="font-body text-body-sm">Decrypting & rendering page...</span>
-                  </div>
-                ) : imageError ? (
-                  <div className="p-gutter-lg text-center text-high font-body text-body-sm">
+              <div className="relative p-4 bg-[#EAE6DC] flex items-center justify-center h-[460px] lg:h-[640px] overflow-hidden">
+                {imageError ? (
+                  <div className="p-6 text-center text-signal text-[13px]">
                     {imageError}
                   </div>
                 ) : imageUrl ? (
-                  <div
-                    ref={imageContainerRef}
-                    className="relative max-w-full border border-light-outline-variant rounded overflow-hidden shadow-sm bg-white"
-                  >
+                  <div className="relative inline-block max-w-full max-h-full border border-rule bg-white">
                     <img
                       src={imageUrl}
-                      alt={`Document page ${currentPage}`}
-                      className="w-full h-auto block select-none"
+                      alt={`Document page ${currentPage}${docDetails?.filename ? ` of ${docDetails.filename}` : ''}`}
+                      className={`block max-w-full max-h-[428px] lg:max-h-[608px] w-auto h-auto select-none transition-opacity duration-150 ${
+                        imageLoading ? 'opacity-40' : 'opacity-100'
+                      }`}
                     />
-
-                    {/* Bounding Box Overlay if coordinates exist and page matches */}
-                    {bboxStyle && (
+                    {bboxStyle && !imageLoading && (
                       <div
-                        className="absolute border-2 border-high bg-high/20 rounded-sm pointer-events-none transition-all duration-150 animate-pulse"
+                        className="bbox absolute border-2 border-signal bg-signal/15 pointer-events-none"
                         style={bboxStyle}
                       >
-                        <span className="absolute -top-6 left-0 px-1.5 py-0.5 rounded bg-high text-on-high font-mono text-mono-sm whitespace-nowrap shadow-sm">
+                        <span className="absolute -top-5 left-0 px-1.5 py-0.5 bg-signal text-white font-mono text-[10px] uppercase tracking-wider whitespace-nowrap">
                           {selectedItem.item_type}: {(selectedItem.confidence * 100).toFixed(0)}%
                         </span>
                       </div>
                     )}
                   </div>
                 ) : null}
+
+                {imageLoading && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <span className="px-3 py-1.5 bg-ink text-paper font-mono text-[11px] uppercase tracking-wider">
+                      Decrypting &amp; rendering page...
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Right Pane: Item Details & Action Buttons */}
-            <div className="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg shadow-sm">
-              <header className="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
-                <div className="flex flex-col">
-                  <span className="font-label text-label-md text-light-on-surface-variant uppercase tracking-wider font-semibold">
+            {/* Right Pane: Extracted Fields & Audit Actions */}
+            <div className="lg:col-span-5 bg-paper-2 border-2 border-ink p-6 flex flex-col gap-5 shadow-hard">
+              <header className="flex items-start justify-between gap-3 pb-4 border-b border-rule">
+                <div className="min-w-0">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                     {selectedItem.item_type} Review
                   </span>
-                  <h2 className="font-headline text-headline-md font-bold text-light-on-surface">
+                  <h2 className="font-serif text-[26px] leading-tight text-ink mt-1 truncate">
                     {selectedItem.item_type === 'lab'
-                      ? editFields.test_name
+                      ? editFields.test_name || 'Lab result'
                       : selectedItem.item_type === 'medication'
-                      ? editFields.name
+                      ? editFields.name || 'Medication'
                       : 'Diagnosis'}
                   </h2>
                 </div>
-                <div className="flex items-center gap-gutter-xs">
-                  <span className="font-label text-label-md text-light-on-surface-variant">Confidence:</span>
-                  <span className="px-gutter-sm py-0.5 rounded-full bg-low-container text-on-low-container font-mono text-mono-md font-bold tabular-nums">
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                    Confidence
+                  </span>
+                  <span className="px-2 py-0.5 bg-warn-soft text-warn font-mono text-[12px] font-semibold tnum">
                     {selectedItem.confidence.toFixed(2)}
                   </span>
                 </div>
               </header>
 
-              {/* Dynamic Edit Form based on item type */}
-              <form className="flex flex-col gap-gutter-md" onSubmit={(e) => e.preventDefault()}>
+              <form className="flex flex-col gap-4" onSubmit={(e) => e.preventDefault()}>
                 {selectedItem.item_type === 'lab' && (
                   <>
-                    <label className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-md text-light-on-surface font-medium">Test name</span>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        Test name
+                      </span>
                       <input
+                        ref={firstInputRef}
                         type="text"
-                        value={editFields.test_name}
+                        value={editFields.test_name || ''}
                         onChange={(e) => setEditFields({ ...editFields, test_name: e.target.value })}
-                        className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                        className={fieldCls}
                       />
                     </label>
 
-                    <div className="grid grid-cols-2 gap-gutter-md">
-                      <label className="flex flex-col gap-gutter-xs">
-                        <span className="font-label text-label-md text-light-on-surface font-medium">Value</span>
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                          Value
+                        </span>
                         <input
                           type="number"
                           step="any"
-                          value={editFields.value}
+                          value={editFields.value || ''}
                           onChange={(e) => setEditFields({ ...editFields, value: e.target.value })}
-                          className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                          className={`${fieldCls} font-mono tnum`}
                         />
                       </label>
-                      <label className="flex flex-col gap-gutter-xs">
-                        <span className="font-label text-label-md text-light-on-surface font-medium">Unit</span>
+                      <label className="flex flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                          Unit
+                        </span>
                         <input
                           type="text"
-                          value={editFields.unit}
+                          value={editFields.unit || ''}
                           onChange={(e) => setEditFields({ ...editFields, unit: e.target.value })}
-                          className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                          className={`${fieldCls} font-mono`}
                         />
                       </label>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-gutter-md">
-                      <label className="flex flex-col gap-gutter-xs">
-                        <span className="font-label text-label-md text-light-on-surface font-medium">Ref low</span>
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                          Ref low
+                        </span>
                         <input
                           type="number"
                           step="any"
-                          value={editFields.ref_low}
+                          value={editFields.ref_low || ''}
                           onChange={(e) => setEditFields({ ...editFields, ref_low: e.target.value })}
-                          className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                          placeholder="Optional"
+                          className={`${fieldCls} font-mono tnum`}
                         />
                       </label>
-                      <label className="flex flex-col gap-gutter-xs">
-                        <span className="font-label text-label-md text-light-on-surface font-medium">Ref high</span>
+                      <label className="flex flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                          Ref high
+                        </span>
                         <input
                           type="number"
                           step="any"
-                          value={editFields.ref_high}
+                          value={editFields.ref_high || ''}
                           onChange={(e) => setEditFields({ ...editFields, ref_high: e.target.value })}
-                          className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                          placeholder="Optional"
+                          className={`${fieldCls} font-mono tnum`}
                         />
                       </label>
                     </div>
@@ -475,47 +569,56 @@ export default function ReviewQueue() {
 
                 {selectedItem.item_type === 'medication' && (
                   <>
-                    <label className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-md text-light-on-surface font-medium">Medication name</span>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        Medication name
+                      </span>
                       <input
+                        ref={firstInputRef}
                         type="text"
-                        value={editFields.name}
+                        value={editFields.name || ''}
                         onChange={(e) => setEditFields({ ...editFields, name: e.target.value })}
-                        className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface"
+                        className={fieldCls}
                       />
                     </label>
 
-                    <div className="grid grid-cols-2 gap-gutter-md">
-                      <label className="flex flex-col gap-gutter-xs">
-                        <span className="font-label text-label-md text-light-on-surface font-medium">Dose</span>
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="flex flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                          Dose
+                        </span>
                         <input
                           type="text"
-                          value={editFields.dose}
+                          value={editFields.dose || ''}
                           onChange={(e) => setEditFields({ ...editFields, dose: e.target.value })}
                           placeholder="e.g. 500 mg"
-                          className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface"
+                          className={`${fieldCls} font-mono`}
                         />
                       </label>
-                      <label className="flex flex-col gap-gutter-xs">
-                        <span className="font-label text-label-md text-light-on-surface font-medium">Frequency</span>
+                      <label className="flex flex-col gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                          Frequency
+                        </span>
                         <input
                           type="text"
-                          value={editFields.frequency}
+                          value={editFields.frequency || ''}
                           onChange={(e) => setEditFields({ ...editFields, frequency: e.target.value })}
                           placeholder="e.g. twice daily"
-                          className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface"
+                          className={fieldCls}
                         />
                       </label>
                     </div>
 
-                    <label className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-md text-light-on-surface font-medium">Duration</span>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        Duration
+                      </span>
                       <input
                         type="text"
-                        value={editFields.duration}
+                        value={editFields.duration || ''}
                         onChange={(e) => setEditFields({ ...editFields, duration: e.target.value })}
                         placeholder="e.g. 7 days"
-                        className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface"
+                        className={fieldCls}
                       />
                     </label>
                   </>
@@ -523,59 +626,67 @@ export default function ReviewQueue() {
 
                 {selectedItem.item_type === 'diagnosis' && (
                   <>
-                    <label className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-md text-light-on-surface font-medium">Diagnosis description</span>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        Diagnosis description
+                      </span>
                       <textarea
+                        ref={firstInputRef}
                         rows={3}
-                        value={editFields.text}
+                        value={editFields.text || ''}
                         onChange={(e) => setEditFields({ ...editFields, text: e.target.value })}
-                        className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface"
+                        className={fieldCls}
                       />
                     </label>
 
-                    <label className="flex flex-col gap-gutter-xs">
-                      <span className="font-label text-label-md text-light-on-surface font-medium">ICD-10 Code</span>
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        ICD-10 Code
+                      </span>
                       <input
                         type="text"
-                        value={editFields.icd10_code}
+                        value={editFields.icd10_code || ''}
                         onChange={(e) => setEditFields({ ...editFields, icd10_code: e.target.value })}
                         placeholder="e.g. E11.9"
-                        className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-mono text-mono-md text-light-on-surface"
+                        className={`${fieldCls} font-mono`}
                       />
                     </label>
                   </>
                 )}
 
-                {/* Actions Bar */}
-                <div className="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center gap-gutter-sm">
+                <div className="pt-4 border-t border-rule flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
-                    disabled={savingAction}
+                    disabled={savingAction || dirty}
                     onClick={() => handleReview('confirm')}
-                    className="flex-1 inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container disabled:opacity-50 transition-colors shadow-sm"
+                    className="flex-1 inline-flex items-center justify-center px-3 py-2.5 bg-ink text-paper text-[13px] font-medium hover:bg-ink-2 disabled:opacity-40 transition-colors cursor-pointer"
                   >
-                    <span>Confirm</span>
+                    Confirm
                   </button>
                   <button
                     type="button"
                     disabled={savingAction}
                     onClick={() => handleReview('edit')}
-                    className="flex-1 inline-flex items-center justify-center px-gutter-sm py-gutter-sm rounded bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low disabled:opacity-50 transition-colors shadow-sm"
+                    className={`flex-1 inline-flex items-center justify-center px-3 py-2.5 border text-[13px] font-medium disabled:opacity-40 transition-colors cursor-pointer ${
+                      dirty
+                        ? 'bg-ink text-paper border-ink hover:bg-ink-2'
+                        : 'bg-paper text-ink border-ink hover:bg-paper-2'
+                    }`}
                   >
-                    <span>Edit & Save</span>
+                    Edit &amp; Save
                   </button>
                   <button
                     type="button"
                     disabled={savingAction}
                     onClick={() => handleReview('reject')}
-                    className="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-surface text-high border border-high font-label text-label-lg hover:bg-high-container hover:text-on-high-container disabled:opacity-50 transition-colors shadow-sm"
+                    className="inline-flex items-center justify-center px-3 py-2.5 bg-paper text-signal border border-signal text-[13px] font-medium hover:bg-signal-soft disabled:opacity-40 transition-colors cursor-pointer"
                   >
-                    <span>Reject</span>
+                    Reject
                   </button>
                 </div>
               </form>
 
-              <ItemHistory itemId={selectedItem.item_id} />
+              <ItemHistory itemId={selectedItem.item_id} refreshKey={historyRefresh} />
             </div>
           </section>
         </div>

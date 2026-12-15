@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createUser, getHospitals, getPatients } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { CWIcon } from '../components/ChartwellUI';
 
 export default function Users() {
   const { user, isAdmin, isHospitalAdmin } = useAuth();
@@ -17,7 +18,6 @@ export default function Users() {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  // Lock hospitalId for hospital_admin; fetch hospitals list for system admin
   useEffect(() => {
     if (isHospitalAdmin && user?.hospital_id) {
       setHospitalId(user.hospital_id);
@@ -28,14 +28,18 @@ export default function Users() {
     }
   }, [isAdmin, isHospitalAdmin, user?.hospital_id]);
 
-  // Fetch patients for patient selection dropdown if role is patient
   useEffect(() => {
     getPatients({ limit: 200 })
       .then((data) => setPatients(data?.items || []))
       .catch(() => setPatients([]));
   }, []);
 
-  const effectiveHospitalId = isHospitalAdmin ? user?.hospital_id || '' : role === 'admin' ? '' : hospitalId;
+  const effectiveHospitalId = isHospitalAdmin
+    ? user?.hospital_id || ''
+    : role === 'admin'
+    ? ''
+    : hospitalId;
+
   const scopedPatients = effectiveHospitalId
     ? patients.filter((p) => p.hospital_id === effectiveHospitalId)
     : patients;
@@ -96,88 +100,131 @@ export default function Users() {
     ? ['doctor', 'hospital_admin', 'patient', 'admin']
     : ['doctor', 'patient'];
 
+  const pwScore =
+    password.length === 0
+      ? 0
+      : password.length >= 12 && /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)
+      ? 3
+      : password.length >= 8
+      ? 2
+      : 1;
+
+  const inputCls =
+    'w-full bg-paper border border-rule px-3 py-2 text-[14px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink';
+
   return (
-    <main className="w-full max-w-5xl px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
-      <div>
-        <h1 className="font-headline text-headline-lg font-bold text-light-on-surface">User Management</h1>
-        <p className="font-body text-body-md text-light-on-surface-variant">
-          {isHospitalAdmin
-            ? `Create doctor or patient accounts for ${user?.hospital_name || 'your hospital'}.`
-            : 'Create admin, hospital admin, doctor, or patient accounts.'}
+    <main className="mx-auto max-w-[1440px] px-6 sm:px-10 py-8 flex flex-col gap-8">
+      <header className="pb-6 border-b border-rule">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+          Access Control &amp; Provisioning
+        </span>
+        <h1 className="font-serif text-[34px] leading-tight text-ink mt-1">User Management</h1>
+        <p className="text-[13px] text-ink-2 mt-1">
+          Create and manage doctor, hospital administrator, and patient accounts with strict hospital scoping.
         </p>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-        {/* Create User Card */}
-        <section className="lg:col-span-6 bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
-          <h2 className="font-headline text-headline-md font-semibold text-light-on-surface">
-            Create User Account
-          </h2>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left: Create User Form */}
+        <section className="lg:col-span-7 bg-paper-2 border-2 border-ink p-6 shadow-hard">
+          <div className="pb-4 border-b border-rule">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              New Credential
+            </span>
+            <h2 className="font-serif text-[26px] text-ink mt-0.5">Create New Account</h2>
+          </div>
 
-          {errorMsg && (
-            <div className="rounded border border-light-error bg-light-error-container px-gutter-md py-gutter-sm text-light-on-error-container font-label text-label-md">
-              {errorMsg}
-            </div>
-          )}
-
-          {successMsg && (
-            <div className="rounded bg-success-container text-on-success-container px-gutter-md py-gutter-sm font-label text-label-md">
-              {successMsg}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface font-medium">Username *</span>
-              <input
-                type="text"
-                required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="e.g. dr.alex.kim"
-                className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-              />
-            </label>
-
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface font-medium">Password *</span>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
-                className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
-              />
-            </label>
-
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface font-medium">Role *</span>
-              <select
-                value={role}
-                onChange={(e) => handleRoleChange(e.target.value)}
-                className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary capitalize"
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-5">
+            {errorMsg && (
+              <div role="alert" className="border-l-2 border-signal bg-signal-soft px-3.5 py-2.5 text-[13px] text-signal">
+                {errorMsg}
+              </div>
+            )}
+            {successMsg && (
+              <div
+                role="status"
+                className="border-l-2 border-ok bg-success-container text-on-success-container px-3.5 py-2.5 text-[13px] font-mono"
               >
-                {roleOptions.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
+                {successMsg}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                  Username *
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="e.g. dr_siddiqui"
+                  className={inputCls}
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                  Role *
+                </span>
+                <select
+                  value={role}
+                  onChange={(e) => handleRoleChange(e.target.value)}
+                  className={`${inputCls} cursor-pointer`}
+                >
+                  {roleOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                  Password *
+                </span>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 8 characters"
+                  className={inputCls}
+                />
+              </label>
+              <div className="grid grid-cols-3 gap-1 pt-0.5" aria-hidden="true">
+                {[1, 2, 3].map((step) => (
+                  <div
+                    key={step}
+                    className={`h-1 ${
+                      pwScore >= step
+                        ? pwScore === 3
+                          ? 'bg-ok'
+                          : pwScore === 2
+                          ? 'bg-warn'
+                          : 'bg-signal'
+                        : 'bg-rule'
+                    }`}
+                  />
                 ))}
-              </select>
-            </label>
+              </div>
+            </div>
 
             {role !== 'admin' && (
-              <label className="flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-md text-light-on-surface font-medium">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
                   Hospital *
                 </span>
                 {isHospitalAdmin ? (
                   <input
                     type="text"
                     readOnly
-                    disabled
                     value={user?.hospital_name || user?.hospital_id || ''}
-                    className="w-full rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface-variant cursor-not-allowed"
+                    className="w-full bg-paper-2 border border-rule px-3 py-2 text-[14px] text-ink-2 font-mono cursor-not-allowed"
                   />
                 ) : (
                   <select
@@ -187,7 +234,7 @@ export default function Users() {
                       setHospitalId(e.target.value);
                       setPatientId('');
                     }}
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                    className={`${inputCls} cursor-pointer`}
                   >
                     <option value="">Select a hospital...</option>
                     {hospitals.map((h) => (
@@ -201,20 +248,20 @@ export default function Users() {
             )}
 
             {role === 'patient' && (
-              <label className="flex flex-col gap-gutter-xs">
-                <span className="font-label text-label-md text-light-on-surface font-medium">
+              <label className="flex flex-col gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
                   Associated Patient * (required for patient role)
                 </span>
                 <select
                   required
                   value={patientId}
                   onChange={(e) => setPatientId(e.target.value)}
-                  className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                  className={`${inputCls} cursor-pointer`}
                 >
                   <option value="">Select a patient...</option>
                   {scopedPatients.map((p) => (
                     <option key={p.patient_id} value={p.patient_id}>
-                      {p.full_name} ({p.date_of_birth}) {p.external_id ? `[${p.external_id}]` : ''}
+                      {p.full_name} ({p.external_id || p.patient_id.slice(0, 8)})
                     </option>
                   ))}
                 </select>
@@ -224,36 +271,58 @@ export default function Users() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-gutter-xs w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container disabled:opacity-50 transition-colors shadow-sm"
+              className="mt-2 inline-flex items-center justify-center px-5 py-3 bg-ink text-paper text-[13px] font-medium hover:bg-ink-2 disabled:opacity-50 transition-colors cursor-pointer"
             >
               {loading ? 'Creating...' : 'Create User'}
             </button>
           </form>
         </section>
 
-        {/* Info Card */}
-        <section className="lg:col-span-6 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
-          <div className="flex items-center gap-gutter-xs text-light-primary">
-            <span className="material-symbols-outlined text-[20px]">admin_panel_settings</span>
-            <h3 className="font-headline text-title-md font-semibold text-light-on-surface">
-              Role Capabilities
-            </h3>
+        {/* Right: Role Capabilities Reference */}
+        <aside className="lg:col-span-5 bg-paper-2 border border-rule p-6 flex flex-col gap-5">
+          <div className="pb-4 border-b border-rule flex items-center gap-2.5">
+            <CWIcon name="shield" className="w-4 h-4 text-ink" />
+            <h2 className="font-serif text-[24px] text-ink">Role Capabilities</h2>
           </div>
-          <ul className="flex flex-col gap-gutter-sm text-body-sm text-light-on-surface-variant divide-y divide-light-outline-variant/50">
-            <li className="pt-gutter-xs">
-              <strong className="text-light-on-surface">System Admin:</strong> Full multi-hospital access, manage hospitals, create any account, view all patients and audit logs.
-            </li>
-            <li className="pt-gutter-xs">
-              <strong className="text-light-on-surface">Hospital Admin:</strong> Manage doctors and patients within their own hospital, review clinical items, and view audit logs for their hospital.
-            </li>
-            <li className="pt-gutter-xs">
-              <strong className="text-light-on-surface">Doctor:</strong> Access patients, document ingestion, review queue, AI summaries, and trends within their own hospital.
-            </li>
-            <li className="pt-gutter-xs">
-              <strong className="text-light-on-surface">Patient:</strong> Read-only access strictly restricted to their own linked medical record and lab trends.
-            </li>
-          </ul>
-        </section>
+
+          <div className="flex flex-col divide-y divide-rule text-[13px]">
+            <div className="pb-4">
+              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink font-semibold">
+                doctor
+              </div>
+              <p className="text-ink-2 mt-1 leading-relaxed">
+                Manage patients within their own hospital, upload &amp; inspect clinical documents, edit extractions in the review queue, view lab trends and alerts, and request temporary cross-hospital access.
+              </p>
+            </div>
+
+            <div className="py-4">
+              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink font-semibold">
+                hospital_admin
+              </div>
+              <p className="text-ink-2 mt-1 leading-relaxed">
+                Scoped to a single hospital. Can create doctor and patient accounts for that hospital, inspect its audit log, and approve or deny incoming cross-hospital access requests.
+              </p>
+            </div>
+
+            <div className="py-4">
+              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink font-semibold">
+                patient
+              </div>
+              <p className="text-ink-2 mt-1 leading-relaxed">
+                Strict read-only access to their own linked patient record, lab trends, alerts, and approved documents, plus approval authority over incoming cross-hospital requests for their record.
+              </p>
+            </div>
+
+            <div className="pt-4">
+              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink font-semibold">
+                admin
+              </div>
+              <p className="text-ink-2 mt-1 leading-relaxed">
+                System-wide governance across all hospitals: register new hospitals, provision users of any role, and inspect the complete audit log.
+              </p>
+            </div>
+          </div>
+        </aside>
       </div>
     </main>
   );

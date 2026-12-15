@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getHospitals, createHospital } from '../api/client';
+import { getHospitals, createHospital, getPatients } from '../api/client';
+import { CWIcon } from '../components/ChartwellUI';
 
 export default function Hospitals() {
   const [hospitals, setHospitals] = useState([]);
-  const [total, setTotal] = useState(0);
+  const [patientCounts, setPatientCounts] = useState({});
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const [name, setName] = useState('');
+  const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
   const [createSuccess, setCreateSuccess] = useState('');
@@ -16,9 +17,25 @@ export default function Hospitals() {
     setLoading(true);
     setErrorMsg('');
     try {
-      const data = await getHospitals({ limit: 100 });
-      setHospitals(data?.items || []);
-      setTotal(data?.total || 0);
+      const [hospRes, patRes] = await Promise.allSettled([
+        getHospitals({ limit: 100 }),
+        getPatients({ limit: 200 }),
+      ]);
+      if (hospRes.status === 'fulfilled') {
+        setHospitals(hospRes.value?.items || []);
+      } else {
+        throw hospRes.reason;
+      }
+
+      if (patRes.status === 'fulfilled') {
+        const counts = {};
+        (patRes.value?.items || []).forEach((p) => {
+          if (p.hospital_id) {
+            counts[p.hospital_id] = (counts[p.hospital_id] || 0) + 1;
+          }
+        });
+        setPatientCounts(counts);
+      }
     } catch (err) {
       setErrorMsg(err.message || 'Failed to load hospitals.');
     } finally {
@@ -30,20 +47,17 @@ export default function Hospitals() {
     fetchHospitals();
   }, [fetchHospitals]);
 
-  const handleSubmit = async (e) => {
+  const handleCreate = async (e) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setCreateError('Hospital name is required.');
-      return;
-    }
+    if (!newName.trim()) return;
     setCreating(true);
     setCreateError('');
     setCreateSuccess('');
     try {
-      const created = await createHospital({ name: name.trim() });
+      const created = await createHospital({ name: newName.trim() });
       setCreateSuccess(`Hospital "${created.name}" created.`);
-      setName('');
-      fetchHospitals();
+      setNewName('');
+      await fetchHospitals();
     } catch (err) {
       setCreateError(err.message || 'Failed to create hospital.');
     } finally {
@@ -52,109 +66,120 @@ export default function Hospitals() {
   };
 
   return (
-    <main className="w-full max-w-5xl px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
-      <div>
-        <h1 className="font-headline text-headline-lg font-bold text-light-on-surface">Hospitals</h1>
-        <p className="font-body text-body-md text-light-on-surface-variant">
-          Manage participating hospitals sharing this ClarityChart deployment.
+    <main className="mx-auto max-w-[1440px] px-6 sm:px-10 py-8 flex flex-col gap-8">
+      <header className="pb-6 border-b border-rule">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+          Multi-Tenant Directory
+        </span>
+        <h1 className="font-serif text-[34px] leading-tight text-ink mt-1">Hospitals</h1>
+        <p className="text-[13px] text-ink-2 mt-1">
+          Manage participating hospitals in this deployment. Each hospital sees only its own patients unless cross-hospital access is approved.
         </p>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-        <section className="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md shadow-sm">
-          <h2 className="font-headline text-headline-md font-semibold text-light-on-surface">
-            Add Hospital
-          </h2>
+      {errorMsg && (
+        <div role="alert" className="border-l-2 border-signal bg-signal-soft px-4 py-3 text-[13px] text-signal">
+          {errorMsg}
+        </div>
+      )}
 
-          {createError && (
-            <div className="rounded border border-light-error bg-light-error-container px-gutter-md py-gutter-sm text-light-on-error-container font-label text-label-md">
-              {createError}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Left: Registered Hospitals Table */}
+        <section className="lg:col-span-7 bg-paper-2 border border-rule">
+          <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
+            <h2 className="font-serif text-[24px] text-ink">Registered Hospitals</h2>
+            <span className="font-mono text-[12px] text-ink-3 tnum">
+              {hospitals.length} total
+            </span>
+          </div>
+
+          {loading ? (
+            <div className="p-8 text-center font-mono text-[13px] text-ink-3">
+              Loading hospitals...
+            </div>
+          ) : hospitals.length === 0 ? (
+            <div className="p-8 text-center text-[13px] text-ink-2">
+              No hospitals registered yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-rule text-[10px] font-mono uppercase tracking-[0.12em] text-ink-3">
+                    <th scope="col" className="px-6 py-3">Hospital Name</th>
+                    <th scope="col" className="px-6 py-3">Hospital ID</th>
+                    <th scope="col" className="px-6 py-3 text-right">Patients</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hospitals.map((h) => (
+                    <tr key={h.hospital_id} className="rowx border-t border-rule">
+                      <td className="px-6 py-3.5 text-[14px] font-medium text-ink">
+                        <div className="flex items-center gap-2.5">
+                          <CWIcon name="hospital" className="w-4 h-4 text-ink-2 shrink-0" />
+                          <span>{h.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-3.5 font-mono text-[11px] text-ink-3">
+                        {h.hospital_id}
+                      </td>
+                      <td className="px-6 py-3.5 text-right font-mono text-[12px] text-ink-2 tnum">
+                        {patientCounts[h.hospital_id] ?? 0}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
+        </section>
 
-          {createSuccess && (
-            <div className="rounded bg-success-container text-on-success-container px-gutter-md py-gutter-sm font-label text-label-md">
-              {createSuccess}
-            </div>
-          )}
+        {/* Right: Create Hospital Card */}
+        <section className="lg:col-span-5 bg-paper-2 border-2 border-ink p-6 shadow-hard">
+          <div className="pb-4 border-b border-rule">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              System Administration
+            </span>
+            <h2 className="font-serif text-[24px] text-ink mt-0.5">Add Hospital</h2>
+          </div>
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-md text-light-on-surface font-medium">
+          <form onSubmit={handleCreate} className="flex flex-col gap-4 mt-5">
+            {createError && (
+              <div role="alert" className="border-l-2 border-signal bg-signal-soft px-3.5 py-2.5 text-[13px] text-signal">
+                {createError}
+              </div>
+            )}
+            {createSuccess && (
+              <div
+                role="status"
+                className="border-l-2 border-ok bg-success-container text-on-success-container px-3.5 py-2.5 text-[13px] font-mono"
+              >
+                {createSuccess}
+              </div>
+            )}
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
                 Hospital name *
               </span>
               <input
                 type="text"
                 required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
                 placeholder="e.g. St. Jude Medical Center"
-                className="w-full rounded border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                className="w-full bg-paper border border-rule px-3 py-2 text-[14px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink"
               />
             </label>
 
             <button
               type="submit"
-              disabled={creating}
-              className="w-full inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-on-primary-container disabled:opacity-50 transition-colors shadow-sm"
+              disabled={creating || !newName.trim()}
+              className="mt-2 inline-flex items-center justify-center px-4 py-3 bg-ink text-paper text-[13px] font-medium hover:bg-ink-2 disabled:opacity-50 transition-colors cursor-pointer"
             >
               {creating ? 'Creating...' : 'Create Hospital'}
             </button>
           </form>
-        </section>
-
-        <section className="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded-md overflow-hidden shadow-sm">
-          <header className="px-gutter-lg py-gutter-md border-b border-light-outline-variant bg-light-surface-container-low flex items-center justify-between">
-            <h2 className="font-headline text-title-md font-semibold text-light-on-surface">
-              Registered Hospitals
-            </h2>
-            <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-              {total} total
-            </span>
-          </header>
-
-          {errorMsg && (
-            <div className="p-gutter-md text-light-on-error-container bg-light-error-container font-label text-label-md">
-              {errorMsg}
-            </div>
-          )}
-
-          {loading ? (
-            <div className="p-gutter-lg flex flex-col gap-2">
-              {[1, 2].map((i) => (
-                <div key={i} className="h-10 rounded bg-light-surface-container animate-pulse" />
-              ))}
-            </div>
-          ) : hospitals.length === 0 ? (
-            <div className="p-gutter-xl text-center text-light-on-surface-variant font-body text-body-md">
-              No hospitals registered yet.
-            </div>
-          ) : (
-            <table className="w-full text-left border-collapse">
-              <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
-                <tr>
-                  <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
-                    Name
-                  </th>
-                  <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
-                    Hospital ID
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-light-outline-variant">
-                {hospitals.map((h) => (
-                  <tr key={h.hospital_id} className="hover:bg-light-surface-container-low/50">
-                    <td className="px-gutter-md py-gutter-md font-headline text-title-md font-semibold text-light-on-surface">
-                      {h.name}
-                    </td>
-                    <td className="px-gutter-md py-gutter-md font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
-                      {h.hospital_id}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
         </section>
       </div>
     </main>

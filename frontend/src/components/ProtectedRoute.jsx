@@ -8,12 +8,12 @@ export default function ProtectedRoute({ children, allowedRoles }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-light-background">
-        <div className="flex flex-col items-center gap-gutter-sm">
-          <span className="material-symbols-outlined text-[32px] text-light-primary animate-spin">
-            progress_activity
+      <div className="min-h-screen flex items-center justify-center bg-paper text-ink">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-5 h-5 border-2 border-ink border-t-transparent rounded-full animate-spin" />
+          <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-3">
+            Loading session...
           </span>
-          <span className="font-body text-body-md text-light-on-surface-variant">Loading session...</span>
         </div>
       </div>
     );

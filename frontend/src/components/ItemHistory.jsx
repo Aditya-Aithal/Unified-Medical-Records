@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getItemHistory } from '../api/client';
 import { parseAuditDetail } from '../utils/auditDetail';
+import { CWIcon, Chip } from './ChartwellUI';
 
 export default function ItemHistory({ itemId, refreshKey = 0 }) {
   const [expanded, setExpanded] = useState(false);
@@ -25,7 +26,6 @@ export default function ItemHistory({ itemId, refreshKey = 0 }) {
   }, [itemId]);
 
   useEffect(() => {
-    // Reset state when switching items
     setExpanded(false);
     setEntries([]);
     setLoadedItemId(null);
@@ -39,61 +39,67 @@ export default function ItemHistory({ itemId, refreshKey = 0 }) {
   }, [expanded, itemId, loadedItemId, refreshKey, loadHistory]);
 
   return (
-    <div className="pt-gutter-xs border-t border-light-outline-variant/60 mt-gutter-xs">
+    <div className="pt-2 border-t border-rule mt-2">
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         aria-expanded={expanded}
-        className="inline-flex items-center gap-1 font-label text-label-md text-light-primary hover:underline focus-visible:outline-none"
+        className="inline-flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[.08em] text-ink-2 hover:text-signal-ink transition-colors"
       >
-        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-          {expanded ? 'expand_less' : 'history'}
-        </span>
+        <CWIcon name="clock" className="w-3.5 h-3.5" />
         <span>Edit history</span>
       </button>
 
       {expanded && (
-        <div className="mt-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+        <div className="mt-3 border border-rule-2 bg-paper p-3.5 space-y-2 fadein">
           {loading ? (
-            <p className="font-body text-body-sm text-light-on-surface-variant">Loading history...</p>
+            <p className="font-mono text-[12px] text-ink-3">Loading history...</p>
           ) : errorMsg ? (
-            <p className="font-body text-body-sm text-high">{errorMsg}</p>
+            <p className="font-mono text-[12px] text-signal-ink">{errorMsg}</p>
           ) : entries.length === 0 ? (
-            <p className="font-body text-body-sm text-light-on-surface-variant">
+            <p className="font-mono text-[12px] text-ink-3">
               No edits or status changes recorded for this item.
             </p>
           ) : (
-            <ul className="flex flex-col divide-y divide-light-outline-variant/60">
-              {entries.map((entry) => {
+            <ul className="list-none space-y-3">
+              {entries.map((entry, idx) => {
                 const { changes, rawText } = parseAuditDetail(entry.detail);
+                const isLast = idx === entries.length - 1;
                 return (
-                  <li key={entry.id} className="py-1.5 first:pt-0 last:pb-0 flex flex-col gap-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm">
-                      <span className="font-mono text-mono-sm text-light-on-surface" title={entry.user_id || ''}>
-                        User: {entry.user_id || 'System'}
+                  <li key={entry.id} className="relative pl-5">
+                    <span className="absolute left-0 top-1.5 w-2.5 h-2.5 bg-signal" />
+                    {!isLast && (
+                      <span className="absolute left-[4px] top-4 -bottom-3 w-px bg-rule-2" />
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] text-ink-2 flex items-center gap-2">
+                        <span title={entry.user_id || ''}>
+                          User: {entry.user_id ? entry.user_id.slice(0, 8) : 'System'}
+                        </span>
+                        <Chip kind="ink">{entry.action || 'update'}</Chip>
                       </span>
-                      <span className="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">
+                      <span className="font-mono text-[11px] text-ink-3 tnum">
                         {entry.timestamp ? new Date(entry.timestamp).toLocaleString() : '—'}
                       </span>
                     </div>
                     {changes.length > 0 ? (
-                      <div className="flex flex-wrap gap-1.5">
-                        {changes.map((c, idx) => (
+                      <div className="flex flex-wrap gap-1.5 mt-1.5">
+                        {changes.map((c, cIdx) => (
                           <span
-                            key={idx}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-light-surface border border-light-outline-variant font-mono text-mono-sm text-light-on-surface"
+                            key={cIdx}
+                            className="inline-flex items-center gap-1.5 px-2 py-0.5 border border-rule-2 bg-paper-2 font-mono text-[12px]"
                           >
-                            <span className="font-semibold text-light-primary">{c.field}:</span>
-                            <span className="text-light-on-surface-variant line-through">{c.oldVal}</span>
+                            <span className="text-ink-3">{c.field}</span>
+                            <s className="text-ink-3">{c.oldVal}</s>
                             <span aria-hidden="true">→</span>
-                            <span className="font-semibold">{c.newVal}</span>
+                            <b className="text-ink">{c.newVal}</b>
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <span className="font-body text-body-sm text-light-on-surface-variant">
+                      <p className="font-mono text-[12px] text-ink-2 mt-1">
                         {rawText || 'Updated'}
-                      </span>
+                      </p>
                     )}
                   </li>
                 );
