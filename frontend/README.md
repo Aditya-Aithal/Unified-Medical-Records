@@ -1,6 +1,6 @@
 # ClarityChart — React Frontend
 
-Modern, clinical-grade React web application for the **Unified Medical Record Management & Analysis System**, built from the Stitch UI designs in `design/` conforming strictly to `API_CONTRACT.md`.
+Modern editorial React web application for the **Unified Medical Record Management & Analysis System** (ClarityChart), designed with the Chartwell aesthetic and conforming strictly to `API_CONTRACT.md`.
 
 ---
 
@@ -8,8 +8,8 @@ Modern, clinical-grade React web application for the **Unified Medical Record Ma
 
 - **Framework:** React 19 + Vite
 - **Routing:** React Router DOM (v7)
-- **Charts:** Plotly (`plotly.js-dist-min` + `react-plotly.js`)
-- **Styling:** Tailwind CSS (v3.4) with custom clinical theme tokens, Google Fonts (`Libre Franklin`, `Source Sans 3`, `Source Code Pro`), and Material Symbols Outlined
+- **Charts:** Custom responsive SVG longitudinal trend charts (`TrendChart.jsx`) with translucent reference range bands and out-of-range deviation markers
+- **Styling:** Tailwind CSS (v3.4) with Chartwell paper/ink/signal tokens, Google Fonts (`Instrument Serif`, `Schibsted Grotesk`, `JetBrains Mono`), and inline SVG icons (`ChartwellUI.jsx`)
 - **Networking:** Native `fetch` API only with standard Bearer JWT authorization and automatic 401 redirection
 - **Environment:** Node.js v18+ / v24+
 
@@ -57,7 +57,7 @@ npm run preview
 | **Patient EHR Hub** | `/patients/:id` | Doctor, Hospital Admin, Admin | ✅ Verified | Demographic header, active out-of-range lab alerts (`HIGH`/`LOW`), direct jump-to-item anchors, sidebar hospital name badge. |
 | **AI Summary** | `/patients/:id` | Doctor, Hospital Admin, Admin, Patient | ✅ Verified | Displays model name, timestamp, sentences with clickable citation pills (`[cite]`), jump-and-highlight on timeline cards, mandatory disclaimer text (*"AI-generated from stored records. Verify before clinical use."*), `POST /patients/:id/summary` generation button. |
 | **Unified Timeline** | `/patients/:id` (Tab 1) | Doctor, Hospital Admin, Admin, Patient | ✅ Verified | Chronological feed, category filter buttons (`all`, `lab`, `medication`, `diagnosis`), `from` and `to` date pickers, confidence chips, review status tags, deep-link anchor IDs (`#item-{id}`), expandable "Edit history" (`GET /items/{id}/history`) for doctor/hospital_admin/admin. |
-| **Lab Trends** | `/patients/:id` (Tab 2) | Doctor, Hospital Admin, Admin, Patient | ✅ Verified | Test series selector from `GET /patients/{id}/labs/tests`, interactive Plotly chart from `GET /patients/{id}/labs/trend?key=...`, green translucent normal reference band (`ref_low` to `ref_high`), out-of-range red markers. |
+| **Lab Trends** | `/patients/:id` (Tab 2) | Doctor, Hospital Admin, Admin, Patient | ✅ Verified | Test series selector from `GET /patients/{id}/labs/tests`, interactive SVG trend chart from `GET /patients/{id}/labs/trend?key=...`, translucent green normal reference band (`ref_low` to `ref_high`), out-of-range signal stems and markers. |
 | **Document Ingestion** | `/patients/:id` (Tab 3) | Doctor, Hospital Admin, Admin | ✅ Verified | Multipart upload (`POST /patients/{id}/documents`), polling `GET /documents/{id}` until done or failed, 409 conflict handling with `existing_document_id`, stored document history table. |
 | **Review Queue** | `/review-queue` | Doctor, Hospital Admin, Admin | ✅ Verified | Confidence threshold slider (default 0.80), hospital-scoped unreviewed item cards, side-by-side verification: page image fetched with Bearer auth (`GET /documents/{id}/pages/{page}/image`), normalized bounding box overlay (`bbox: [x0, y0, x1, y1]`), decision actions (`Confirm`, `Edit and save`, `Reject`) via `PATCH /items/{id}/review`, and expandable "Edit history". |
 | **My Record (Patient Portal)** | `/my-record` | Patient | ✅ Verified | Read-only view for patient user (`patient_id` from `/auth/me`), restricted sidebar navigation (displays hospital name badge; no upload dropzone, no review queue, no patient list, no summary generation, no edit history controls). |

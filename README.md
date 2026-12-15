@@ -6,17 +6,18 @@ Unified medical record management and clinical analysis system designed as a loc
 
 ## Key Capabilities
 
-- **Multimodal Document Ingestion:** Processes digital PDFs with text layers, scanned PDFs via PyMuPDF at 300 DPI, and noisy/rotated raster images (PNG/JPG) using OpenCV preprocessing (grayscale, deskew, denoise, adaptive thresholding) and Tesseract OCR.
+- **Multimodal Document Ingestion:** Processes digital PDFs with text layers, scanned PDFs via PyMuPDF at 300 DPI, and noisy/rotated raster images (PNG/JPG) using OpenCV preprocessing (grayscale, deskew, median denoise) and Tesseract OCR.
 - **Medical Concept Normalisation:** Fuzzy matches raw test names to canonical LOINC codes with Rapidfuzz (threshold $\ge 90$) and standardizes measurement units via reference mapping without altering numeric values.
 - **Clinical Platform & API (FastAPI):**
   - **At-Rest Encryption:** Uploaded documents are encrypted using Fernet symmetric encryption and decrypted strictly in memory.
-  - **RBAC & Authentication:** Role-based access control (Admin, Doctor, Patient) powered by PyJWT authentication and bcrypt password hashing.
+  - **RBAC, Multi-Hospital Tenancy & Authentication:** Role-based access control (`admin`, `hospital_admin`, `doctor`, `patient`) powered by PyJWT authentication and bcrypt password hashing, enforcing per-hospital patient isolation.
+  - **Cross-Hospital Access Requests:** Doctors from another hospital can submit read-only access requests with optional encrypted proof (`rapidfuzz` + advisory AI check), approved by the patient or owning hospital admin with configurable expiration.
   - **Unified Timeline:** Aggregates labs, medications, and diagnoses in descending chronological order with pagination and date filters.
   - **Automated Alerts:** Flags out-of-range lab results against reference bounds.
-  - **Audit Logging:** Tamper-evident logging of all resource access and mutation events.
-  - **Human-in-the-Loop Review Queue:** Surfaces low-confidence extractions ($< 0.8$) with page crop visualizer and real bounding boxes; in-queue edits immediately update patient records.
+  - **Audit Logging:** Tamper-evident append-only logging of all resource access, review diffs, and cross-hospital reads.
+  - **Human-in-the-Loop Review Queue:** Surfaces low-confidence extractions ($< 0.8$) with page crop visualizer, real bounding boxes, and edit history; in-queue edits immediately update patient records.
   - **Grounded AI Summaries:** Generates concise patient summaries with verifiable citations, automatically dropping uncited or hallucinated statements.
-- **Interactive Dashboard (Streamlit & Plotly):** Clinical web interface featuring longitudinal lab trend charts with reference bands, review queue management, and document uploads.
+- **ClarityChart Web UI (React + Vite + Tailwind CSS + SVG Trends):** Editorial clinical web interface featuring longitudinal SVG lab trend charts with reference bands, review queue management, document uploads, hospital directory, and cross-hospital access request workflows.
 
 ---
 
@@ -24,7 +25,7 @@ Unified medical record management and clinical analysis system designed as a loc
 
 ```mermaid
 flowchart LR
-    UI["React Frontend (Vite + Tailwind + Plotly)"] -->|REST + Bearer JWT| API["FastAPI Backend (backend/)"]
+    UI["ClarityChart Frontend (React + Vite + Tailwind + SVG)"] -->|REST + Bearer JWT| API["FastAPI Backend (backend/)"]
     API -->|Encrypt / Decrypt| ENC["Fernet File Store (uploads/*.enc)"]
     API -->|SQLAlchemy 2.x| DB["SQLite Database (10 tables)"]
     API -->|BackgroundTasks| BG["process_document Worker"]
@@ -55,7 +56,7 @@ flowchart TD
     NORM --> CONF{"Confidence < 0.8?"}
     TXT --> CONF
     CONF -->|Yes| RQ["Review Queue (Page Image + BBox + Edit History)"]
-    CONF -->|No| CLI["Unified Timeline, Plotly Lab Trends & Rule-Based Alerts"]
+    CONF -->|No| CLI["Unified Timeline, SVG Lab Trends & Rule-Based Alerts"]
     RQ --> CLI
     CLI --> SUM["Citation-Verified AI Summary & Cross-Hospital Access Grants"]
 ```
@@ -67,7 +68,7 @@ flowchart TD
 | Component | Technologies |
 |---|---|
 | **Backend & API** | Python 3.12, FastAPI, SQLAlchemy 2.0, Pydantic v2, PyJWT, Cryptography (Fernet), SQLite |
-| **Frontend & UI** | Streamlit, Plotly Graph Objects, Pillow |
+| **Frontend & UI** | React 19, Vite, Tailwind CSS, React Router v7, Custom SVG Trend Charts |
 | **Pipeline & OCR** | OpenCV (`opencv-python-headless`), Tesseract OCR (`pytesseract`), PyMuPDF, `pdfplumber` |
 | **Normalisation & Eval** | Rapidfuzz, `jiwer`, scikit-learn, ReportLab |
 | **Testing** | pytest, HTTPX (ASGITransport) |
@@ -77,7 +78,7 @@ flowchart TD
 ## Quickstart
 
 ### Prerequisites
-- **Python 3.11+**
+- **Python 3.12+**
 - **Node.js 18+ & npm** (for the React frontend)
 - **Tesseract OCR** installed on system PATH:
   - **Windows:** Download from [UB-Mannheim/tesseract](https://github.com/UB-Mannheim/tesseract/wiki).
@@ -117,9 +118,9 @@ flowchart TD
    python -m backend.seed
    ```
    *Pre-seeded demo accounts:*
-   - **Doctor:** `dr_rao` / `doctor123`
-   - **Admin:** `admin` / `admin123`
-   - **Patient:** `patient_01` / `patient123`
+   - **System Admin:** `admin` / `admin123` (all hospitals)
+   - **Metro General Hospital (Hospital A):** `h_admin_a` / `hadmin123` (hospital admin), `dr_rao` / `doctor123` (doctor), `patient_01` / `patient123` (patient)
+   - **City Heart Institute (Hospital B):** `h_admin_b` / `hadmin123` (hospital admin), `dr_sen` / `doctor123` (doctor)
 
 ---
 
@@ -139,17 +140,17 @@ flowchart TD
    ```
    Clinical interface: `http://localhost:5173`.
 
-3. **Start the Streamlit Dashboard (legacy alternative):**
-   ```bash
-   streamlit run dashboard/app.py
+3. **Optional — Run Automated Playwright Demos:**
+   ```powershell
+   demo\venv\Scripts\python -m demo.cross_hospital_demo --gap 3
    ```
-   Dashboard interface: `http://localhost:8501`.
+   See `demo/README.md` for the phone-controlled full 8-scene demo runner.
 
 ---
 
 ## Testing & Evaluation
 
-- **Run complete test suite (39 tests):**
+- **Run complete test suite (58 tests):**
   ```bash
   pytest tests/ -v
   ```
