@@ -71,8 +71,6 @@ flowchart TD
 | **Frontend & UI** | React 19, Vite, Tailwind CSS, React Router v7, Custom SVG Trend Charts |
 | **Pipeline & OCR** | OpenCV (`opencv-python-headless`), Tesseract OCR (`pytesseract`), PyMuPDF, `pdfplumber` |
 | **Normalisation & Eval** | Rapidfuzz, `jiwer`, scikit-learn, ReportLab |
-| **Testing** | pytest, HTTPX (ASGITransport) |
-
 ---
 
 ## Quickstart
@@ -145,21 +143,3 @@ flowchart TD
    demo\venv\Scripts\python -m demo.cross_hospital_demo --gap 3
    ```
    See `demo/README.md` for the phone-controlled full 8-scene demo runner.
-
----
-
-## Testing & Evaluation
-
-- **Run complete test suite (58 tests):**
-  ```bash
-  pytest tests/ -v
-  ```
-- **Run contract and integration tests only:**
-  ```bash
-  pytest tests/test_contract.py tests/integration/ -v
-  ```
-- **Run synthetic benchmark evaluation:**
-  ```bash
-  python -m eval.run_eval
-  ```
-  Evaluates CER/WER on noisy scans and extraction Precision/Recall/F1 across 40 synthetic files, outputting tables to `eval/results.md`.
