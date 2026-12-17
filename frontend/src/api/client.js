@@ -295,3 +295,40 @@ export async function decideAccessRequest(requestId, action, durationHours = 24)
 export async function getAccessRequestProofBlob(requestId) {
   return apiFetch(`/access-requests/${requestId}/proof`);
 }
+
+// Surgical Plans API
+export async function getPlans(patientId) {
+  return apiFetch(`/patients/${patientId}/plans`);
+}
+
+export async function createPlan(patientId, { procedure_name, description, annotations, publish, file }) {
+  const formData = new FormData();
+  formData.append('procedure_name', procedure_name);
+  formData.append('description', description);
+  formData.append('annotations', JSON.stringify(annotations));
+  formData.append('publish', publish ? 'true' : 'false');
+  formData.append('file', file);
+  return apiFetch(`/patients/${patientId}/plans`, { method: 'POST', body: formData });
+}
+
+export async function updatePlan(planId, payload) {
+  return apiFetch(`/plans/${planId}`, { method: 'PUT', body: JSON.stringify(payload) });
+}
+
+export async function getPlanImageBlob(planId) {
+  return apiFetch(`/plans/${planId}/image`);
+}
+
+export async function askPlan(planId, question, history = []) {
+  return apiFetch(`/plans/${planId}/ask`, {
+    method: 'POST',
+    body: JSON.stringify({ question, history }),
+  });
+}
+
+export async function askRecords(patientId, question, history = []) {
+  return apiFetch(`/patients/${patientId}/ask`, {
+    method: 'POST',
+    body: JSON.stringify({ question, history }),
+  });
+}

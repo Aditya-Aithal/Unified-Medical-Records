@@ -11,10 +11,13 @@ import {
   getAlerts,
   getSummary,
   generateSummary,
+  askRecords,
 } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import TrendChart from '../components/TrendChart';
 import ItemHistory from '../components/ItemHistory';
+import SurgicalPlans from '../components/SurgicalPlans';
+import AskChat from '../components/AskChat';
 import { CWIcon, Chip, StatusChip, ConfidenceMeter, RangeRuler } from '../components/ChartwellUI';
 
 export default function PatientPage({ forcedPatientId = null, readOnly = false }) {
@@ -570,6 +573,8 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
           { key: 'timeline', label: 'Timeline', icon: 'list' },
           { key: 'trends', label: 'Lab trends', icon: 'trend' },
           { key: 'documents', label: 'Documents', icon: 'upload' },
+          { key: 'plans', label: 'Surgical plans', icon: 'edit' },
+          { key: 'ask', label: 'Ask AI', icon: 'search' },
         ].map((tab) => {
           const active = activeTab === tab.key;
           return (
@@ -871,6 +876,23 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
               </div>
             )}
           </div>
+        )}
+
+        {/* TAB 5: ASK AI ABOUT THE RECORD */}
+        {activeTab === 'ask' && (
+          <div className="fadein max-w-[720px]">
+            <AskChat
+              label="Ask about my record"
+              subtitle="Ask about your results, medicines or diagnoses. Answers are based on the records stored here."
+              starters={['What do my latest results mean?', 'Is anything out of range?']}
+              ask={(q, history) => askRecords(patientId, q, history)}
+            />
+          </div>
+        )}
+
+        {/* TAB 4: SURGICAL PLANS */}
+        {activeTab === 'plans' && (
+          <SurgicalPlans patientId={patientId} canEdit={!isReadOnly} />
         )}
 
         {/* TAB 3: DOCUMENTS */}

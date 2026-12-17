@@ -33,6 +33,8 @@ from backend.access_requests import router as access_requests_router
 from backend.alerts import router as alerts_router
 from backend.audit import _format_utc, audit_row_to_dict, create_audit_router, log_audit
 from backend.auth import APIError, require_roles, router as auth_router
+from backend.plans import router as plans_router
+from backend.record_chat import router as record_chat_router
 from backend.summary import router as summary_router
 from backend.config import settings
 from backend.crypto import decrypt_bytes, encrypt_bytes
@@ -85,6 +87,8 @@ app.include_router(auth_router)
 app.include_router(access_requests_router)
 app.include_router(alerts_router)
 app.include_router(summary_router)
+app.include_router(plans_router)
+app.include_router(record_chat_router)
 app.include_router(
     create_audit_router(require_roles("admin", "hospital_admin", resource_type="audit_log"))
 )

@@ -14,14 +14,6 @@ const TICKER_FILES = [
   'CBC_0116.pdf',
 ];
 
-const DEMO_ACCOUNTS = [
-  { label: 'Doctor', user: 'dr_rao', pass: 'doctor123', meta: 'dr_rao · Hospital A' },
-  { label: 'Admin', user: 'admin', pass: 'admin123', meta: 'admin · All hospitals' },
-  { label: 'Patient', user: 'patient_01', pass: 'patient123', meta: 'patient_01 · Own record' },
-  { label: 'Hospital Admin A', user: 'h_admin_a', pass: 'hadmin123', meta: 'h_admin_a · Hospital A' },
-  { label: 'Doctor B (dr_sen)', user: 'dr_sen', pass: 'doctor123', meta: 'dr_sen · Hospital B', span2: true },
-];
-
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -62,12 +54,6 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleQuickFill = (u, p) => {
-    setUsername(u);
-    setPassword(p);
-    setErrorMsg('');
   };
 
   return (
@@ -226,7 +212,7 @@ export default function Login() {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="dr_rao"
+              placeholder="Username"
               autoComplete="off"
               required
               className={`mt-1 w-full bg-transparent border-0 border-b-2 ${
@@ -244,7 +230,7 @@ export default function Login() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Password"
                 autoComplete="new-password"
                 required
                 className={`mt-1 w-full bg-transparent border-0 border-b-2 ${
@@ -277,27 +263,6 @@ export default function Login() {
                 Enter
               </kbd>
             </span>
-          </div>
-
-          <div className="border-t border-rule pt-5">
-            <p className="font-mono text-label uppercase text-ink-3">Demo accounts</p>
-            <div className="mt-3 grid grid-cols-2 max-[420px]:grid-cols-1 gap-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.user}
-                  type="button"
-                  onClick={() => handleQuickFill(acc.user, acc.pass)}
-                  className={`text-left border bg-paper-2 px-3 py-2.5 transition-colors duration-150 ${
-                    username === acc.user ? 'border-ink' : 'border-rule-2 hover:border-ink'
-                  } ${acc.span2 ? 'col-span-2 max-[420px]:col-span-1' : ''}`}
-                >
-                  <span className="block font-semibold text-[14px] leading-5">
-                    {acc.label}
-                  </span>
-                  <span className="block font-mono text-[12px] text-ink-3">{acc.meta}</span>
-                </button>
-              ))}
-            </div>
           </div>
         </form>
 

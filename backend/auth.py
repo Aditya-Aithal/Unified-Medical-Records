@@ -20,6 +20,7 @@ from backend.models import (
     LabResultRecord,
     MedicationRecord,
     Patient,
+    SurgicalPlan,
     User,
 )
 
@@ -129,6 +130,13 @@ def _resolve_target_patient_id(
         if record is None:
             raise APIError(404, "not_found", "Item not found.")
         return record.patient_id, item_id, "Item not found."
+
+    plan_id = request.path_params.get("plan_id")
+    if plan_id:
+        plan = db.get(SurgicalPlan, plan_id)
+        if plan is None:
+            raise APIError(404, "not_found", "Plan not found.")
+        return plan.patient_id, plan_id, "Plan not found."
 
     request_id = request.path_params.get("request_id")
     if request_id:
