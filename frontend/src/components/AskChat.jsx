@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 const inputCls =
   'w-full bg-paper border border-rule px-3 py-2 text-[14px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink';
@@ -13,6 +13,12 @@ export default function AskChat({ label, subtitle, starters = [], ask }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [disclaimer, setDisclaimer] = useState('');
+  const listRef = useRef(null);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, busy, error]);
 
   const send = async (text) => {
     const q = text.trim();
@@ -39,7 +45,7 @@ export default function AskChat({ label, subtitle, starters = [], ask }) {
         <h3 className="font-serif text-[22px] leading-tight">{label}</h3>
         {subtitle && <p className="text-[13px] text-ink-2">{subtitle}</p>}
       </div>
-      <div className="px-4 py-3 space-y-3 max-h-[320px] overflow-y-auto" aria-live="polite">
+      <div ref={listRef} className="px-4 py-3 space-y-3 max-h-[320px] overflow-y-auto" aria-live="polite">
         {messages.length === 0 && (
           <div className="flex flex-wrap gap-2">
             {starters.map((s) => (
