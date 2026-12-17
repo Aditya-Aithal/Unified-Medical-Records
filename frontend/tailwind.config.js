@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+const SANS = ['"IBM Plex Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'];
+
 export default {
   content: [
     "./index.html",
@@ -43,18 +45,19 @@ export default {
         'light-outline': '#6F6858',
         'light-outline-variant': '#D9D1BF',
       },
+      // Typography lives here: one sans family for everything, mono only for IDs, filenames and raw audit detail.
       fontFamily: {
-        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
-        sans: ['"Schibsted Grotesk"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
-        display: ['"Instrument Serif"', 'Georgia', 'serif'],
-        headline: ['"Instrument Serif"', 'Georgia', 'serif'],
-        title: ['"Schibsted Grotesk"', 'system-ui', 'sans-serif'],
-        body: ['"Schibsted Grotesk"', 'system-ui', 'sans-serif'],
-        label: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        sans: SANS,
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'Consolas', 'monospace'],
+        display: SANS,
+        headline: SANS,
+        title: SANS,
+        body: SANS,
+        label: SANS,
       },
       fontSize: {
-        label: ['12px', { lineHeight: '16px', letterSpacing: '0.14em' }],
+        // field and column labels: sentence case, medium weight, no tracking
+        label: ['13px', { lineHeight: '18px', letterSpacing: '0.005em', fontWeight: '500' }],
       },
       boxShadow: {
         hard: '6px 6px 0 #16140F',
@@ -73,5 +76,16 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Role classes replace the old serif display styles (size and line height stay with each element).
+    ({ addUtilities }) =>
+      addUtilities({
+        '.type-brand': { fontWeight: '600', letterSpacing: '-0.02em' },
+        '.type-page': { fontWeight: '600', letterSpacing: '-0.02em', textWrap: 'balance' },
+        '.type-title': { fontWeight: '600', letterSpacing: '-0.015em', textWrap: 'balance' },
+        '.type-section': { fontWeight: '600', letterSpacing: '-0.01em', textWrap: 'balance' },
+        '.type-figure': { fontWeight: '500', letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' },
+        '.type-prose': { fontWeight: '400', letterSpacing: '0', textWrap: 'pretty' },
+      }),
+  ],
 };

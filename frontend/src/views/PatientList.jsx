@@ -163,7 +163,7 @@ export default function PatientList() {
   return (
     <main className="flex-1 min-w-0 px-10 max-md:px-5 pt-5 pb-20">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="font-mono text-[12px] text-ink-3 flex gap-2 items-center h-7">
+      <nav aria-label="Breadcrumb" className="text-[12px] text-ink-3 flex gap-2 items-center h-7">
         <span className="text-ink" aria-current="page">
           Patients
         </span>
@@ -172,8 +172,8 @@ export default function PatientList() {
       {/* Editorial Header & Search Controls */}
       <div className="flex flex-wrap items-end justify-between gap-6 pt-3 pb-7 reveal" style={{ '--i': 0 }}>
         <div>
-          <h1 className="font-serif text-[clamp(52px,5.5vw,84px)] leading-[.95]">Patients</h1>
-          <p className="font-mono text-[13px] text-ink-3 mt-2 tnum">
+          <h1 className="type-page text-[36px] leading-[1.1]">Patients</h1>
+          <p className="text-[13px] text-ink-3 mt-2 tnum">
             {total} on record ·{' '}
             <span className="text-signal-ink">{totalAlertsOnPage} open alerts</span> ·{' '}
             {isAdmin ? 'all hospitals' : user?.hospital_name || 'your hospital'}
@@ -197,7 +197,7 @@ export default function PatientList() {
             </label>
             <button
               type="submit"
-              className="px-4 py-2.5 border border-ink font-mono text-[12px] uppercase tracking-[.08em] hover:bg-paper-3 transition-colors"
+              className="px-4 py-2.5 border border-ink text-label hover:bg-paper-3 transition-colors"
             >
               Search
             </button>
@@ -230,7 +230,7 @@ export default function PatientList() {
           <button
             type="button"
             onClick={fetchPatients}
-            className="px-3 py-1 border border-signal text-[12px] font-mono uppercase hover:bg-paper-2"
+            className="px-3 py-1 border border-signal text-label hover:bg-paper-2"
           >
             Retry
           </button>
@@ -248,7 +248,7 @@ export default function PatientList() {
         ) : patients.length === 0 ? (
           <div className="border-t-2 border-ink py-20 flex flex-col items-center text-center fadein">
             <CWIcon name="patients" className="w-10 h-10 text-ink-3" />
-            <h3 className="font-serif text-[40px] leading-none mt-5">No patients found</h3>
+            <h3 className="type-title text-[28px] leading-[1.15] mt-5">No patients found</h3>
             <p className="text-ink-2 mt-3 max-w-[420px]">
               {searchQuery
                 ? `No patient matches "${searchQuery}".`
@@ -281,7 +281,7 @@ export default function PatientList() {
           <div className="border-t-2 border-ink overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="font-mono text-label uppercase text-ink-3">
+                <tr className="text-label text-ink-3">
                   <th className="py-3 pr-4 font-normal">Patient</th>
                   <th className="py-3 px-4 font-normal">Sex · DOB</th>
                   <th className="py-3 px-4 font-normal max-lg:hidden">Docs</th>
@@ -304,35 +304,35 @@ export default function PatientList() {
                         >
                           {patient.full_name}
                         </button>
-                        <p className="font-mono text-[12px] text-ink-3">
+                        <p className="text-[12px] text-ink-3">
                           {patient.external_id || 'no external ID'}
                         </p>
                       </td>
-                      <td className="py-4 px-4 font-mono text-[13px] text-ink-2 capitalize tnum">
+                      <td className="py-4 px-4 text-[13px] text-ink-2 capitalize tnum">
                         {patient.sex} · {patient.date_of_birth}
                       </td>
-                      <td className="py-4 px-4 font-serif text-[30px] leading-none tnum max-lg:hidden">
+                      <td className="py-4 px-4 type-figure text-[24px] leading-none tnum max-lg:hidden">
                         {counts.docs ?? '—'}
                       </td>
                       <td className="py-4 px-4">
                         {counts.alerts === undefined || counts.alerts === null ? (
-                          <span className="font-mono text-[12px] text-ink-3">—</span>
+                          <span className="text-[12px] text-ink-3">—</span>
                         ) : counts.alerts > 0 ? (
                           <Chip kind="hi">
                             <CWIcon name="alert" className="w-3 h-3" />
                             {counts.alerts} alerts
                           </Chip>
                         ) : (
-                          <span className="font-mono text-[12px] text-ok">clear</span>
+                          <span className="text-[12px] text-ok">clear</span>
                         )}
                       </td>
                       <td className="py-4 px-4">
                         {counts.review === undefined || counts.review === null ? (
-                          <span className="font-mono text-[12px] text-ink-3">—</span>
+                          <span className="text-[12px] text-ink-3">—</span>
                         ) : counts.review > 0 ? (
                           <Chip kind="wn">{counts.review} to review</Chip>
                         ) : (
-                          <span className="font-mono text-[12px] text-ink-3">—</span>
+                          <span className="text-[12px] text-ink-3">—</span>
                         )}
                       </td>
                       {isAdmin && (
@@ -360,7 +360,7 @@ export default function PatientList() {
         {/* Pagination */}
         {!loading && total > 0 && (
           <div className="border-t border-ink pt-4 mt-1 flex flex-wrap items-center justify-between gap-4">
-            <span className="font-mono text-[12px] text-ink-3 tnum">
+            <span className="text-[12px] text-ink-3 tnum">
               Showing {offset + 1}–{Math.min(offset + limit, total)} of {total} (Page {currentPage} of {totalPages})
             </span>
             {totalPages > 1 && (
@@ -369,7 +369,7 @@ export default function PatientList() {
                   type="button"
                   disabled={offset === 0}
                   onClick={() => setOffset(Math.max(0, offset - limit))}
-                  className="px-3 py-1.5 border border-ink font-mono text-[12px] uppercase tracking-[.08em] hover:bg-paper-3 disabled:border-rule disabled:text-[#8A8372] disabled:hover:bg-transparent"
+                  className="px-3 py-1.5 border border-ink text-label hover:bg-paper-3 disabled:border-rule disabled:text-[#8A8372] disabled:hover:bg-transparent"
                 >
                   Previous
                 </button>
@@ -377,7 +377,7 @@ export default function PatientList() {
                   type="button"
                   disabled={offset + limit >= total}
                   onClick={() => setOffset(offset + limit)}
-                  className="px-3 py-1.5 border border-ink font-mono text-[12px] uppercase tracking-[.08em] hover:bg-paper-3 disabled:border-rule disabled:text-[#8A8372] disabled:hover:bg-transparent"
+                  className="px-3 py-1.5 border border-ink text-label hover:bg-paper-3 disabled:border-rule disabled:text-[#8A8372] disabled:hover:bg-transparent"
                 >
                   Next
                 </button>
@@ -402,8 +402,8 @@ export default function PatientList() {
           >
             <div className="flex items-start justify-between p-8 border-b-2 border-ink">
               <div>
-                <p className="font-mono text-label uppercase text-signal-ink">New record</p>
-                <h2 className="font-serif text-[42px] leading-none mt-2">Create patient</h2>
+                <p className="text-label text-signal-ink">New record</p>
+                <h2 className="type-title text-[28px] leading-[1.15] mt-2">Create patient</h2>
               </div>
               <button
                 type="button"
@@ -438,7 +438,7 @@ export default function PatientList() {
                 )}
 
                 <div>
-                  <label className="font-mono text-label uppercase text-ink-3" htmlFor="np-name">
+                  <label className="text-label text-ink-3" htmlFor="np-name">
                     Full Name <span className="text-signal-ink">*</span>
                   </label>
                   <input
@@ -453,7 +453,7 @@ export default function PatientList() {
                 </div>
 
                 <div>
-                  <label className="font-mono text-label uppercase text-ink-3" htmlFor="np-dob">
+                  <label className="text-label text-ink-3" htmlFor="np-dob">
                     Date of Birth <span className="text-signal-ink">*</span>
                   </label>
                   <input
@@ -462,12 +462,12 @@ export default function PatientList() {
                     required
                     value={newPatient.date_of_birth}
                     onChange={(e) => setNewPatient({ ...newPatient, date_of_birth: e.target.value })}
-                    className={`${fieldCls} mt-1.5 font-mono`}
+                    className={`${fieldCls} mt-1.5 `}
                   />
                 </div>
 
                 <div>
-                  <label className="font-mono text-label uppercase text-ink-3" htmlFor="np-sex">
+                  <label className="text-label text-ink-3" htmlFor="np-sex">
                     Sex
                   </label>
                   <select
@@ -484,7 +484,7 @@ export default function PatientList() {
                 </div>
 
                 <div>
-                  <label className="font-mono text-label uppercase text-ink-3" htmlFor="np-ext">
+                  <label className="text-label text-ink-3" htmlFor="np-ext">
                     External ID <span className="normal-case tracking-normal text-ink-3">(optional)</span>
                   </label>
                   <input
@@ -502,7 +502,7 @@ export default function PatientList() {
 
                 {isAdmin && (
                   <div>
-                    <label className="font-mono text-label uppercase text-ink-3" htmlFor="np-hosp">
+                    <label className="text-label text-ink-3" htmlFor="np-hosp">
                       Hospital <span className="text-signal-ink">*</span>
                     </label>
                     <select

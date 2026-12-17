@@ -277,29 +277,29 @@ export default function ReviewQueue() {
       {/* Header & Controls */}
       <header className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-rule">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+          <span className="text-label text-ink-3">
             Extraction Verification
           </span>
-          <h1 className="font-serif text-[34px] leading-tight text-ink mt-1">Review queue</h1>
+          <h1 className="type-page text-[36px] leading-[1.1] text-ink mt-1">Review queue</h1>
           <p className="text-[13px] text-ink-2 mt-1">
             Unreviewed extracted items below the confidence threshold ({total} remaining).
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          <div className="hidden xl:flex items-center gap-3 text-[11px] font-mono text-ink-3">
+          <div className="hidden xl:flex items-center gap-3 text-[11px] text-ink-3">
             <span><kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">J</kbd>/<kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">K</kbd> next/prev</span>
             <span><kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">E</kbd> edit</span>
             <span><kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">Enter</kbd> confirm</span>
             <span><kbd className="px-1.5 py-0.5 bg-paper-2 border border-rule text-ink">Del</kbd> reject</span>
           </div>
 
-          <label className="flex items-center gap-2 bg-paper-2 border border-rule px-3 py-1.5 text-[12px] font-mono text-ink">
-            <span className="text-ink-3 uppercase tracking-[0.08em] text-[10px]">Confidence below</span>
+          <label className="flex items-center gap-2 bg-paper-2 border border-rule px-3 py-1.5 text-[12px] text-ink">
+            <span className="text-ink-3 text-label">Confidence below</span>
             <select
               value={threshold.toFixed(2)}
               onChange={(e) => setThreshold(parseFloat(e.target.value))}
-              className="bg-transparent font-mono font-semibold text-ink focus:outline-none cursor-pointer"
+              className="bg-transparent font-semibold text-ink focus:outline-none cursor-pointer"
             >
               <option value="0.60">0.60</option>
               <option value="0.70">0.70</option>
@@ -320,7 +320,7 @@ export default function ReviewQueue() {
       {actionSuccessMsg && (
         <div
           role="status"
-          className="border-l-2 border-ok bg-success-container text-on-success-container px-4 py-3 text-[13px] font-mono"
+          className="border-l-2 border-ok bg-success-container text-on-success-container px-4 py-3 text-[13px] "
         >
           {actionSuccessMsg}
         </div>
@@ -338,7 +338,7 @@ export default function ReviewQueue() {
             <CWIcon name="check" className="w-5 h-5" />
           </div>
           <div className="max-w-md">
-            <h2 className="font-serif text-[26px] text-ink">
+            <h2 className="type-section text-[22px] leading-[1.25] text-ink">
               All low-confidence items reviewed
             </h2>
             <p className="text-[13px] text-ink-2 mt-1">
@@ -400,7 +400,7 @@ export default function ReviewQueue() {
             <div className="lg:col-span-7 bg-paper-2 border border-rule flex flex-col">
               <header className="px-4 py-3 border-b border-rule flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                  <div className="text-label text-ink-3">
                     Source Document Scan
                   </div>
                   <div className="text-[13px] font-medium text-ink truncate">
@@ -408,7 +408,7 @@ export default function ReviewQueue() {
                   </div>
                 </div>
                 {docDetails?.page_count > 1 && (
-                  <div className="flex items-center gap-2 font-mono text-[11px] shrink-0">
+                  <div className="flex items-center gap-2 text-[11px] shrink-0">
                     <button
                       type="button"
                       disabled={currentPage <= 1}
@@ -451,7 +451,7 @@ export default function ReviewQueue() {
                         className="bbox absolute border-2 border-signal bg-signal/15 pointer-events-none"
                         style={bboxStyle}
                       >
-                        <span className="absolute -top-5 left-0 px-1.5 py-0.5 bg-signal text-white font-mono text-[10px] uppercase tracking-wider whitespace-nowrap">
+                        <span className="absolute -top-5 left-0 px-1.5 py-0.5 bg-signal text-white text-label whitespace-nowrap">
                           {selectedItem.item_type}: {(selectedItem.confidence * 100).toFixed(0)}%
                         </span>
                       </div>
@@ -461,7 +461,7 @@ export default function ReviewQueue() {
 
                 {imageLoading && (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <span className="px-3 py-1.5 bg-ink text-paper font-mono text-[11px] uppercase tracking-wider">
+                    <span className="px-3 py-1.5 bg-ink text-paper text-label ">
                       Decrypting &amp; rendering page...
                     </span>
                   </div>
@@ -473,10 +473,10 @@ export default function ReviewQueue() {
             <div className="lg:col-span-5 bg-paper-2 border-2 border-ink p-6 flex flex-col gap-5 shadow-hard">
               <header className="flex items-start justify-between gap-3 pb-4 border-b border-rule">
                 <div className="min-w-0">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+                  <span className="text-label text-ink-3">
                     {selectedItem.item_type} Review
                   </span>
-                  <h2 className="font-serif text-[26px] leading-tight text-ink mt-1 truncate">
+                  <h2 className="type-section text-[22px] leading-[1.25] text-ink mt-1 truncate">
                     {selectedItem.item_type === 'lab'
                       ? editFields.test_name || 'Lab result'
                       : selectedItem.item_type === 'medication'
@@ -485,10 +485,10 @@ export default function ReviewQueue() {
                   </h2>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                  <span className="text-label text-ink-3">
                     Confidence
                   </span>
-                  <span className="px-2 py-0.5 bg-warn-soft text-warn font-mono text-[12px] font-semibold tnum">
+                  <span className="px-2 py-0.5 bg-warn-soft text-warn text-[12px] font-semibold tnum">
                     {selectedItem.confidence.toFixed(2)}
                   </span>
                 </div>
@@ -498,7 +498,7 @@ export default function ReviewQueue() {
                 {selectedItem.item_type === 'lab' && (
                   <>
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                      <span className="text-label text-ink-3">
                         Test name
                       </span>
                       <input
@@ -512,7 +512,7 @@ export default function ReviewQueue() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        <span className="text-label text-ink-3">
                           Value
                         </span>
                         <input
@@ -520,25 +520,25 @@ export default function ReviewQueue() {
                           step="any"
                           value={editFields.value || ''}
                           onChange={(e) => setEditFields({ ...editFields, value: e.target.value })}
-                          className={`${fieldCls} font-mono tnum`}
+                          className={`${fieldCls} tnum`}
                         />
                       </label>
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        <span className="text-label text-ink-3">
                           Unit
                         </span>
                         <input
                           type="text"
                           value={editFields.unit || ''}
                           onChange={(e) => setEditFields({ ...editFields, unit: e.target.value })}
-                          className={`${fieldCls} font-mono`}
+                          className={`${fieldCls} `}
                         />
                       </label>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        <span className="text-label text-ink-3">
                           Ref low
                         </span>
                         <input
@@ -547,11 +547,11 @@ export default function ReviewQueue() {
                           value={editFields.ref_low || ''}
                           onChange={(e) => setEditFields({ ...editFields, ref_low: e.target.value })}
                           placeholder="Optional"
-                          className={`${fieldCls} font-mono tnum`}
+                          className={`${fieldCls} tnum`}
                         />
                       </label>
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        <span className="text-label text-ink-3">
                           Ref high
                         </span>
                         <input
@@ -560,7 +560,7 @@ export default function ReviewQueue() {
                           value={editFields.ref_high || ''}
                           onChange={(e) => setEditFields({ ...editFields, ref_high: e.target.value })}
                           placeholder="Optional"
-                          className={`${fieldCls} font-mono tnum`}
+                          className={`${fieldCls} tnum`}
                         />
                       </label>
                     </div>
@@ -570,7 +570,7 @@ export default function ReviewQueue() {
                 {selectedItem.item_type === 'medication' && (
                   <>
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                      <span className="text-label text-ink-3">
                         Medication name
                       </span>
                       <input
@@ -584,7 +584,7 @@ export default function ReviewQueue() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        <span className="text-label text-ink-3">
                           Dose
                         </span>
                         <input
@@ -592,11 +592,11 @@ export default function ReviewQueue() {
                           value={editFields.dose || ''}
                           onChange={(e) => setEditFields({ ...editFields, dose: e.target.value })}
                           placeholder="e.g. 500 mg"
-                          className={`${fieldCls} font-mono`}
+                          className={`${fieldCls} `}
                         />
                       </label>
                       <label className="flex flex-col gap-1.5">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                        <span className="text-label text-ink-3">
                           Frequency
                         </span>
                         <input
@@ -610,7 +610,7 @@ export default function ReviewQueue() {
                     </div>
 
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                      <span className="text-label text-ink-3">
                         Duration
                       </span>
                       <input
@@ -627,7 +627,7 @@ export default function ReviewQueue() {
                 {selectedItem.item_type === 'diagnosis' && (
                   <>
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                      <span className="text-label text-ink-3">
                         Diagnosis description
                       </span>
                       <textarea
@@ -640,7 +640,7 @@ export default function ReviewQueue() {
                     </label>
 
                     <label className="flex flex-col gap-1.5">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                      <span className="text-label text-ink-3">
                         ICD-10 Code
                       </span>
                       <input
@@ -648,7 +648,7 @@ export default function ReviewQueue() {
                         value={editFields.icd10_code || ''}
                         onChange={(e) => setEditFields({ ...editFields, icd10_code: e.target.value })}
                         placeholder="e.g. E11.9"
-                        className={`${fieldCls} font-mono`}
+                        className={`${fieldCls} `}
                       />
                     </label>
                   </>

@@ -6,7 +6,7 @@ import { Chip, CWIcon } from './ChartwellUI';
 
 const inputCls =
   'w-full bg-paper border border-rule px-3 py-2 text-[14px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink';
-const labelCls = 'font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3';
+const labelCls = 'text-label text-ink-3';
 const btnPrimary =
   'inline-flex items-center gap-2 border-2 border-signal bg-signal text-paper-2 px-4 py-2 font-semibold text-[14px] hover:bg-signal-ink disabled:opacity-50';
 const btnGhost =
@@ -47,13 +47,13 @@ function PlanViewer({ plan, canEdit, onEdit, onTogglePublish, busy }) {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] fadein">
       <div>
         <div className="flex flex-wrap items-center gap-3 mb-3">
-          <h2 className="font-serif text-[34px] leading-[1.05]">{plan.procedure_name}</h2>
+          <h2 className="type-title text-[28px] leading-[1.15]">{plan.procedure_name}</h2>
           <Chip kind={plan.status === 'published' ? 'ok' : 'mute'}>{plan.status}</Chip>
         </div>
         {url ? (
           <AnnotatedImage src={url} annotations={plan.annotations} selectedId={hover} onSelect={setHover} />
         ) : (
-          <p className="font-mono text-[12px] text-ink-3">Loading scan…</p>
+          <p className="text-[12px] text-ink-3">Loading scan…</p>
         )}
         {canEdit && (
           <div className="flex gap-3 mt-4">
@@ -70,7 +70,7 @@ function PlanViewer({ plan, canEdit, onEdit, onTogglePublish, busy }) {
         <section>
           <h3 className={labelCls}>Procedure explained</h3>
           <p className="mt-2 text-[15px] whitespace-pre-wrap">{plan.description || 'No explanation added.'}</p>
-          <p className="mt-2 font-mono text-[11px] text-ink-3">
+          <p className="mt-2 text-[11px] text-ink-3">
             By {plan.author || 'unknown'} · {new Date(plan.updated_at).toLocaleDateString()}
           </p>
         </section>
@@ -85,7 +85,7 @@ function PlanViewer({ plan, canEdit, onEdit, onTogglePublish, busy }) {
                     onClick={() => setHover(a.id === hover ? null : a.id)}
                     className={`w-full text-left flex gap-3 px-2 py-1.5 border ${a.id === hover ? 'border-ink bg-paper-3' : 'border-transparent hover:border-rule'}`}
                   >
-                    <span className="font-mono font-bold text-signal">{i + 1}</span>
+                    <span className="font-bold text-signal">{i + 1}</span>
                     <span className="text-[14px]">{a.label || '(no label)'}</span>
                   </button>
                 </li>
@@ -101,7 +101,7 @@ function PlanViewer({ plan, canEdit, onEdit, onTogglePublish, busy }) {
             ask={(q, history) => askPlan(plan.plan_id, q, history)}
           />
         ) : (
-          <p className="font-mono text-[12px] text-ink-3">Publish this plan to let the patient view it and ask questions.</p>
+          <p className="text-[12px] text-ink-3">Publish this plan to let the patient view it and ask questions.</p>
         )}
       </div>
     </div>
@@ -158,7 +158,7 @@ function PlanEditor({ patientId, plan, onSaved, onCancel }) {
         {!editing && !file ? (
           <label className="block border-2 border-dashed border-ink px-8 py-16 text-center cursor-pointer hover:bg-paper-2">
             <CWIcon name="upload" className="w-8 h-8 mx-auto" />
-            <span className="block font-serif text-[28px] mt-3">Choose a scan</span>
+            <span className="block type-title text-[28px] leading-[1.15] mt-3">Choose a scan</span>
             <span className="block text-ink-2">X-ray, CT or MRI image · PNG or JPG · up to 20 MB</span>
             <input
               type="file"
@@ -197,7 +197,7 @@ function PlanEditor({ patientId, plan, onSaved, onCancel }) {
                 }}
               />
             ) : (
-              <p className="font-mono text-[12px] text-ink-3">Loading scan…</p>
+              <p className="text-[12px] text-ink-3">Loading scan…</p>
             )}
           </>
         )}
@@ -232,8 +232,8 @@ function PlanEditor({ patientId, plan, onSaved, onCancel }) {
           <ol className="mt-2 space-y-2">
             {annotations.map((a, i) => (
               <li key={a.id} className={`flex items-center gap-2 border px-2 py-1.5 ${a.id === selectedId ? 'border-ink' : 'border-rule'}`}>
-                <span className="font-mono font-bold text-signal w-5">{i + 1}</span>
-                <span className="font-mono text-[10px] uppercase text-ink-3 w-14">{a.type}</span>
+                <span className="font-bold text-signal w-5">{i + 1}</span>
+                <span className="text-label text-ink-3 w-14">{a.type}</span>
                 <input
                   value={a.label}
                   maxLength={200}
@@ -258,7 +258,7 @@ function PlanEditor({ patientId, plan, onSaved, onCancel }) {
         </div>
 
         {error && (
-          <p role="alert" className="border-l-4 border-signal bg-signal-wash px-3 py-2 text-signal-ink font-mono text-[12px]">
+          <p role="alert" className="border-l-4 border-signal bg-signal-wash px-3 py-2 text-signal-ink text-[12px]">
             {error}
           </p>
         )}
@@ -353,7 +353,7 @@ export default function SurgicalPlans({ patientId, canEdit }) {
               className={`border-2 px-3 py-1.5 text-[14px] font-semibold ${p.plan_id === selectedId ? 'border-ink bg-ink text-paper-2' : 'border-rule hover:border-ink'}`}
             >
               {p.procedure_name}
-              {p.status === 'draft' && <span className="ml-2 font-mono text-[10px] uppercase opacity-70">draft</span>}
+              {p.status === 'draft' && <span className="ml-2 text-label opacity-70">draft</span>}
             </button>
           ))}
         </div>
@@ -365,11 +365,11 @@ export default function SurgicalPlans({ patientId, canEdit }) {
       </div>
 
       {error && (
-        <p role="alert" className="mb-4 border-l-4 border-signal bg-signal-wash px-3 py-2 text-signal-ink font-mono text-[12px]">
+        <p role="alert" className="mb-4 border-l-4 border-signal bg-signal-wash px-3 py-2 text-signal-ink text-[12px]">
           {error}
         </p>
       )}
-      {loading && !selected && <p className="font-mono text-[12px] text-ink-3">Loading plans…</p>}
+      {loading && !selected && <p className="text-[12px] text-ink-3">Loading plans…</p>}
       {!loading && plans.length === 0 && !error && (
         <p className="text-ink-2 py-10">
           {canEdit ? 'No surgical plans yet. Upload a scan, mark it up and explain the procedure.' : 'Your care team has not shared any surgical plans yet.'}

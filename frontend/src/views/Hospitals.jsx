@@ -68,10 +68,10 @@ export default function Hospitals() {
   return (
     <main className="mx-auto max-w-[1440px] px-6 sm:px-10 py-8 flex flex-col gap-8">
       <header className="pb-6 border-b border-rule">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+        <span className="text-label text-ink-3">
           Multi-Tenant Directory
         </span>
-        <h1 className="font-serif text-[34px] leading-tight text-ink mt-1">Hospitals</h1>
+        <h1 className="type-page text-[36px] leading-[1.1] text-ink mt-1">Hospitals</h1>
         <p className="text-[13px] text-ink-2 mt-1">
           Manage participating hospitals in this deployment. Each hospital sees only its own patients unless cross-hospital access is approved.
         </p>
@@ -87,14 +87,14 @@ export default function Hospitals() {
         {/* Left: Registered Hospitals Table */}
         <section className="lg:col-span-7 bg-paper-2 border border-rule">
           <div className="px-6 py-4 border-b border-rule flex items-center justify-between">
-            <h2 className="font-serif text-[24px] text-ink">Registered Hospitals</h2>
-            <span className="font-mono text-[12px] text-ink-3 tnum">
+            <h2 className="type-section text-[22px] leading-[1.25] text-ink">Registered Hospitals</h2>
+            <span className="text-[12px] text-ink-3 tnum">
               {hospitals.length} total
             </span>
           </div>
 
           {loading ? (
-            <div className="p-8 text-center font-mono text-[13px] text-ink-3">
+            <div className="p-8 text-center text-[13px] text-ink-3">
               Loading hospitals...
             </div>
           ) : hospitals.length === 0 ? (
@@ -105,7 +105,7 @@ export default function Hospitals() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-rule text-[10px] font-mono uppercase tracking-[0.12em] text-ink-3">
+                  <tr className="border-b border-rule text-label text-ink-3">
                     <th scope="col" className="px-6 py-3">Hospital Name</th>
                     <th scope="col" className="px-6 py-3">Hospital ID</th>
                     <th scope="col" className="px-6 py-3 text-right">Patients</th>
@@ -120,10 +120,10 @@ export default function Hospitals() {
                           <span>{h.name}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-3.5 font-mono text-[11px] text-ink-3">
+                      <td className="px-6 py-3.5 text-[11px] text-ink-3">
                         {h.hospital_id}
                       </td>
-                      <td className="px-6 py-3.5 text-right font-mono text-[12px] text-ink-2 tnum">
+                      <td className="px-6 py-3.5 text-right text-[12px] text-ink-2 tnum">
                         {patientCounts[h.hospital_id] ?? 0}
                       </td>
                     </tr>
@@ -137,10 +137,10 @@ export default function Hospitals() {
         {/* Right: Create Hospital Card */}
         <section className="lg:col-span-5 bg-paper-2 border-2 border-ink p-6 shadow-hard">
           <div className="pb-4 border-b border-rule">
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            <span className="text-label text-ink-3">
               System Administration
             </span>
-            <h2 className="font-serif text-[24px] text-ink mt-0.5">Add Hospital</h2>
+            <h2 className="type-section text-[22px] leading-[1.25] text-ink mt-0.5">Add Hospital</h2>
           </div>
 
           <form onSubmit={handleCreate} className="flex flex-col gap-4 mt-5">
@@ -152,14 +152,14 @@ export default function Hospitals() {
             {createSuccess && (
               <div
                 role="status"
-                className="border-l-2 border-ok bg-success-container text-on-success-container px-3.5 py-2.5 text-[13px] font-mono"
+                className="border-l-2 border-ok bg-success-container text-on-success-container px-3.5 py-2.5 text-[13px] "
               >
                 {createSuccess}
               </div>
             )}
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+              <span className="text-label text-ink-3">
                 Hospital name *
               </span>
               <input

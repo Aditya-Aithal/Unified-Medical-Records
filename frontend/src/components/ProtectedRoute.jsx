@@ -11,7 +11,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
       <div className="min-h-screen flex items-center justify-center bg-paper text-ink">
         <div className="flex flex-col items-center gap-2">
           <div className="w-5 h-5 border-2 border-ink border-t-transparent rounded-full animate-spin" />
-          <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-ink-3">
+          <span className="text-label text-ink-3">
             Loading session...
           </span>
         </div>

@@ -280,11 +280,11 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
     return (
       <main className="flex-1 min-w-0 px-10 max-md:px-5 pt-12 pb-20">
         <div className="max-w-[560px] border-l-4 border-signal bg-signal-wash p-8 space-y-4">
-          <p className="font-mono text-label uppercase text-signal-ink flex items-center gap-2">
+          <p className="text-label text-signal-ink flex items-center gap-2">
             <CWIcon name="alert" className="w-4 h-4" />
             Access or record error
           </p>
-          <h2 className="font-serif text-[44px] leading-none text-ink">
+          <h2 className="type-title text-[28px] leading-[1.15] text-ink">
             Unable to load patient record
           </h2>
           <p className="text-ink-2 text-[15px]">
@@ -319,7 +319,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
   return (
     <main className="flex-1 min-w-0 px-10 max-md:px-5 pt-5 pb-20">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="font-mono text-[12px] text-ink-3 flex gap-2 items-center h-7">
+      <nav aria-label="Breadcrumb" className="text-[12px] text-ink-3 flex gap-2 items-center h-7">
         {isPatient ? (
           <span className="text-ink" aria-current="page">
             My record
@@ -363,10 +363,10 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
       {/* Editorial Patient Header + Big Serif KPIs */}
       <div className="flex flex-wrap items-end justify-between gap-8 pt-2 pb-6 reveal" style={{ '--i': 0 }}>
         <div>
-          <h1 className="font-serif text-[clamp(44px,5.2vw,74px)] leading-[.95]">
+          <h1 className="type-page text-[36px] leading-[1.1]">
             {patient.full_name}
           </h1>
-          <p className="font-mono text-[13px] text-ink-3 mt-2 capitalize">
+          <p className="text-[13px] text-ink-3 mt-2 capitalize">
             {patient.sex} · DOB {patient.date_of_birth}
             {patient.external_id ? ` · ${patient.external_id}` : ''}
           </p>
@@ -374,31 +374,31 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
 
         <dl className="flex gap-10 max-sm:gap-6">
           <div>
-            <dd className="font-serif text-[60px] leading-[.85] tnum">{documents.length}</dd>
-            <dt className="font-mono text-label uppercase text-ink-3 mt-2">Documents</dt>
+            <dd className="type-figure text-[48px] leading-[.85] tnum">{documents.length}</dd>
+            <dt className="text-label text-ink-3 mt-2">Documents</dt>
           </div>
           <div>
             <dd
-              className={`font-serif text-[60px] leading-[.85] tnum ${
+              className={`type-figure text-[48px] leading-[.85] tnum ${
                 alerts.length ? 'text-signal-ink' : ''
               }`}
             >
               {alerts.length}
             </dd>
-            <dt className="font-mono text-label uppercase text-ink-3 mt-2">
+            <dt className="text-label text-ink-3 mt-2">
               {isPatient ? 'Out of range' : 'Alerts'}
             </dt>
           </div>
           {!isReadOnly && (
             <div>
               <dd
-                className={`font-serif text-[60px] leading-[.85] tnum ${
+                className={`type-figure text-[48px] leading-[.85] tnum ${
                   unreviewedCount ? 'text-warn' : ''
                 }`}
               >
                 {unreviewedCount}
               </dd>
-              <dt className="font-mono text-label uppercase text-ink-3 mt-2">Unreviewed</dt>
+              <dt className="text-label text-ink-3 mt-2">Unreviewed</dt>
             </div>
           )}
         </dl>
@@ -410,18 +410,18 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
         <section className="border-2 border-ink bg-paper-2 self-start">
           <div className="px-5 py-4 flex items-end justify-between gap-3">
             <div>
-              <h2 className="font-serif text-[34px] leading-none">Lab Alerts</h2>
+              <h2 className="type-title text-[28px] leading-[1.15]">Lab Alerts</h2>
               <p className="text-ink-2 text-[13px] mt-1.5">
                 Values flagged against the lab’s own reference range.
               </p>
             </div>
-            <span className="font-mono text-[12px] text-signal-ink tnum">
+            <span className="text-[12px] text-signal-ink tnum">
               {alerts.length} flagged
             </span>
           </div>
 
           {alerts.length === 0 ? (
-            <div className="border-t border-rule px-5 py-8 text-center font-mono text-[13px] text-ink-3">
+            <div className="border-t border-rule px-5 py-8 text-center text-[13px] text-ink-3">
               No out-of-range lab values detected.
             </div>
           ) : (
@@ -435,7 +435,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                 >
                   <span className="min-w-0">
                     <span className="block font-semibold truncate">{alert.test_name}</span>
-                    <span className="block font-mono text-[12px] text-ink-3">
+                    <span className="block text-[12px] text-ink-3">
                       {alert.collected_on || 'Undated'} · ref {alert.ref_low ?? '—'}–{alert.ref_high ?? '—'}
                     </span>
                   </span>
@@ -448,10 +448,10 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                     />
                   </span>
                   <span className="flex items-baseline gap-1.5">
-                    <span className="font-serif text-[34px] leading-none tnum text-signal-ink">
+                    <span className="type-figure text-[28px] leading-none tnum text-signal-ink">
                       {alert.value}
                     </span>
-                    <span className="font-mono text-[11px] text-ink-3 max-sm:hidden">
+                    <span className="text-[11px] text-ink-3 max-sm:hidden">
                       {alert.unit}
                     </span>
                   </span>
@@ -468,7 +468,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
               ))}
             </div>
           )}
-          <p className="px-5 py-2.5 border-t border-rule font-mono text-[11px] text-ink-3">
+          <p className="px-5 py-2.5 border-t border-rule text-[11px] text-ink-3">
             Select a result to open it in the timeline.
           </p>
         </section>
@@ -477,7 +477,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
         <section className="border-2 border-ink bg-paper-2 flex flex-col justify-between">
           <div>
             <div className="px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-serif text-[34px] leading-none">AI Summary</h2>
+              <h2 className="type-title text-[28px] leading-[1.15]">AI Summary</h2>
               {!isReadOnly && (
                 <button
                   type="button"
@@ -523,7 +523,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
               </div>
             ) : !summary || !summary.sentences || summary.sentences.length === 0 ? (
               <div className="py-12 px-6 text-center text-ink-2">
-                <h3 className="font-serif text-[32px] leading-none text-ink">No summary generated yet</h3>
+                <h3 className="type-title text-[28px] leading-[1.15] text-ink">No summary generated yet</h3>
                 <p className="text-[14px] mt-2">
                   Synthesizes stored non-rejected clinical items into cited sentences.
                 </p>
@@ -531,7 +531,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
             ) : (
               <div className="px-6 py-5 space-y-4 max-h-64 overflow-y-auto">
                 {summary.sentences.map((sent, idx) => (
-                  <p key={idx} className="font-serif text-[clamp(20px,1.6vw,24px)] leading-[1.25]">
+                  <p key={idx} className="type-prose text-[18px] leading-[1.55]">
                     {sent.text}{' '}
                     {sent.cites &&
                       sent.cites.map((cid, cIdx) => (
@@ -539,7 +539,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                           key={cid}
                           type="button"
                           onClick={() => jumpToTimelineItem(cid)}
-                          className="inline-flex align-[2px] ml-1 px-1.5 h-[22px] items-center justify-center bg-ink text-paper font-mono text-[11px] hover:bg-signal transition-colors"
+                          className="inline-flex align-[2px] ml-1 px-1.5 h-[22px] items-center justify-center bg-ink text-paper text-[11px] hover:bg-signal transition-colors"
                           title={`Jump to item ${cid}`}
                         >
                           [{cIdx + 1}]
@@ -552,7 +552,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
           </div>
 
           {summary && (
-            <div className="px-6 py-3 border-t border-rule flex items-center justify-between font-mono text-[12px] text-ink-3">
+            <div className="px-6 py-3 border-t border-rule flex items-center justify-between text-[12px] text-ink-3">
               <span>Model: {summary.model}</span>
               <span>
                 {summary.generated_at ? new Date(summary.generated_at).toLocaleDateString() : ''}
@@ -618,8 +618,8 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 font-mono text-[12px] text-ink-3">
-                <label className="flex items-center gap-2 uppercase">
+              <div className="flex flex-wrap items-center gap-3 text-[12px] text-ink-3">
+                <label className="flex items-center gap-2 ">
                   <span>From</span>
                   <input
                     type="date"
@@ -628,7 +628,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                     className="border border-rule-2 bg-paper-2 px-2.5 py-1.5 text-ink focus:border-signal focus:outline-none"
                   />
                 </label>
-                <label className="flex items-center gap-2 uppercase">
+                <label className="flex items-center gap-2 ">
                   <span>To</span>
                   <input
                     type="date"
@@ -661,7 +661,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
               </div>
             ) : timelineItems.length === 0 ? (
               <div className="border-t-2 border-ink py-16 text-center">
-                <h3 className="font-serif text-[36px] leading-none">No extracted records</h3>
+                <h3 className="type-title text-[28px] leading-[1.15]">No extracted records</h3>
                 <p className="text-ink-2 mt-2">
                   Upload medical documents under Documents or widen your filters.
                 </p>
@@ -690,7 +690,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                       }`}
                     >
                       <div className="grid items-center gap-4 grid-cols-[110px_110px_minmax(0,1.6fr)_130px_120px] max-xl:grid-cols-[1fr_auto]">
-                        <p className="font-mono text-[13px] text-ink-2 tnum">
+                        <p className="text-[13px] text-ink-2 tnum">
                           {item.date || 'Undated'}
                         </p>
                         <div className="max-xl:hidden">
@@ -699,21 +699,21 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                         <div className="min-w-0">
                           {item.item_type === 'lab' && (
                             <>
-                              <p className="font-mono text-label uppercase text-ink-3">
+                              <p className="text-label text-ink-3">
                                 {d.test_name}
                                 {d.loinc_code ? ` · LOINC ${d.loinc_code}` : ''}
                               </p>
                               <div className="flex items-baseline gap-2 flex-wrap">
                                 <span
-                                  className={`font-serif text-[36px] leading-[1.1] tnum ${
+                                  className={`type-figure text-[32px] leading-[1.1] tnum ${
                                     isOut ? 'text-signal-ink' : ''
                                   }`}
                                 >
                                   {d.value}
                                 </span>
-                                <span className="font-mono text-[12px] text-ink-3">{d.unit}</span>
+                                <span className="text-[12px] text-ink-3">{d.unit}</span>
                                 {(d.ref_low != null || d.ref_high != null) && (
-                                  <span className="font-mono text-[11px] text-ink-3">
+                                  <span className="text-[11px] text-ink-3">
                                     (ref {d.ref_low ?? '—'}–{d.ref_high ?? '—'})
                                   </span>
                                 )}
@@ -722,19 +722,19 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                           )}
                           {item.item_type === 'medication' && (
                             <>
-                              <p className="font-mono text-label uppercase text-ink-3">Medication</p>
-                              <p className="font-serif text-[32px] leading-[1.1]">{d.name}</p>
-                              <p className="font-mono text-[12px] text-ink-2">
+                              <p className="text-label text-ink-3">Medication</p>
+                              <p className="type-title text-[28px] leading-[1.15]">{d.name}</p>
+                              <p className="text-[12px] text-ink-2">
                                 {[d.dose, d.frequency, d.duration].filter(Boolean).join(' · ') || '—'}
                               </p>
                             </>
                           )}
                           {item.item_type === 'diagnosis' && (
                             <>
-                              <p className="font-mono text-label uppercase text-ink-3">
+                              <p className="text-label text-ink-3">
                                 Diagnosis {d.icd10_code ? `· ${d.icd10_code}` : ''}
                               </p>
-                              <p className="font-serif text-[28px] leading-[1.15]">{d.text}</p>
+                              <p className="type-title text-[28px] leading-[1.15]">{d.text}</p>
                             </>
                           )}
                         </div>
@@ -749,7 +749,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                             <button
                               type="button"
                               onClick={() => navigate('/review-queue')}
-                              className="font-mono text-[11px] uppercase tracking-[.08em] text-ink-3 hover:text-signal-ink"
+                              className="text-label text-ink-3 hover:text-signal-ink"
                             >
                               Open in review
                             </button>
@@ -771,7 +771,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
           <div className="fadein">
             {labTests.length === 0 ? (
               <div className="border-t-2 border-ink py-16 text-center">
-                <h3 className="font-serif text-[36px] leading-none">No lab trends yet</h3>
+                <h3 className="type-title text-[28px] leading-[1.15]">No lab trends yet</h3>
                 <p className="text-ink-2 mt-2">
                   Upload lab reports containing dated numeric test results to plot trends.
                 </p>
@@ -780,7 +780,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
               <div className="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)]">
                 <div>
                   <label className="block mb-4">
-                    <span className="font-mono text-label uppercase text-ink-3 block mb-1.5">
+                    <span className="text-label text-ink-3 block mb-1.5">
                       Select Lab Test
                     </span>
                     <select
@@ -811,7 +811,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                       >
                         <span className="min-w-0">
                           <span className="block font-semibold truncate">{t.test_name}</span>
-                          <span className="block font-mono text-[11px] text-ink-3">
+                          <span className="block text-[11px] text-ink-3">
                             {t.loinc_code ? `LOINC ${t.loinc_code}` : 'unmapped'} · {t.count} pts
                           </span>
                         </span>
@@ -828,10 +828,10 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                       {trendData && (
                         <div className="flex flex-wrap items-end justify-between gap-6 mb-4">
                           <div>
-                            <h2 className="font-serif text-[46px] leading-none">
+                            <h2 className="type-title text-[28px] leading-[1.15]">
                               {trendData.test_name}
                             </h2>
-                            <p className="font-mono text-[13px] text-ink-3 mt-2">
+                            <p className="text-[13px] text-ink-3 mt-2">
                               {trendData.key} · {trendData.points?.length || 0} dated reports
                             </p>
                           </div>
@@ -840,13 +840,13 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                             <div className="text-right">
                               <div className="flex items-baseline justify-end gap-2">
                                 <span
-                                  className={`font-serif text-[82px] leading-[.85] tnum ${
+                                  className={`type-figure text-[64px] leading-[.85] tnum ${
                                     trendOut ? 'text-signal-ink' : ''
                                   }`}
                                 >
                                   {latestTrendVal.value}
                                 </span>
-                                <span className="font-mono text-[15px] text-ink-3">
+                                <span className="text-[15px] text-ink-3">
                                   {trendData.unit}
                                 </span>
                               </div>
@@ -859,7 +859,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                                     : 'In range'}
                                 </Chip>
                                 {trendDelta !== null && (
-                                  <span className="font-mono text-[12px] text-ink-3 tnum">
+                                  <span className="text-[12px] text-ink-3 tnum">
                                     {trendDelta >= 0 ? '+' : ''}
                                     {trendDelta} vs prior
                                   </span>
@@ -900,7 +900,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
           <div className={`grid gap-10 fadein ${isReadOnly ? '' : 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'}`}>
             {!isReadOnly && (
               <div>
-                <h2 className="font-mono text-label uppercase text-ink-3 mb-3">
+                <h2 className="text-label text-ink-3 mb-3">
                   Upload medical document
                 </h2>
                 <div
@@ -922,7 +922,7 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                   <span className="mx-auto w-12 h-12 flex items-center justify-center border-2 border-ink">
                     <CWIcon name="upload" className="w-6 h-6" />
                   </span>
-                  <span className="block font-serif text-[32px] leading-[1.05] mt-4">
+                  <span className="block type-title text-[28px] leading-[1.15] mt-4">
                     {uploading ? 'Processing document...' : 'Drop a document here'}
                   </span>
                   <span className="block text-ink-2 mt-1">
@@ -944,14 +944,14 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                 </div>
 
                 {uploadStatusMsg && (
-                  <div className="mt-4 border-l-4 border-ok bg-ok-tint px-4 py-3 text-ok font-mono text-[13px]">
+                  <div className="mt-4 border-l-4 border-ok bg-ok-tint px-4 py-3 text-ok text-[13px]">
                     {uploadStatusMsg}
                   </div>
                 )}
 
                 {uploadError && (
                   <div
-                    className="mt-4 border-l-4 border-signal bg-signal-wash px-4 py-3 text-signal-ink font-mono text-[13px]"
+                    className="mt-4 border-l-4 border-signal bg-signal-wash px-4 py-3 text-signal-ink text-[13px]"
                     role="alert"
                   >
                     {uploadError}
@@ -962,8 +962,8 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
 
             <div>
               <div className="flex items-end justify-between mb-3">
-                <p className="font-mono text-label uppercase text-ink-3">Stored documents</p>
-                <p className="font-mono text-[12px] text-ink-3 tnum">
+                <p className="text-label text-ink-3">Stored documents</p>
+                <p className="text-[12px] text-ink-3 tnum">
                   {documents.filter((d) => d.status === 'done').length} of {documents.length} processed
                 </p>
               </div>
@@ -971,14 +971,14 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
               {docsLoading ? (
                 <div className="sk h-40 w-full" />
               ) : documents.length === 0 ? (
-                <div className="border-t-2 border-ink py-12 text-center text-ink-3 font-mono text-[13px]">
+                <div className="border-t-2 border-ink py-12 text-center text-ink-3 text-[13px]">
                   No documents uploaded for this patient yet.
                 </div>
               ) : (
                 <div className="border-t-2 border-ink overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="font-mono text-label uppercase text-ink-3">
+                      <tr className="text-label text-ink-3">
                         <th className="py-3 pr-4 font-normal">Filename</th>
                         <th className="py-3 px-4 font-normal">Type</th>
                         <th className="py-3 px-4 font-normal">Status</th>
@@ -996,13 +996,13 @@ export default function PatientPage({ forcedPatientId = null, readOnly = false }
                               </span>
                             )}
                           </td>
-                          <td className="py-3.5 px-4 font-mono text-[12px] text-ink-2">
+                          <td className="py-3.5 px-4 text-[12px] text-ink-2">
                             {doc.doc_type || '—'}
                           </td>
                           <td className="py-3.5 px-4">
                             <StatusChip status={doc.status} />
                           </td>
-                          <td className="py-3.5 pl-4 font-mono text-[12px] text-ink-3 max-sm:hidden tnum">
+                          <td className="py-3.5 pl-4 text-[12px] text-ink-3 max-sm:hidden tnum">
                             {doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleString() : '—'}
                           </td>
                         </tr>

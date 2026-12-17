@@ -74,6 +74,23 @@ const ICON_PATHS = {
   ),
 };
 
+/** App mark: a pulse line on the signal square. Size comes from the class. */
+export function LogoMark({ className = 'w-6 h-6' }) {
+  return (
+    <svg className={`${className} shrink-0`} viewBox="0 0 24 24" aria-hidden="true">
+      <rect width="24" height="24" fill="#CF3410" />
+      <polyline
+        points="3,13 8,13 10.5,6.5 14,18 16.5,11.5 21,11.5"
+        fill="none"
+        stroke="#FBF8F2"
+        strokeWidth="2"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      />
+    </svg>
+  );
+}
+
 export function CWIcon({ name, className = 'w-5 h-5' }) {
   return (
     <svg
@@ -103,7 +120,7 @@ const CHIP_STYLES = {
 export function Chip({ kind = 'mute', children, className = '' }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 border font-mono text-[11px] leading-[18px] tracking-[.06em] uppercase px-2 rounded ${
+      className={`inline-flex items-center gap-1.5 border text-label leading-[18px] px-2 rounded ${
         CHIP_STYLES[kind] || CHIP_STYLES.mute
       } ${className}`}
     >
@@ -177,7 +194,7 @@ export function ConfidenceMeter({ confidence, withNum = true }) {
       </span>
       {withNum && (
         <span
-          className={`font-mono text-[12px] tnum ${
+          className={`text-[12px] tnum ${
             low ? 'text-warn font-semibold' : 'text-ink-3'
           }`}
         >

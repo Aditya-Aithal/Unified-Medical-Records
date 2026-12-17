@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { CWIcon } from '../components/ChartwellUI';
+import { CWIcon, LogoMark } from '../components/ChartwellUI';
 
 const TICKER_FILES = [
   'CBC_0110.pdf',
@@ -61,19 +61,19 @@ export default function Login() {
       {/* Left Editorial Hero Panel */}
       <section className="relative bg-ink text-paper overflow-hidden hidden lg:flex flex-col justify-between p-12 xl:p-16">
         <div className="flex items-center gap-3 reveal" style={{ '--i': 0 }}>
-          <span className="w-[18px] h-[18px] bg-signal" />
-          <span className="font-serif text-[40px] leading-none">ClarityChart</span>
+          <LogoMark className="w-7 h-7" />
+          <span className="type-brand text-[40px] leading-none">ClarityChart</span>
         </div>
 
         <div>
-          <p className="font-mono text-label uppercase text-rail-t/70 reveal" style={{ '--i': 1 }}>
+          <p className="text-label text-rail-t/70 reveal" style={{ '--i': 1 }}>
             Hemoglobin · 10 Jan 2026
           </p>
           <div className="flex items-baseline gap-4 reveal" style={{ '--i': 2 }}>
-            <span className="font-serif text-[clamp(140px,16vw,240px)] leading-[.78] tnum">
+            <span className="type-figure text-[clamp(140px,16vw,240px)] leading-[.78] tnum">
               12.1
             </span>
-            <span className="font-mono text-[22px] text-rail-t/80">g/dL</span>
+            <span className="text-[22px] text-rail-t/80">g/dL</span>
           </div>
 
           <svg
@@ -102,7 +102,7 @@ export default function Login() {
             <text
               x="124"
               y="30"
-              fontFamily="JetBrains Mono, monospace"
+              fontFamily="IBM Plex Sans, system-ui, sans-serif"
               fontSize="14"
               fill="#F4EFE6"
               fillOpacity=".8"
@@ -112,7 +112,7 @@ export default function Login() {
             <text
               x="170"
               y="96"
-              fontFamily="JetBrains Mono, monospace"
+              fontFamily="IBM Plex Sans, system-ui, sans-serif"
               fontSize="13"
               fill="#F4EFE6"
               fillOpacity=".6"
@@ -122,7 +122,7 @@ export default function Login() {
             <text
               x="474"
               y="96"
-              fontFamily="JetBrains Mono, monospace"
+              fontFamily="IBM Plex Sans, system-ui, sans-serif"
               fontSize="13"
               fill="#F4EFE6"
               fillOpacity=".6"
@@ -133,7 +133,7 @@ export default function Login() {
         </div>
 
         <div className="space-y-6 reveal" style={{ '--i': 4 }}>
-          <p className="font-serif italic text-[34px] leading-[1.1] max-w-[520px]">
+          <p className="type-title text-[28px] leading-[1.15] max-w-[520px]">
             Scattered documents in.
             <br />
             One record you can check, out.
@@ -156,8 +156,8 @@ export default function Login() {
       {/* Right Sign-in Panel */}
       <section className="flex flex-col justify-between px-8 md:px-20 pt-10 pb-14 bg-paper">
         <div className="lg:hidden flex items-center gap-3">
-          <span className="w-[18px] h-[18px] bg-signal" />
-          <span className="font-serif text-[36px] leading-none">ClarityChart</span>
+          <LogoMark className="w-7 h-7" />
+          <span className="type-brand text-[36px] leading-none">ClarityChart</span>
         </div>
 
         <form
@@ -168,8 +168,8 @@ export default function Login() {
           noValidate
         >
           <div>
-            <p className="font-mono text-label uppercase text-signal-ink">Sign in</p>
-            <h1 className="font-serif text-[52px] leading-[1] mt-3">
+            <p className="text-label text-signal-ink">Sign in</p>
+            <h1 className="type-page text-[36px] leading-[1.1] mt-3">
               Welcome back to the record.
             </h1>
           </div>
@@ -205,7 +205,7 @@ export default function Login() {
           </div>
 
           <label className="block">
-            <span className="font-mono text-label uppercase text-ink-3">Username</span>
+            <span className="text-label text-ink-3">Username</span>
             <input
               id="login-username"
               name="clarity_username"
@@ -222,7 +222,7 @@ export default function Login() {
           </label>
 
           <label className="block">
-            <span className="font-mono text-label uppercase text-ink-3">Password</span>
+            <span className="text-label text-ink-3">Password</span>
             <div className="relative">
               <input
                 id="login-password"
@@ -242,7 +242,7 @@ export default function Login() {
                 onClick={() => setShowPassword(!showPassword)}
                 aria-pressed={showPassword}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-0 top-1/2 -translate-y-1/2 mt-0.5 px-1 font-mono text-[12px] text-ink-2 hover:text-ink underline underline-offset-4 decoration-rule-2"
+                className="absolute right-0 top-1/2 -translate-y-1/2 mt-0.5 px-1 text-[12px] text-ink-2 hover:text-ink underline underline-offset-4 decoration-rule-2"
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>

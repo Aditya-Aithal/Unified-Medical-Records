@@ -115,10 +115,10 @@ export default function Users() {
   return (
     <main className="mx-auto max-w-[1440px] px-6 sm:px-10 py-8 flex flex-col gap-8">
       <header className="pb-6 border-b border-rule">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+        <span className="text-label text-ink-3">
           Access Control &amp; Provisioning
         </span>
-        <h1 className="font-serif text-[34px] leading-tight text-ink mt-1">User Management</h1>
+        <h1 className="type-page text-[36px] leading-[1.1] text-ink mt-1">User Management</h1>
         <p className="text-[13px] text-ink-2 mt-1">
           Create and manage doctor, hospital administrator, and patient accounts with strict hospital scoping.
         </p>
@@ -128,10 +128,10 @@ export default function Users() {
         {/* Left: Create User Form */}
         <section className="lg:col-span-7 bg-paper-2 border-2 border-ink p-6 shadow-hard">
           <div className="pb-4 border-b border-rule">
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            <span className="text-label text-ink-3">
               New Credential
             </span>
-            <h2 className="font-serif text-[26px] text-ink mt-0.5">Create New Account</h2>
+            <h2 className="type-section text-[22px] leading-[1.25] text-ink mt-0.5">Create New Account</h2>
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-5">
@@ -143,7 +143,7 @@ export default function Users() {
             {successMsg && (
               <div
                 role="status"
-                className="border-l-2 border-ok bg-success-container text-on-success-container px-3.5 py-2.5 text-[13px] font-mono"
+                className="border-l-2 border-ok bg-success-container text-on-success-container px-3.5 py-2.5 text-[13px] "
               >
                 {successMsg}
               </div>
@@ -151,7 +151,7 @@ export default function Users() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                <span className="text-label text-ink-3">
                   Username *
                 </span>
                 <input
@@ -165,7 +165,7 @@ export default function Users() {
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                <span className="text-label text-ink-3">
                   Role *
                 </span>
                 <select
@@ -184,7 +184,7 @@ export default function Users() {
 
             <div className="flex flex-col gap-1.5">
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                <span className="text-label text-ink-3">
                   Password *
                 </span>
                 <input
@@ -216,7 +216,7 @@ export default function Users() {
 
             {role !== 'admin' && (
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                <span className="text-label text-ink-3">
                   Hospital *
                 </span>
                 {isHospitalAdmin ? (
@@ -224,7 +224,7 @@ export default function Users() {
                     type="text"
                     readOnly
                     value={user?.hospital_name || user?.hospital_id || ''}
-                    className="w-full bg-paper-2 border border-rule px-3 py-2 text-[14px] text-ink-2 font-mono cursor-not-allowed"
+                    className="w-full bg-paper-2 border border-rule px-3 py-2 text-[14px] text-ink-2 cursor-not-allowed"
                   />
                 ) : (
                   <select
@@ -249,7 +249,7 @@ export default function Users() {
 
             {role === 'patient' && (
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                <span className="text-label text-ink-3">
                   Associated Patient * (required for patient role)
                 </span>
                 <select
@@ -282,12 +282,12 @@ export default function Users() {
         <aside className="lg:col-span-5 bg-paper-2 border border-rule p-6 flex flex-col gap-5">
           <div className="pb-4 border-b border-rule flex items-center gap-2.5">
             <CWIcon name="shield" className="w-4 h-4 text-ink" />
-            <h2 className="font-serif text-[24px] text-ink">Role Capabilities</h2>
+            <h2 className="type-section text-[22px] leading-[1.25] text-ink">Role Capabilities</h2>
           </div>
 
           <div className="flex flex-col divide-y divide-rule text-[13px]">
             <div className="pb-4">
-              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink font-semibold">
+              <div className="text-label text-ink font-semibold">
                 doctor
               </div>
               <p className="text-ink-2 mt-1 leading-relaxed">
@@ -296,7 +296,7 @@ export default function Users() {
             </div>
 
             <div className="py-4">
-              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink font-semibold">
+              <div className="text-label text-ink font-semibold">
                 hospital_admin
               </div>
               <p className="text-ink-2 mt-1 leading-relaxed">
@@ -305,7 +305,7 @@ export default function Users() {
             </div>
 
             <div className="py-4">
-              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink font-semibold">
+              <div className="text-label text-ink font-semibold">
                 patient
               </div>
               <p className="text-ink-2 mt-1 leading-relaxed">
@@ -314,7 +314,7 @@ export default function Users() {
             </div>
 
             <div className="pt-4">
-              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink font-semibold">
+              <div className="text-label text-ink font-semibold">
                 admin
               </div>
               <p className="text-ink-2 mt-1 leading-relaxed">

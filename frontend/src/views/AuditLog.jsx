@@ -68,17 +68,17 @@ export default function AuditLog() {
     <main className="mx-auto max-w-[1440px] px-6 sm:px-10 py-8 flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-rule">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+          <span className="text-label text-ink-3">
             Compliance Ledger
           </span>
-          <h1 className="font-serif text-[34px] leading-tight text-ink mt-1">Audit Log</h1>
+          <h1 className="type-page text-[36px] leading-[1.1] text-ink mt-1">Audit Log</h1>
           <p className="inline-flex items-center gap-2 text-[13px] text-ink-2 mt-1">
             <CWIcon name="lock" className="w-3.5 h-3.5 text-ink-3" />
             <span>Append-only · entries cannot be edited or deleted</span>
           </p>
         </div>
 
-        <span className="font-mono text-[12px] text-ink-3 tnum">
+        <span className="text-[12px] text-ink-3 tnum">
           {total} {total === 1 ? 'entry' : 'entries'}
         </span>
       </header>
@@ -90,7 +90,7 @@ export default function AuditLog() {
       >
         <div className="flex flex-wrap items-center gap-4 flex-1">
           <label className="flex items-center gap-2.5">
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+            <span className="text-label text-ink-3">
               User ID:
             </span>
             <input
@@ -98,12 +98,12 @@ export default function AuditLog() {
               value={userIdFilter}
               onChange={(e) => setUserIdFilter(e.target.value)}
               placeholder="Filter by UUID..."
-              className="bg-paper border border-rule px-3 py-1.5 font-mono text-[12px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink"
+              className="bg-paper border border-rule px-3 py-1.5 text-[12px] text-ink placeholder:text-ink-3 focus:outline-none focus:border-ink"
             />
           </label>
 
           <label className="flex items-center gap-2.5">
-            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+            <span className="text-label text-ink-3">
               Resource Type:
             </span>
             <select
@@ -112,7 +112,7 @@ export default function AuditLog() {
                 setResourceTypeFilter(e.target.value);
                 setOffset(0);
               }}
-              className="bg-paper border border-rule px-3 py-1.5 text-[12px] font-mono text-ink focus:outline-none focus:border-ink cursor-pointer"
+              className="bg-paper border border-rule px-3 py-1.5 text-[12px] text-ink focus:outline-none focus:border-ink cursor-pointer"
             >
               <option value="all">all</option>
               <option value="patient">patient</option>
@@ -148,7 +148,7 @@ export default function AuditLog() {
 
       <section className="bg-paper-2 border border-rule overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center font-mono text-[13px] text-ink-3">
+          <div className="p-10 text-center text-[13px] text-ink-3">
             Loading audit events...
           </div>
         ) : logs.length === 0 ? (
@@ -159,7 +159,7 @@ export default function AuditLog() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-rule text-[10px] font-mono uppercase tracking-[0.12em] text-ink-3">
+                <tr className="border-b border-rule text-label text-ink-3">
                   <th scope="col" className="px-4 py-3">Timestamp</th>
                   <th scope="col" className="px-4 py-3">User ID</th>
                   <th scope="col" className="px-4 py-3">Action</th>
@@ -173,7 +173,7 @@ export default function AuditLog() {
                   const { changes, rawText } = parseAuditDetail(entry.detail);
                   return (
                     <tr key={entry.id} className="rowx border-t border-rule align-top">
-                      <td className="px-4 py-3 font-mono text-[11px] text-ink-2 tnum whitespace-nowrap">
+                      <td className="px-4 py-3 text-[11px] text-ink-2 tnum whitespace-nowrap">
                         {entry.timestamp ? new Date(entry.timestamp).toLocaleString() : '—'}
                       </td>
                       <td className="px-4 py-3 font-mono text-[11px] text-ink-3 whitespace-nowrap">
@@ -182,7 +182,7 @@ export default function AuditLog() {
                       <td className="px-4 py-3 whitespace-nowrap">
                         <Chip tone={getActionTone(entry.action)}>{entry.action}</Chip>
                       </td>
-                      <td className="px-4 py-3 font-mono text-[12px] text-ink whitespace-nowrap">
+                      <td className="px-4 py-3 text-[12px] text-ink whitespace-nowrap">
                         {entry.resource_type || '—'}
                       </td>
                       <td className="px-4 py-3 font-mono text-[11px] text-ink-3 whitespace-nowrap">
@@ -219,7 +219,7 @@ export default function AuditLog() {
 
         {total > limit && (
           <div className="px-4 py-3 bg-paper border-t border-rule flex items-center justify-between">
-            <span className="font-mono text-[11px] text-ink-3 tnum">
+            <span className="text-[11px] text-ink-3 tnum">
               Showing {offset + 1} – {Math.min(offset + limit, total)} of {total} (Page {currentPage} of {totalPages})
             </span>
             <div className="flex items-center gap-2">
@@ -227,7 +227,7 @@ export default function AuditLog() {
                 type="button"
                 disabled={offset === 0}
                 onClick={() => setOffset(Math.max(0, offset - limit))}
-                className="px-3 py-1 border border-rule bg-paper-2 font-mono text-[11px] text-ink hover:border-ink disabled:opacity-40 cursor-pointer"
+                className="px-3 py-1 border border-rule bg-paper-2 text-[11px] text-ink hover:border-ink disabled:opacity-40 cursor-pointer"
               >
                 Previous
               </button>
@@ -235,7 +235,7 @@ export default function AuditLog() {
                 type="button"
                 disabled={offset + limit >= total}
                 onClick={() => setOffset(offset + limit)}
-                className="px-3 py-1 border border-rule bg-paper-2 font-mono text-[11px] text-ink hover:border-ink disabled:opacity-40 cursor-pointer"
+                className="px-3 py-1 border border-rule bg-paper-2 text-[11px] text-ink hover:border-ink disabled:opacity-40 cursor-pointer"
               >
                 Next
               </button>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getReviewQueue, getIncomingAccessRequests } from '../api/client';
-import { CWIcon } from './ChartwellUI';
+import { CWIcon, LogoMark } from './ChartwellUI';
 
 export default function Layout() {
   const { user, logout, isAdmin, isHospitalAdmin, isDoctor, isPatient } = useAuth();
@@ -87,8 +87,8 @@ export default function Layout() {
       {/* Mobile Header */}
       <header className="md:hidden flex items-center justify-between bg-ink text-paper px-5 h-14 sticky top-0 z-30 border-b border-white/10">
         <span className="flex items-center gap-2.5">
-          <span className="w-3.5 h-3.5 bg-signal shrink-0" />
-          <span className="font-serif text-[26px] leading-none">ClarityChart</span>
+          <LogoMark className="w-6 h-6" />
+          <span className="type-brand text-[26px] leading-none">ClarityChart</span>
         </span>
         <nav className="flex items-center gap-4" aria-label="Mobile navigation">
           {navItems.map((item) => (
@@ -121,15 +121,15 @@ export default function Layout() {
             to={isPatient ? '/my-record' : '/patients'}
             className="flex items-center gap-3 max-xl:justify-center"
           >
-            <span className="w-[18px] h-[18px] bg-signal shrink-0" />
-            <span className="font-serif text-[36px] leading-none max-xl:hidden">
+            <LogoMark className="w-7 h-7" />
+            <span className="type-title text-[28px] leading-[1.15] max-xl:hidden">
               ClarityChart
             </span>
           </NavLink>
 
           <div
             data-testid="sidebar-hospital-name"
-            className="max-xl:hidden flex items-center gap-2 px-2.5 py-1.5 border border-white/15 bg-rail/60 text-rail-t text-[12px] font-mono"
+            className="max-xl:hidden flex items-center gap-2 px-2.5 py-1.5 border border-white/15 bg-rail/60 text-rail-t text-[12px] "
             title={hospitalDisplayName}
           >
             <CWIcon name="hospital" className="w-3.5 h-3.5 text-signal" />
@@ -157,7 +157,7 @@ export default function Layout() {
               {item.badge > 0 && (
                 <span
                   aria-hidden="true"
-                  className="ml-auto max-xl:absolute max-xl:top-1 max-xl:right-2 bg-signal text-paper-2 font-mono text-[12px] font-semibold px-2 leading-[20px] tnum"
+                  className="ml-auto max-xl:absolute max-xl:top-1 max-xl:right-2 bg-signal text-paper-2 text-[12px] font-semibold px-2 leading-[20px] tnum"
                 >
                   {item.badge}
                 </span>
@@ -171,7 +171,7 @@ export default function Layout() {
             {user?.username || 'User'}
           </p>
           <p
-            className={`inline-block font-mono text-[11px] tracking-[.12em] uppercase px-2 py-0.5 border ${
+            className={`inline-block text-label px-2 py-0.5 border ${
               isAdmin
                 ? 'bg-paper text-ink border-paper'
                 : 'border-[#8F8878] text-rail-t'

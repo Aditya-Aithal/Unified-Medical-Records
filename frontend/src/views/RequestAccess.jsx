@@ -75,10 +75,10 @@ export default function RequestAccess() {
   return (
     <main className="mx-auto max-w-[1440px] px-6 sm:px-10 py-8 flex flex-col gap-8">
       <header className="pb-6 border-b border-rule">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+        <span className="text-label text-ink-3">
           Cross-Hospital Consultation
         </span>
-        <h1 className="font-serif text-[34px] leading-tight text-ink mt-1">Request access</h1>
+        <h1 className="type-page text-[36px] leading-[1.1] text-ink mt-1">Request access</h1>
         <p className="text-[13px] text-ink-2 mt-1 max-w-2xl">
           Request temporary read-only access to a patient record held by another hospital. Unmatched requests remain pending without exposing external hospital directories.
         </p>
@@ -88,10 +88,10 @@ export default function RequestAccess() {
         {/* Left: New Request Form */}
         <section className="bg-paper-2 border-2 border-ink p-6 shadow-hard">
           <div className="pb-4 border-b border-rule">
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            <span className="text-label text-ink-3">
               Outbound Request
             </span>
-            <h2 className="font-serif text-[24px] text-ink mt-0.5">
+            <h2 className="type-section text-[22px] leading-[1.25] text-ink mt-0.5">
               New cross-hospital request
             </h2>
           </div>
@@ -105,14 +105,14 @@ export default function RequestAccess() {
             {submitMsg && (
               <div
                 role="status"
-                className="border-l-2 border-ok bg-success-container text-on-success-container px-3.5 py-2.5 text-[13px] font-mono"
+                className="border-l-2 border-ok bg-success-container text-on-success-container px-3.5 py-2.5 text-[13px] "
               >
                 {submitMsg}
               </div>
             )}
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+              <span className="text-label text-ink-3">
                 Patient full name *
               </span>
               <input
@@ -127,7 +127,7 @@ export default function RequestAccess() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                <span className="text-label text-ink-3">
                   Date of birth *
                 </span>
                 <input
@@ -135,12 +135,12 @@ export default function RequestAccess() {
                   required
                   value={dateOfBirth}
                   onChange={(e) => setDateOfBirth(e.target.value)}
-                  className={`${inputCls} font-mono`}
+                  className={`${inputCls} `}
                 />
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                <span className="text-label text-ink-3">
                   External ID (optional)
                 </span>
                 <input
@@ -154,7 +154,7 @@ export default function RequestAccess() {
             </div>
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+              <span className="text-label text-ink-3">
                 Clinical reason *
               </span>
               <textarea
@@ -168,7 +168,7 @@ export default function RequestAccess() {
             </label>
 
             <div className="flex flex-col gap-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+              <span className="text-label text-ink-3">
                 Supporting proof document (optional, PDF/PNG/JPG)
               </span>
               <div
@@ -198,7 +198,7 @@ export default function RequestAccess() {
                     <button
                       type="button"
                       onClick={() => setProofFile(null)}
-                      className="font-mono text-[11px] text-signal hover:underline shrink-0 cursor-pointer"
+                      className="text-[11px] text-signal hover:underline shrink-0 cursor-pointer"
                     >
                       Remove
                     </button>
@@ -208,7 +208,7 @@ export default function RequestAccess() {
                   type="file"
                   accept=".pdf,.png,.jpg,.jpeg"
                   onChange={(e) => setProofFile(e.target.files?.[0] || null)}
-                  className="mt-3 block w-full text-[12px] font-mono text-ink-2 file:mr-3 file:py-1.5 file:px-3 file:border file:border-ink file:bg-paper-2 file:text-ink file:font-mono file:text-[11px] file:uppercase file:tracking-wider file:cursor-pointer"
+                  className="mt-3 block w-full text-label text-ink-2 file:mr-3 file:py-1.5 file:px-3 file:border file:border-ink file:bg-paper-2 file:text-ink file:text-label file:cursor-pointer"
                 />
               </div>
             </div>
@@ -227,8 +227,8 @@ export default function RequestAccess() {
         <section className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-rule">
             <div className="flex items-baseline gap-2.5">
-              <h2 className="font-serif text-[26px] text-ink">Outgoing requests</h2>
-              <span className="font-mono text-[12px] text-ink-3 tnum">({requests.length})</span>
+              <h2 className="type-section text-[22px] leading-[1.25] text-ink">Outgoing requests</h2>
+              <span className="text-[12px] text-ink-3 tnum">({requests.length})</span>
             </div>
 
             <div className="inline-flex border border-rule bg-paper-2 p-0.5">
@@ -237,7 +237,7 @@ export default function RequestAccess() {
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
+                  className={`px-2.5 py-1 text-label transition-colors cursor-pointer ${
                     statusFilter === st
                       ? 'bg-ink text-paper'
                       : 'text-ink-2 hover:text-ink'
@@ -256,7 +256,7 @@ export default function RequestAccess() {
           )}
 
           {loading ? (
-            <div className="p-8 bg-paper-2 border border-rule text-center text-[13px] font-mono text-ink-3">
+            <div className="p-8 bg-paper-2 border border-rule text-center text-[13px] text-ink-3">
               Loading outgoing requests...
             </div>
           ) : filteredRequests.length === 0 ? (
@@ -273,18 +273,18 @@ export default function RequestAccess() {
                   <div className="flex flex-col gap-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <StatusChip status={req.status} />
-                      <span className="font-mono text-[11px] text-ink-3">
+                      <span className="text-[11px] text-ink-3">
                         ID: {req.request_id.slice(0, 8)}...
                       </span>
                       {req.created_at && (
-                        <span className="font-mono text-[11px] text-ink-3">
+                        <span className="text-[11px] text-ink-3">
                           {new Date(req.created_at).toLocaleString()}
                         </span>
                       )}
                     </div>
                     <p className="text-[14px] text-ink">{req.reason}</p>
                     {req.expires_at && (
-                      <p className="font-mono text-[11px] text-ink-2">
+                      <p className="text-[11px] text-ink-2">
                         Expires: {new Date(req.expires_at).toLocaleString()}
                       </p>
                     )}

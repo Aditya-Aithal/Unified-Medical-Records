@@ -125,10 +125,10 @@ export default function AccessRequests() {
     <main className="mx-auto max-w-[1440px] px-6 sm:px-10 py-8 flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-rule">
         <div>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+          <span className="text-label text-ink-3">
             Cross-Hospital Authorization
           </span>
-          <h1 className="font-serif text-[34px] leading-tight text-ink mt-1">Access requests</h1>
+          <h1 className="type-page text-[36px] leading-[1.1] text-ink mt-1">Access requests</h1>
           <p className="text-[13px] text-ink-2 mt-1">
             Review incoming requests for temporary read-only record access and grant or deny authorization.
           </p>
@@ -140,7 +140,7 @@ export default function AccessRequests() {
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-label transition-colors cursor-pointer ${
                 statusFilter === st ? 'bg-ink text-paper' : 'text-ink-2 hover:text-ink'
               }`}
             >
@@ -159,20 +159,20 @@ export default function AccessRequests() {
       {actionMsg && (
         <div
           role="status"
-          className="border-l-2 border-ok bg-success-container text-on-success-container px-4 py-3 text-[13px] font-mono"
+          className="border-l-2 border-ok bg-success-container text-on-success-container px-4 py-3 text-[13px] "
         >
           {actionMsg}
         </div>
       )}
 
       {loading ? (
-        <div className="p-10 bg-paper-2 border border-rule text-center font-mono text-[13px] text-ink-3">
+        <div className="p-10 bg-paper-2 border border-rule text-center text-[13px] text-ink-3">
           Loading access requests...
         </div>
       ) : filteredRequests.length === 0 ? (
         <section className="bg-paper-2 border border-rule p-12 flex flex-col items-center text-center gap-3">
           <CWIcon name="shield" className="w-7 h-7 text-ink-3" />
-          <h2 className="font-serif text-[24px] text-ink">No incoming access requests</h2>
+          <h2 className="type-section text-[22px] leading-[1.25] text-ink">No incoming access requests</h2>
           <p className="text-[13px] text-ink-2 max-w-md">
             When a doctor at another hospital submits a matched request for access, it will appear here for review.
           </p>
@@ -195,15 +195,15 @@ export default function AccessRequests() {
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-rule">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <StatusChip status={req.status} />
-                      <span className="font-mono text-[12px] font-semibold text-ink">
+                      <span className="text-[12px] font-semibold text-ink">
                         {req.requesting_hospital}
                       </span>
-                      <span className="text-[12px] text-ink-3 font-mono">
+                      <span className="text-[12px] text-ink-3 ">
                         Requested by: {req.requested_by}
                       </span>
                     </div>
                     {req.created_at && (
-                      <span className="font-mono text-[11px] text-ink-3">
+                      <span className="text-[11px] text-ink-3">
                         {new Date(req.created_at).toLocaleString()}
                       </span>
                     )}
@@ -217,14 +217,14 @@ export default function AccessRequests() {
                   )}
 
                   <div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                    <span className="text-label text-ink-3">
                       Stated clinical reason
                     </span>
                     <p className="text-[14px] text-ink mt-1 leading-relaxed">{req.reason}</p>
                   </div>
 
                   {req.expires_at && (
-                    <p className="font-mono text-[12px] text-ink-2">
+                    <p className="text-[12px] text-ink-2">
                       Access expires: {new Date(req.expires_at).toLocaleString()}
                     </p>
                   )}
@@ -248,7 +248,7 @@ export default function AccessRequests() {
                         </span>
                       </button>
                       {proofErrors[req.request_id] && (
-                        <span className="text-[12px] text-signal font-mono">
+                        <span className="text-[12px] text-signal ">
                           {proofErrors[req.request_id]}
                         </span>
                       )}
@@ -268,8 +268,8 @@ export default function AccessRequests() {
                   {/* Decision Controls for patient / hospital_admin on pending requests */}
                   {!isAdmin && req.status === 'pending' && (
                     <div className="pt-4 border-t border-rule flex flex-wrap items-center gap-3">
-                      <label className="flex items-center gap-2 font-mono text-[12px] text-ink">
-                        <span className="text-ink-3 uppercase text-[10px] tracking-wider">
+                      <label className="flex items-center gap-2 text-[12px] text-ink">
+                        <span className="text-ink-3 text-label ">
                           Duration (hours):
                         </span>
                         <input
@@ -283,7 +283,7 @@ export default function AccessRequests() {
                               [req.request_id]: e.target.value,
                             }))
                           }
-                          className="w-16 px-2 py-1 border border-rule bg-paper font-mono text-[12px] text-ink tnum focus:outline-none focus:border-ink"
+                          className="w-16 px-2 py-1 border border-rule bg-paper text-[12px] text-ink tnum focus:outline-none focus:border-ink"
                         />
                       </label>
 
@@ -302,7 +302,7 @@ export default function AccessRequests() {
                                 [req.request_id]: preset.hours,
                               }))
                             }
-                            className={`px-2 py-1 font-mono text-[11px] border cursor-pointer ${
+                            className={`px-2 py-1 text-[11px] border cursor-pointer ${
                               String(duration) === preset.hours
                                 ? 'bg-ink text-paper border-ink'
                                 : 'bg-paper text-ink-2 border-rule hover:border-ink'
@@ -338,20 +338,20 @@ export default function AccessRequests() {
                 {/* Right Column: Advisory AI Document Check */}
                 <div className="lg:col-span-5 bg-paper border border-rule p-5 flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-rule">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                    <span className="text-label text-ink-3">
                       AI document check
                     </span>
                     <Chip tone="warn">Advisory, not proof</Chip>
                   </div>
 
-                  <p className="font-mono text-[11px] text-ink-3">
+                  <p className="text-[11px] text-ink-3">
                     AI document check: advisory, not proof
                   </p>
 
                   {ai ? (
                     <>
                       <div className="flex flex-col gap-1.5">
-                        <div className="flex items-center justify-between font-mono text-[12px]">
+                        <div className="flex items-center justify-between text-[12px]">
                           <span className="text-ink-2">Automated field comparison</span>
                           <span className="font-semibold text-ink tnum">
                             Score: {(ai.score ?? 0).toFixed(2)}

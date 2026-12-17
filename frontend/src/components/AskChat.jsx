@@ -42,7 +42,7 @@ export default function AskChat({ label, subtitle, starters = [], ask }) {
   return (
     <section aria-label={label} className="border-2 border-ink">
       <div className="px-4 py-3 border-b-2 border-ink bg-paper-2">
-        <h3 className="font-serif text-[22px] leading-tight">{label}</h3>
+        <h3 className="type-section text-[22px] leading-[1.25]">{label}</h3>
         {subtitle && <p className="text-[13px] text-ink-2">{subtitle}</p>}
       </div>
       <div ref={listRef} className="px-4 py-3 space-y-3 max-h-[320px] overflow-y-auto" aria-live="polite">
@@ -66,9 +66,9 @@ export default function AskChat({ label, subtitle, starters = [], ask }) {
             </span>
           </div>
         ))}
-        {busy && <p className="font-mono text-[12px] text-ink-3">Thinking…</p>}
+        {busy && <p className="text-[12px] text-ink-3">Thinking…</p>}
         {error && (
-          <p role="alert" className="border-l-4 border-signal bg-signal-wash px-3 py-2 text-signal-ink font-mono text-[12px]">
+          <p role="alert" className="border-l-4 border-signal bg-signal-wash px-3 py-2 text-signal-ink text-[12px]">
             {error}
           </p>
         )}
@@ -96,7 +96,7 @@ export default function AskChat({ label, subtitle, starters = [], ask }) {
           Ask
         </button>
       </form>
-      {disclaimer && <p className="px-4 pb-3 font-mono text-[11px] text-ink-3">{disclaimer}</p>}
+      {disclaimer && <p className="px-4 pb-3 text-[11px] text-ink-3">{disclaimer}</p>}
     </section>
   );
 }

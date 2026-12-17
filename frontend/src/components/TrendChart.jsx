@@ -5,7 +5,7 @@ export default function TrendChart({ trendData }) {
 
   if (!trendData || !trendData.points || trendData.points.length === 0) {
     return (
-      <div className="py-12 text-center font-mono text-[13px] text-ink-3 border-t border-rule">
+      <div className="py-12 text-center text-[13px] text-ink-3 border-t border-rule">
         No dated test points available for this lab.
       </div>
     );
@@ -90,7 +90,7 @@ export default function TrendChart({ trendData }) {
                 <text
                   x={W - right + 24}
                   y={bandTop + 5}
-                  fontFamily="JetBrains Mono, monospace"
+                  fontFamily="IBM Plex Sans, system-ui, sans-serif"
                   fontSize="13"
                   fill="#0F6B5C"
                   fontWeight="500"
@@ -113,7 +113,7 @@ export default function TrendChart({ trendData }) {
                 <text
                   x={W - right + 24}
                   y={bandBot + 5}
-                  fontFamily="JetBrains Mono, monospace"
+                  fontFamily="IBM Plex Sans, system-ui, sans-serif"
                   fontSize="13"
                   fill="#0F6B5C"
                   fontWeight="500"
@@ -125,9 +125,9 @@ export default function TrendChart({ trendData }) {
             <text
               x={W - right + 24}
               y={(bandTop + bandBot) / 2 + 5}
-              fontFamily="JetBrains Mono, monospace"
+              fontFamily="IBM Plex Sans, system-ui, sans-serif"
               fontSize="11"
-              letterSpacing="1.5"
+              letterSpacing="0.4"
               fill="#0F6B5C"
             >
               REF {(unit || '').toUpperCase().slice(0, 8)}
@@ -199,7 +199,7 @@ export default function TrendChart({ trendData }) {
                 x={cx}
                 y={labelY}
                 textAnchor="middle"
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="IBM Plex Sans, system-ui, sans-serif"
                 fontSize="15"
                 fontWeight="600"
                 fill={out ? '#B82D0B' : '#4A453B'}
@@ -212,7 +212,7 @@ export default function TrendChart({ trendData }) {
                 x={cx}
                 y={top + H + 30}
                 textAnchor="middle"
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="IBM Plex Sans, system-ui, sans-serif"
                 fontSize="12"
                 fill="#6F6858"
               >
@@ -222,7 +222,7 @@ export default function TrendChart({ trendData }) {
                 x={cx}
                 y={top + H + 46}
                 textAnchor="middle"
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="IBM Plex Sans, system-ui, sans-serif"
                 fontSize="11"
                 fill="#6F6858"
                 fillOpacity=".8"
@@ -257,22 +257,22 @@ export default function TrendChart({ trendData }) {
             top: `${Math.max(0, (activeCy / Ht) * 100 - 22)}%`,
           }}
         >
-          <p className="font-mono text-[11px] uppercase tracking-[.12em] text-paper/60">
+          <p className="text-label text-paper/60">
             {activePt.date}
           </p>
-          <p className={`font-serif text-[32px] leading-none mt-1 tnum ${activeOut ? 'text-[#FF8A66]' : ''}`}>
+          <p className={`type-figure text-[28px] leading-none mt-1 tnum ${activeOut ? 'text-[#FF8A66]' : ''}`}>
             {activePt.value}{' '}
-            <span className="font-mono text-[12px] text-paper/70">{unit}</span>
+            <span className="text-[12px] text-paper/70">{unit}</span>
           </p>
           {(activePt.ref_low != null || activePt.ref_high != null) && (
-            <p className="font-mono text-[11px] text-paper/70 mt-1">
+            <p className="text-[11px] text-paper/70 mt-1">
               Ref: {activePt.ref_low ?? '—'} – {activePt.ref_high ?? '—'}
             </p>
           )}
         </div>
       )}
 
-      <p className="font-mono text-[12px] text-ink-3 mt-3 flex flex-wrap items-center gap-4">
+      <p className="text-[12px] text-ink-3 mt-3 flex flex-wrap items-center gap-4">
         <span className="flex items-center gap-1.5">
           <i className="w-3 h-3 rounded-full bg-signal block" />
           outside range, stem to limit
